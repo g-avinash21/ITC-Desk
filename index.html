@@ -1148,10 +1148,12 @@ summary:hover { color: var(--acc); }
       <div class="card-title">
         <span>Month-wise working and annual true-up</span>
         <div class="row no-print">
+          <button class="sm p" onclick="yearFromTally()" title="For a notice: reads all twelve months of the chosen financial year from TallyPrime">Read whole year from Tally</button>
           <button class="sm" onclick="ex2()">Load example</button>
           <button class="sm danger" onclick="clr2()">Clear</button>
         </div>
       </div>
+      <div class="hint no-print" id="yearTallyMsg" style="margin:-4px 0 10px">For a notice: choose the Financial year at the top, then <b>Read whole year from Tally</b>. It reads the twelve months one after another, the same way as a single month in Auto, and fills this table. Monthly work stays on the Auto tab.</div>
       <div class="grid" style="margin-bottom:10px">
         <div>
           <label for="UPTO"><b>Interest calculated up to</b></label>
@@ -7027,18 +7029,18 @@ async function autoCheckLink() {
 }
 
 /* Step 1 of Auto: the month is chosen on purpose every time ITC Desk is opened, never assumed */
-function autoPeriodOk() { return !!AUTO.periodOk && AUTO.periodOk === ($('meta_period') || {}).value && /^([A-Z][a-z]+ \d{4}|Full Year FY \d{4}-\d{2})$/.test(AUTO.periodOk); }
+function autoPeriodOk() { return !!AUTO.periodOk && AUTO.periodOk === ($('meta_period') || {}).value && /^[A-Z][a-z]+ \d{4}$/.test(AUTO.periodOk); }
 const autoIsYear = () => /^Full Year/.test(($('meta_period') || {}).value || '');
 function autoPeriodSync() {
   const fy = $('auto_fy'), per = $('auto_per'); if (!fy || !per) return;
   if (fy.options.length !== $('FY').options.length) fy.innerHTML = $('FY').innerHTML;
   fy.value = $('FY').value;
-  // Auto works month by month; the full year is read as its twelve months one after another. Quarters are left out.
-  const months = Array.from($('meta_period').options).filter(o => /^([A-Z][a-z]+ \d{4}|Full Year FY \d{4}-\d{2})$/.test(o.value)).map(o => o.value);
-  const want = (/^([A-Z][a-z]+ \d{4}|Full Year FY \d{4}-\d{2})$/.test($('meta_period').value) ? '' : '<option value="" selected disabled>Choose a month</option>') + months.map(m => `<option>${m}</option>`).join('');
+  // Auto works month by month: quarters and the full year are left out (the whole year is read from the Full year tab)
+  const months = Array.from($('meta_period').options).filter(o => /^[A-Z][a-z]+ \d{4}$/.test(o.value)).map(o => o.value);
+  const want = (/^[A-Z][a-z]+ \d{4}$/.test($('meta_period').value) ? '' : '<option value="" selected disabled>Choose a month</option>') + months.map(m => `<option>${m}</option>`).join('');
   if (per.innerHTML !== want) per.innerHTML = want;
   if (months.includes($('meta_period').value)) per.value = $('meta_period').value;
-  if ($('auto_per_ok')) $('auto_per_ok').textContent = autoPeriodOk() ? '✓ ' + AUTO.periodOk : autoIsYear() ? 'Use this year' : 'Use this month';
+  if ($('auto_per_ok')) $('auto_per_ok').textContent = autoPeriodOk() ? '✓ ' + AUTO.periodOk : 'Use this month';
 }
 function autoPeriodPick(which) {
   if (which === 'fy') { $('FY').value = $('auto_fy').value; buildPeriodDropdown(); buildMonths(); }
@@ -7049,7 +7051,7 @@ function autoPeriodPick(which) {
 }
 function autoPeriodConfirm() {
   const v = $('meta_period').value;
-  if (!/^([A-Z][a-z]+ \d{4}|Full Year FY \d{4}-\d{2})$/.test(v)) { autoStatus('Choose a month, or Full Year, first.', 'bad'); return; }
+  if (!/^[A-Z][a-z]+ \d{4}$/.test(v)) { autoStatus('Choose a month first: Auto works one month at a time. For a whole year (a notice), use the Full year tab.', 'bad'); return; }
   AUTO.periodOk = v;
   if ($('auto_month_lbl')) $('auto_month_lbl').value = v;
   autoPeriodSync(); autoStepsRender();
@@ -8208,6 +8210,25 @@ function autoMonthCheck(sel) {
 // Whole financial year in one go: the twelve months are read one after another, exactly as a single month is, and then
 // put together: all bills, each month's turnover and ITC in the Full year table, the year's turnover for E / F, and the
 // reversal already filed in the year from each month's GSTR-3B. Nothing new is computed differently from a month.
+// Full year tab button: one company (the one ticked on the Auto tab, or the only one found), the year chosen at the top
+async function yearFromTally() {
+  const say = (t, bad) => { const m = $('yearTallyMsg'); if (m) { m.innerHTML = t; m.style.color = bad ? 'var(--bad)' : ''; } };
+  if (window.SEAL && SEAL.seal) { sealGuard('reading a year'); return; }
+  if (!AUTO.companies.length) { say('First open the <b>Auto</b> tab and click <b>Find Tally</b>, tick the client, then come back here.', true); return; }
+  const sel = AUTO.companies.filter(c => c.sel), cs = sel.length ? sel : AUTO.companies.length === 1 ? AUTO.companies : [];
+  if (cs.length !== 1) { say('Tick exactly <b>one</b> company on the <b>Auto</b> tab (the client of the notice), then come back here.', true); return; }
+  const c = cs[0], fyS = parseInt($('FY').value) || 2026, lbl = `Full Year FY ${fyS}-${String(fyS + 1).slice(2)}`;
+  if (hasWork() && !confirm(`Read ${c.name}, ${lbl} from Tally? The client now on screen is replaced (save a backup first if needed).`)) return;
+  buildPeriodDropdown(lbl);
+  AUTO.stop = false;
+  say(`Reading <b>${escA(c.name)}</b>, ${lbl}: twelve months, one after another. This takes a while; Tally stays usable.`);
+  try {
+    const r = await autoRunYear(c);
+    AUTO.results = AUTO.results.filter(x => !(x.name === r.name && x.port === r.port && x.month === r.month)).concat([r]);
+    say(`<b>${escA(c.name)}, ${lbl}: read.</b> Reversal for the year ₹ ${fmt(r.rev)}. Review the ledgers on the Import tab if needed; the month-wise table below is filled.`);
+    showTab(3);
+  } catch (e) { say('Could not read the year: ' + escA(e.message || String(e)), true); }
+}
 async function autoRunYear(c) {
   const fullLbl = $('meta_period').value, fyS = parseInt($('FY').value) || 2026;
   const lbls = [...Array(12).keys()].map(k => FULL_MONTHS[k] + ' ' + (k < 9 ? fyS : fyS + 1));
@@ -8227,7 +8248,7 @@ async function autoRunYear(c) {
       (r.notes || []).forEach(n => notes.push(`<b>${lbls[k]}</b>: ${n}`));
       if (imp3B && imp3B.b1) { filed += (imp3B.b1.i || 0) + (imp3B.b1.c || 0) + (imp3B.b1.s || 0) + (imp3B.b1.z || 0); filedKnown++; }
     }
-  } finally { buildPeriodDropdown(fullLbl); AUTO.periodOk = fullLbl; autoPeriodSync(); }
+  } finally { buildPeriodDropdown(fullLbl); AUTO.periodOk = null; autoPeriodSync(); const p = $('auto_prog'); if (p) p.textContent = ''; }
   if (!last) throw new Error('No month could be read');
   const ys = Object.assign({}, last.state, mf, { meta_period: fullLbl, importedRows: rows, _impTurnoverAnnual: true });
   ['a', 'b', 'c', 'e'].forEach(f => { ys['imp_31' + f] = [...Array(12).keys()].reduce((a, k) => a + (parseFloat(mf['m' + k + '_' + f]) || 0), 0).toFixed(2); });
@@ -8270,7 +8291,7 @@ async function autoRunSelected() {
     $('auto_prog').textContent = `Working on ${i + 1} of ${sel.length}: ${c.name}…`;
     aliveShow(true); aliveCompany(c, i, sel.length); autoRowState(c, 'work', 'Reading…');
     if ($('auto_dot')) $('auto_dot').className = 'tdot busy';
-    try { const r = autoIsYear() ? await autoRunYear(c) : await autoRunOne(c); { const bk = r.books && r.books.nBad; autoRowState(c, r.vch === 0 || r.rcmPending || bk || r.blocked ? 'bad' : r.checks || r.gap ? 'warn' : 'ok', r.vch === 0 ? 'No vouchers' : bk ? 'Differs from Tally' : r.rcmPending ? 'RCM: check with GSTR-3B' : r.blocked ? 'Not worked out' : r.checks ? `${r.checks} to check` : r.gap ? 'ITC differs' : 'Done'); } AUTO.results = AUTO.results.filter(x => !(x.name === r.name && x.port === r.port)).concat([r]); }
+    try { const r = await autoRunOne(c); { const bk = r.books && r.books.nBad; autoRowState(c, r.vch === 0 || r.rcmPending || bk || r.blocked ? 'bad' : r.checks || r.gap ? 'warn' : 'ok', r.vch === 0 ? 'No vouchers' : bk ? 'Differs from Tally' : r.rcmPending ? 'RCM: check with GSTR-3B' : r.blocked ? 'Not worked out' : r.checks ? `${r.checks} to check` : r.gap ? 'ITC differs' : 'Done'); } AUTO.results = AUTO.results.filter(x => !(x.name === r.name && x.port === r.port)).concat([r]); }
     catch (e) { AUTO.results = AUTO.results.filter(x => !(x.name === c.name && x.port === c.port)).concat([{ name: c.name, port: c.port, gstin: c.gstin, error: e.message, at: fmtStamp(new Date()) }]); autoLog('company-failed', { company: c.name, error: e.message }); autoRowState(c, AUTO.stop ? 'warn' : 'bad', AUTO.stop ? 'Stopped' : 'Failed'); if (AUTO.stop) { AUTO.results = AUTO.results.filter(x => !(x.name === c.name && x.port === c.port && x.error)); } const k2 = [...document.querySelectorAll('.astep-c.now')][0]; astepSet(k2 ? +k2.id.split('_')[1] : 0, true); aliveLog(`<b style="color:var(--bad)">Failed:</b> ${escA(e.message)}`); }
     autoRenderResults();
   }
