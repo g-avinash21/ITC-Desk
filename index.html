@@ -1869,7 +1869,7 @@ function renderLedgerSummary() {
   const aiHas = keys.some(k => aiSug[k]);
   const aiDiff = keys.filter((k) => aiSug[k] && !(Object.keys(g[k].buckets).length === 1 && g[k].buckets[aiSug[k].bucket])).length;
   box.innerHTML = `
-    <div class="card-title" style="margin-top:6px"><span>Ledger-wise summary</span><span class="row">${memKeysOfClient().length ? '<button class="sm" onclick="resetAllLedgers()">Forget remembered choices</button>' : ''}${aiDiff ? `<button class="sm" onclick="aiUseAll()">Use all ${aiDiff} assistant suggestion(s)</button>` : ''}</span></div>
+    <div class="card-title" style="margin-top:6px"><span>Ledger-wise summary</span><span class="row"><label class="hint" style="display:inline-flex;align-items:center;gap:6px;margin-right:8px;font-weight:normal" title="When a month is read from Tally, ledgers with saved coach answers get the bucket from those answers. Off by default."><input type="checkbox" ${coachAutoOn() ? 'checked' : ''} onchange="coachAutoToggle(this.checked)"> Apply saved coach answers automatically</label>${memKeysOfClient().length ? '<button class="sm" onclick="resetAllLedgers()">Forget remembered choices</button>' : ''}${aiDiff ? `<button class="sm" onclick="aiUseAll()">Use all ${aiDiff} assistant suggestion(s)</button>` : ''}</span></div>
     ${(() => {
       // Goods bought without GST, but no exempt sales this month: if they were sold, the exempt sales are missing from 3.1(c)
       const ntv = importedRows.filter(r => r.noTax && !r.rcmHeld && r.in2B !== false).reduce((a, r) => a + (r.taxable || 0), 0);
@@ -1890,7 +1890,7 @@ const heldWhy = o => `<b>Not counted: ${o.heldN} reverse charge payment${o.heldN
         return `<tr><td>${esc(o.name)}</td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><select onchange="setLedgerBucket(${i}, this.value)" style="min-width:210px">${cur ? '' : '<option value="" selected disabled>Mixed (see why)</option>'}${opts.map(([v, t]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td class="why"><button class="sm coachbtn" onclick="coachOpen(${i})" title="Answer a few questions: bucket and reverse charge, with the reason">Coach</button>${!cur && o.bt ? `<div class="dnwhy">${(() => { const tl = Object.values(o.bt).reduce((x, v) => x + v.tally, 0), tlT = (o.bt.T3 || { t: 0 }).t, other = Object.entries(o.bt).filter(([b]) => b !== 'T3' || !tl);
   return tl && Object.keys(o.bt).length === 2 && o.bt.T3 && o.bt.T3.tally === o.bt.T3.n
     ? `<b>Mixed is correct here. Nothing to do.</b> ${o.bt.T3.n} bill${o.bt.T3.n > 1 ? 's are' : ' is'} marked "Ineligible ITC" in Tally (₹ ${fmt(tlT)}): Tally reverses ${o.bt.T3.n > 1 ? 'them' : 'it'} itself, so ${o.bt.T3.n > 1 ? 'they stay' : 'it stays'} in T3. The other ${other.map(([b, v]) => `${v.n} bill${v.n > 1 ? 's' : ''} (₹ ${fmt(v.t)}) ${v.n > 1 ? 'are' : 'is'} in ${b}`).join(', ')}. Changing the bucket here moves only those.`
-    : `<b>Mixed: this ledger's bills are in more than one bucket.</b> ${Object.entries(o.bt).map(([b, v]) => `${b} ₹ ${fmt(v.t)} on ${v.n} bill${v.n > 1 ? 's' : ''}${v.tally ? (v.tally === v.n ? ' (marked Ineligible ITC in Tally, stays T3)' : ` (${v.tally} marked Ineligible ITC in Tally, stay T3)`) : ''}`).join(' · ')}. Choosing a bucket here moves all the other bills.`; })()}</div>` : ''}${o.sus ? susNote(o.sus) : ''}${o.check ? '<span class="pill T3" style="margin-right:6px">Check</span>' : ''}${o.differs ? '<span class="pill Tc" style="margin-right:6px">Changed</span>' : ''}${esc(o.why)}${rcmDoubt(o)}${rcmFreightNote(o)}${/^(memory|user)$/.test(o.how) ? ` <button class="sm" style="margin-left:4px;padding:1px 8px;box-shadow:none" onclick="resetLedger(${i})">Use automatic${o.bt ? '' : ''}</button>` : ''}${kbRefHtml(o.name, cur || Object.keys(o.buckets)[0], o.rcm)}${o.heldN ? `<div class="dnwhy">${heldWhy(o)}</div>` : ''}${o.dnN ? `<div class="dnwhy"><b>Includes ${o.dnN} debit note${o.dnN > 1 ? 's' : ''}</b> (purchase return${o.dnN > 1 ? 's' : ''}, voucher no. ${esc([...new Set(o.dnNos)].slice(0, 5).join(', '))}${o.dnNos.length > 5 ? '…' : ''}): credit reduced by ₹ ${fmt(-o.dnTax)}. Tally's Purchase Register lists purchases only and shows ₹ ${fmt(o.tax - o.dnTax)}; GSTR-3B Table 4(A) is net of the return, as here.</div>` : ''}</td>${aiHas ? `<td class="why">${aiCell(k, cur, i)}</td>` : ''}</tr>`;
+    : `<b>Mixed: this ledger's bills are in more than one bucket.</b> ${Object.entries(o.bt).map(([b, v]) => `${b} ₹ ${fmt(v.t)} on ${v.n} bill${v.n > 1 ? 's' : ''}${v.tally ? (v.tally === v.n ? ' (marked Ineligible ITC in Tally, stays T3)' : ` (${v.tally} marked Ineligible ITC in Tally, stay T3)`) : ''}`).join(' · ')}. Choosing a bucket here moves all the other bills.`; })()}</div>` : ''}${o.sus ? susNote(o.sus) : ''}${o.check ? '<span class="pill T3" style="margin-right:6px">Check</span>' : ''}${o.differs ? '<span class="pill Tc" style="margin-right:6px">Changed</span>' : ''}${esc(o.why)}${rcmDoubt(o)}${rcmFreightNote(o)}${coachFlags(k)}${/^(memory|user)$/.test(o.how) ? ` <button class="sm" style="margin-left:4px;padding:1px 8px;box-shadow:none" onclick="resetLedger(${i})">Use automatic${o.bt ? '' : ''}</button>` : ''}${kbRefHtml(o.name, cur || Object.keys(o.buckets)[0], o.rcm)}${o.heldN ? `<div class="dnwhy">${heldWhy(o)}</div>` : ''}${o.dnN ? `<div class="dnwhy"><b>Includes ${o.dnN} debit note${o.dnN > 1 ? 's' : ''}</b> (purchase return${o.dnN > 1 ? 's' : ''}, voucher no. ${esc([...new Set(o.dnNos)].slice(0, 5).join(', '))}${o.dnNos.length > 5 ? '…' : ''}): credit reduced by ₹ ${fmt(-o.dnTax)}. Tally's Purchase Register lists purchases only and shows ₹ ${fmt(o.tax - o.dnTax)}; GSTR-3B Table 4(A) is net of the return, as here.</div>` : ''}</td>${aiHas ? `<td class="why">${aiCell(k, cur, i)}</td>` : ''}</tr>`;
       }).join('')}</tbody>
     </table></div>`;
 }
@@ -2295,6 +2295,7 @@ function pushImportToCalculator(switchTab) {
   const pIso = `${pStart.getFullYear()}-${String(pStart.getMonth() + 1).padStart(2, '0')}-01`;
 
   eligFixApply();
+  if (typeof coachAutoApply === 'function') coachAutoApply();
   importedRows.forEach((r, idx) => {
     if (r.in2B === false) return; // Sec 16(2)(aa): excluded until reflected in GSTR-2B
     const i = parseFloat(r.igst) || 0;
@@ -6374,13 +6375,26 @@ function coachOpen(i) {
   COACH.i = i; COACH.key = key; COACH.name = rs[0].ledger;
   const saved = customLedgerMemory[coachMemKey(key)];
   COACH.a = saved && typeof saved === 'object' ? JSON.parse(JSON.stringify(saved)) : { nature: coachNatureGuess(COACH.name) };
+  coachFromTally(COACH.a, rs);
   let d = $('coachDlg');
   if (!d) { d = document.createElement('dialog'); d.id = 'coachDlg'; d.className = 'coach'; d.setAttribute('aria-label', 'Ledger coach'); document.body.appendChild(d); }
   coachRender();
   if (!d.open) d.showModal();
 }
+// Facts Tally already holds fill the matching answers when they are not yet answered: the landlord's or supplier's
+// GSTIN on every bill means "registered"; on none (with party details read) means "not registered". Marked as from Tally.
+function coachFromTally(a, rs) {
+  a.fromTally = {};
+  const withG = rs.filter(r => r.pgstin).length;
+  const c = RCM_CASES.find(x => x.id === a.nature);
+  if (!c || !c.qs.some(q => q.id === 'lreg')) return a;
+  a.rcm = a.rcm || {};
+  if (!a.rcm.lreg && withG === rs.length && withG) { a.rcm.lreg = 'y'; a.fromTally.lreg = 'GSTIN on every bill'; }
+  else if (!a.rcm.lreg && withG === 0 && rs.some(r => 'pgstin' in r)) { a.rcm.lreg = 'n'; a.fromTally.lreg = 'no GSTIN on the bills'; }
+  return a;
+}
 function coachSet(k, v) { COACH.a[k] = v; if (k === 'nature') { COACH.a.rcm = {}; delete COACH.a.own; } coachRender(); }
-function coachSetR(k, v) { (COACH.a.rcm = COACH.a.rcm || {})[k] = v; coachRender(); }
+function coachSetR(k, v) { (COACH.a.rcm = COACH.a.rcm || {})[k] = v; if (COACH.a.fromTally) delete COACH.a.fromTally[k]; coachRender(); }
 function coachClose() { const d = $('coachDlg'); if (d && d.open) d.close(); }
 // The result of the answers: bucket, reverse charge verdict, and what differs from Tally
 function coachResult() {
@@ -6434,7 +6448,7 @@ function coachRender() {
       <div class="hint">ITC Desk guessed this from the ledger name. Change it if the bills show something else.</div></div>
     ${isRent ? `<div class="cq"><b>2. Does the client own these premises?</b><div class="hint">If the client owns the place, there is no rent to pay, so no credit on rent.</div>${radio('cown', 'y', 'Yes, the client owns them', '', a.own === 'y', "coachSet('own','y')")}${radio('cown', 'n', 'No, the client pays rent to someone', '', a.own === 'n', "coachSet('own','n')")}</div>` : ''}
     ${!(isRent && a.own === 'y') && (!isRent || a.own === 'n') ? `<div class="cq"><b>${isRent ? 3 : 2}. What is it used for?</b><div class="hint">This decides the Rule 42 bucket: whether the credit is kept, shared or reversed.</div>${COACH_USE.map(([v, t, s]) => radio('cuse', v, `${v}: ${t}`, s, a.use === v, `coachSet('use','${v}')`)).join('')}</div>` : ''}
-    ${c && c.qs.length && !(isRent && a.own !== 'n') ? `<div class="cq"><b>${isRent ? 4 : 3}. Reverse charge: who pays the GST?</b><div class="hint">${e(c.src)}</div>${c.qs.filter(q => !q.show || q.show(ans)).map(q => `<div style="margin:8px 0 2px">${e(q.t)}</div>${q.o.map(([v, t]) => radio('cr_' + q.id, v, e(t), '', ans[q.id] === v, `coachSetR('${q.id}','${v}')`)).join('')}`).join('')}</div>` : ''}
+    ${c && c.qs.length && !(isRent && a.own !== 'n') ? `<div class="cq"><b>${isRent ? 4 : 3}. Reverse charge: who pays the GST?</b><div class="hint">${e(c.src)}</div>${c.qs.filter(q => !q.show || q.show(ans)).map(q => `<div style="margin:8px 0 2px">${e(q.t)}</div>${(a.fromTally || {})[q.id] ? `<div class="hint">Filled from Tally: ${e(a.fromTally[q.id])}. Change it if wrong.</div>` : ''}${q.o.map(([v, t]) => radio('cr_' + q.id, v, e(t), '', ans[q.id] === v, `coachSetR('${q.id}','${v}')`)).join('')}`).join('')}</div>` : ''}
     <div class="cres">
       ${r.rcm ? `<div class="cv"><b>Reverse charge: ${e(r.rcm.h)}</b><br>${r.rcm.w}</div>` : ''}
       ${r.notes.map(([k, t]) => `<div class="cn ${k}">${t}</div>`).join('')}
@@ -6442,7 +6456,34 @@ function coachRender() {
       ${r.src.length ? `<div class="hint">Source: ${r.src.map(e).join('; ')}.</div>` : ''}
     </div>
   </div>
-  <div class="coach-f">${r.bucket && !r.stop ? `<button class="p" ${sealed ? 'disabled title="Sealed: Reopen first"' : ''} onclick="coachApply()">Use this bucket: ${r.bucket}</button>` : ''}<button onclick="coachSave();coachClose()">Save answers and close</button></div>`;
+  <div class="coach-f">${r.bucket && !r.stop ? `<button class="p" ${sealed ? 'disabled title="Sealed: Reopen first"' : ''} onclick="coachApply()">Use this bucket: ${r.bucket}</button>` : ''}<button onclick="coachSave();coachClose();renderImporterTable()">Save answers and close</button></div>`;
+}
+// Optional: when Tally is read (Auto or files), apply the saved coach answers by themselves. Off unless the user turns it on.
+function coachAutoOn() { try { return localStorage.getItem('itcdesk_coach_auto') === '1'; } catch (e) { return false; } }
+function coachAutoToggle(on) { try { localStorage.setItem('itcdesk_coach_auto', on ? '1' : '0'); } catch (e) {} if (on) { coachAutoApply(); renderImporterTable(); pushImportToCalculator(false); } else renderImporterTable(); }
+function coachAutoApply() {
+  if (!coachAutoOn()) return 0;
+  let n = 0;
+  const keys = [...new Set(importedRows.filter(r => !r.inelig).map(r => String(r.ledger || '').trim().toLowerCase()))];
+  keys.forEach(key => {
+    const a = customLedgerMemory[coachMemKey(key)];
+    if (!a || !a.use || a.own === 'y') return;
+    importedRows.forEach(r => {
+      if (r.inelig || String(r.ledger || '').trim().toLowerCase() !== key || r.how === 'user' || r.bucket === a.use) return;
+      r.bucket = a.use; r.how = 'memory'; r.check = false; r.why = 'Set by the saved coach answers for this ledger (auto-apply is on). Open Coach to review.'; n++;
+    });
+  });
+  return n;
+}
+// The coach's warnings for a ledger with saved answers, shown in the ledger summary without opening it
+function coachFlags(key) {
+  const a = customLedgerMemory[coachMemKey(key)]; if (!a) return '';
+  const keep = { i: COACH.i, key: COACH.key, name: COACH.name, a: COACH.a };
+  const rs = coachRows(key); if (!rs.length) return '';
+  COACH.key = key; COACH.name = rs[0].ledger; COACH.a = JSON.parse(JSON.stringify(a));
+  let r; try { r = coachResult(); } finally { Object.assign(COACH, keep); }
+  const bad = r.notes.filter(n => n[0] === 'bad' || n[0] === 'warn');
+  return bad.length ? `<div class="dnwhy"><span class="pill T3" style="margin-right:6px">Coach</span>${bad.map(n => n[1]).join(' ')}</div>` : '';
 }
 function coachSave() {
   customLedgerMemory[coachMemKey(COACH.key)] = JSON.parse(JSON.stringify(COACH.a));
@@ -7809,7 +7850,7 @@ function autoPurchaseRows(V, L, base) {
       // A purchase bill with no GST (exempt or nil-rated goods, or an unregistered supplier): no credit, nothing to reverse.
       // Kept as a zero-credit line so the ledger appears and the purchases agree with Tally's Purchase Register.
       if ((isPur || isDN) && !v.rcm) v.lines.filter(l => { const f = info(l.led); return !f.head && !f.party && l.led !== v.party && !l.rcm && (isDN ? l.amt > 0 : l.amt < 0) && !/round(ing)?\s*-?\s*off|rounding/i.test(l.led); })
-        .forEach(l => rows.push({ noTax: true, vno: v.no || undefined, inv: v.ref || undefined, date: v.date, party: v.party || '', ledger: l.led, taxable: sign * Math.abs(l.amt), igst: 0, cgst: 0, sgst: 0, in2B: true, bucket: 'T4', how: 'auto', src: 'tally' }));
+        .forEach(l => rows.push({ noTax: true, vno: v.no || undefined, inv: v.ref || undefined, pgstin: v.pgstin || undefined, date: v.date, party: v.party || '', ledger: l.led, taxable: sign * Math.abs(l.amt), igst: 0, cgst: 0, sgst: 0, in2B: true, bucket: 'T4', how: 'auto', src: 'tally' }));
       return;
     }
     if (isJ && !/input tax credit/i.test(v.adj)) { skippedJ++; return; }
@@ -7834,7 +7875,7 @@ function autoPurchaseRows(V, L, base) {
     exp.forEach((l, k) => {
       const f = info(l.led);
       const its = (v.inv || []).filter(x => x.item && (!x.led || x.led.toLowerCase() === l.led.toLowerCase())).map(x => x.item);
-      rows.push({ taxLed, inelig: l.inelig || undefined, dn: isDN || undefined, vno: v.no || undefined, inv: v.ref || undefined, itemNames: its.length ? [...new Set(its)] : undefined, date: v.date, party: v.party || '', ledger: l.led + (f.asset && !/capital|machine|asset|plant/i.test(l.led) ? ' (capital goods)' : ''), taxable: sign * Math.abs(l.amt), igst: sign * share.i[k], cgst: sign * share.c[k], sgst: sign * share.s[k], in2B: true, bucket: 'C2', how: 'auto', rcm: v.rcm || (isJ && /liability/i.test(v.adj)), src: 'tally' });
+      rows.push({ taxLed, inelig: l.inelig || undefined, dn: isDN || undefined, vno: v.no || undefined, inv: v.ref || undefined, pgstin: v.pgstin || undefined, itemNames: its.length ? [...new Set(its)] : undefined, date: v.date, party: v.party || '', ledger: l.led + (f.asset && !/capital|machine|asset|plant/i.test(l.led) ? ' (capital goods)' : ''), taxable: sign * Math.abs(l.amt), igst: sign * share.i[k], cgst: sign * share.c[k], sgst: sign * share.s[k], in2B: true, bucket: 'C2', how: 'auto', rcm: v.rcm || (isJ && /liability/i.test(v.adj)), src: 'tally' });
     });
   });
   rows.forEach(r => { r.bucket = autoClassifyLedger(r.ledger); if (r.noTax) r.check = false; if (r.inelig) { r.bucket = 'T3'; r.check = false; r.how = 'tally'; r.why = INELIG_WHY; } });
@@ -7885,7 +7926,7 @@ function autoRcmRows(V, L, base, myGstin) {
       const inter = rcmInterstate(v, l, myGstin);
       const ig = inter.v ? r2(t * rate / 100) : 0, cg = inter.v ? 0 : r2(t * rate / 200), sg = cg;
       if (noDetail) held.push({ date: v.date, no: v.no, ledger: l.led, value: t, tax: r2(t * rate / 100) });
-      rows.push({ nodetail: noDetail || undefined, vno: v.no || undefined, inv: v.ref || undefined, date: v.date, party: v.party || '', ledger: l.led, taxable: t, igst: ig, cgst: cg, sgst: sg, in2B: true, bucket: l.inelig ? 'T3' : 'C2', how: l.inelig ? 'tally' : 'auto', why: l.inelig ? INELIG_WHY : undefined, inelig: l.inelig || undefined, rcm: true, src: 'tally', rcmCalc: true, check: inter.guess || undefined, headWhy: inter.how });
+      rows.push({ nodetail: noDetail || undefined, vno: v.no || undefined, inv: v.ref || undefined, pgstin: v.pgstin || undefined, date: v.date, party: v.party || '', ledger: l.led, taxable: t, igst: ig, cgst: cg, sgst: sg, in2B: true, bucket: l.inelig ? 'T3' : 'C2', how: l.inelig ? 'tally' : 'auto', why: l.inelig ? INELIG_WHY : undefined, inelig: l.inelig || undefined, rcm: true, src: 'tally', rcmCalc: true, check: inter.guess || undefined, headWhy: inter.how });
     });
   });
   return { rows, skipped, held };
