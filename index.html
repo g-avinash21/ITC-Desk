@@ -596,6 +596,7 @@ summary:hover { color: var(--acc); }
   body.print-manual .man-grid section { page-break-inside: avoid; }
   @page { margin: 14mm; }
 }
+body.on-year #flowbar{display:none}
 </style>
 </head>
 <body>
@@ -1149,12 +1150,34 @@ summary:hover { color: var(--acc); }
       <div class="card-title">
         <span>Month-wise working and annual true-up</span>
         <div class="row no-print">
-          <button class="sm p" onclick="yearFromTally()" title="For a notice: reads all twelve months of the chosen financial year from TallyPrime">Read whole year from Tally</button>
           <button class="sm" onclick="ex2()">Load example</button>
           <button class="sm danger" onclick="clr2()">Clear</button>
         </div>
       </div>
-      <div class="hint no-print" id="yearTallyMsg" style="margin:-4px 0 10px">For a notice: choose the Financial year at the top, then <b>Read whole year from Tally</b>. It reads the twelve months one after another, the same way as a single month in Auto, and fills this table. Monthly work stays on the Auto tab.</div>
+      <div class="no-print" id="yrBox" style="border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:-4px 0 12px">
+        <div style="margin-bottom:8px"><b>Read a whole year from TallyPrime</b> <span class="hint">(for a notice; monthly work stays on the Auto tab)</span></div>
+        <div class="grid" style="align-items:end">
+          <div>
+            <label for="yr_fy"><b>1. Financial year</b></label>
+            <select id="yr_fy" onchange="yrPickFy()"></select>
+          </div>
+          <div>
+            <label for="yr_co"><b>2. Client in Tally</b></label>
+            <div class="row" style="gap:6px;flex-wrap:nowrap">
+              <select id="yr_co" style="flex:1;min-width:0"><option value="">Click Find Tally first</option></select>
+              <button class="sm" id="yr_find" onclick="yrFind()">Find Tally</button>
+            </div>
+          </div>
+          <div>
+            <label><b>3. Read</b></label>
+            <div class="row" style="gap:6px">
+              <button class="sm p" id="yr_go" onclick="yearFromTally()" title="Reads April to March of the chosen year, one month after another">Read whole year</button>
+              <button class="sm hide" id="yr_stop" onclick="autoStop()">Stop</button>
+            </div>
+          </div>
+        </div>
+        <div class="hint" id="yearTallyMsg" aria-live="polite" style="margin-top:8px">Choose the year and the client, then click <b>Read whole year</b>. It reads April to March one month after another and fills the table below.</div>
+      </div>
       <div class="grid" style="margin-bottom:10px">
         <div>
           <label for="UPTO"><b>Interest calculated up to</b></label>
@@ -1692,6 +1715,9 @@ function showTab(k) {
   });
   // On Auto the month is chosen in step 1 and the client comes from Tally: the top bar would only repeat it
   document.body.classList.toggle('on-auto', k === 6);
+  // Full year is for a notice, not the monthly path: the month step bar is hidden there and the tab has its own steps
+  document.body.classList.toggle('on-year', k === 3);
+  if (k === 3 && typeof yrSync === 'function') yrSync();
   if (k === 6 && typeof autoCheckLink === 'function') autoCheckLink();
   if (typeof flowRender === 'function') setTimeout(flowRender, 0);
 }
@@ -7065,6 +7091,7 @@ function autoFindClick() {
   autoConnect();
 }
 function autoStepsRender() {
+  if (typeof yrSync === 'function') yrSync();
   if (!$('asteps')) return;
   autoPeriodSync();
   const R = AUTO.results || [];
@@ -8213,26 +8240,54 @@ function autoMonthCheck(sel) {
 // Whole financial year in one go: the twelve months are read one after another, exactly as a single month is, and then
 // put together: all bills, each month's turnover and ITC in the Full year table, the year's turnover for E / F, and the
 // reversal already filed in the year from each month's GSTR-3B. Nothing new is computed differently from a month.
-// Full year tab button: one company (the one ticked on the Auto tab, or the only one found), the year chosen at the top
+// Full year tab: its own year, its own Find Tally and client list; the Auto tab's month steps are not used
+function yrSync() {
+  const fy = $('yr_fy'); if (!fy) return;
+  if (fy.options.length !== $('FY').options.length) fy.innerHTML = $('FY').innerHTML;
+  fy.value = $('FY').value;
+  const co = $('yr_co'); if (!co) return;
+  const cur = co.value, cs = AUTO.companies || [];
+  co.innerHTML = cs.length ? (cs.length > 1 ? '<option value="">Choose the client</option>' : '') + cs.map((c, k) => `<option value="${k}">${escA(c.name)}${c.gstin ? ' · ' + c.gstin : ''}${AUTO.ports && AUTO.ports.length > 1 ? ' (port ' + c.port + ')' : ''}</option>`).join('') : '<option value="">Click Find Tally first</option>';
+  if (cur !== '' && cs[+cur]) co.value = cur;
+}
+function yrPickFy() {
+  $('FY').value = $('yr_fy').value;
+  buildPeriodDropdown(); buildMonths(); calcAll(); saveState();
+  if (typeof autoStepsRender === 'function') autoStepsRender();
+}
+async function yrFind() {
+  const say = t => { const m = $('yearTallyMsg'); if (m) { m.innerHTML = t; m.style.color = ''; } };
+  $('yr_find').disabled = true; say('Looking for Tally…');
+  try { await autoConnect(); } catch (e) {}
+  $('yr_find').disabled = false; yrSync();
+  const n = (AUTO.companies || []).length;
+  if (!n) { const m = $('yearTallyMsg'); m.innerHTML = '<b>No Tally found.</b> Open TallyPrime with the client loaded. If the link is not running, open ITC Desk from its Desktop icon (or see the Auto tab for setup).'; m.style.color = 'var(--bad)'; return; }
+  say(`Found ${n} compan${n === 1 ? 'y' : 'ies'}. ${n > 1 ? 'Choose the client, then' : 'Now'} click <b>Read whole year</b>.`);
+}
 async function yearFromTally() {
   const say = (t, bad) => { const m = $('yearTallyMsg'); if (m) { m.innerHTML = t; m.style.color = bad ? 'var(--bad)' : ''; } };
   if (window.SEAL && SEAL.seal) { sealGuard('reading a year'); return; }
-  if (!AUTO.companies.length) { say('First open the <b>Auto</b> tab and click <b>Find Tally</b>, tick the client, then come back here.', true); return; }
-  const sel = AUTO.companies.filter(c => c.sel), cs = sel.length ? sel : AUTO.companies.length === 1 ? AUTO.companies : [];
-  if (cs.length !== 1) { say('Tick exactly <b>one</b> company on the <b>Auto</b> tab (the client of the notice), then come back here.', true); return; }
-  const c = cs[0], fyS = parseInt($('FY').value) || 2026, lbl = `Full Year FY ${fyS}-${String(fyS + 1).slice(2)}`;
+  yrSync();
+  const cs = AUTO.companies || [];
+  if (!cs.length) { say('Click <b>Find Tally</b> first (step 2).', true); return; }
+  const cv = $('yr_co').value, c = cv === '' ? null : cs[+cv];
+  if (!c) { say('Choose the client in step 2.', true); return; }
+  const fyS = parseInt($('yr_fy').value) || parseInt($('FY').value) || 2026;
+  if ($('FY').value !== String(fyS)) { $('FY').value = String(fyS); buildMonths(); }
+  const lbl = `Full Year FY ${fyS}-${String(fyS + 1).slice(2)}`;
   if (hasWork() && !confirm(`Read ${c.name}, ${lbl} from Tally? The client now on screen is replaced (save a backup first if needed).`)) return;
   buildPeriodDropdown(lbl);
-  AUTO.stop = false;
+  AUTO.stop = false; $('yr_go').disabled = true; $('yr_find').disabled = true; $('yr_stop').classList.remove('hide');
   say(`Reading <b>${escA(c.name)}</b>, ${lbl}: twelve months, one after another. This takes a while; Tally stays usable.`);
   try {
-    const r = await autoRunYear(c);
+    const r = await autoRunYear(c, (k, l) => say(`Reading <b>${escA(c.name)}</b>, ${lbl}: <b>${l}</b> (${k} of 12)…`));
     AUTO.results = AUTO.results.filter(x => !(x.name === r.name && x.port === r.port && x.month === r.month)).concat([r]);
-    say(`<b>${escA(c.name)}, ${lbl}: read.</b> Reversal for the year ₹ ${fmt(r.rev)}. Review the ledgers on the Import tab if needed; the month-wise table below is filled.`);
+    say(`<b>${escA(c.name)}, ${lbl}: read.</b> Reversal for the year ₹ ${fmt(r.rev)}. Review the ledgers on the Review tab if needed; the month-wise table below is filled.`);
     showTab(3);
   } catch (e) { say('Could not read the year: ' + escA(e.message || String(e)), true); }
+  finally { $('yr_go').disabled = false; $('yr_find').disabled = false; $('yr_stop').classList.add('hide'); yrSync(); }
 }
-async function autoRunYear(c) {
+async function autoRunYear(c, onMonth) {
   const fullLbl = $('meta_period').value, fyS = parseInt($('FY').value) || 2026;
   const lbls = [...Array(12).keys()].map(k => FULL_MONTHS[k] + ' ' + (k < 9 ? fyS : fyS + 1));
   const rows = [], mf = {}, notes = [], checkNames = new Set(); let last = null, vch = 0, filed = 0, filedKnown = 0, done = 0;
@@ -8242,6 +8297,7 @@ async function autoRunYear(c) {
       if (AUTO.stop) break;
       buildPeriodDropdown(lbls[k]); AUTO.periodOk = lbls[k];
       $('auto_prog').textContent = `${c.name}: ${lbls[k]} (${k + 1} of 12)…`;
+      if (onMonth) onMonth(k + 1, lbls[k]);
       imp3B = null;
       const r = await autoRunOne(c); last = r; done++; vch += r.vch || 0;
       const st = r.state || {};
