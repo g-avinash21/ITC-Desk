@@ -7978,12 +7978,17 @@ function autoPurchaseRows(V, L, base) {
     if (!exp.length) exp = [{ led: v.rcm || isJ ? 'Reverse charge: ITC claimed by journal' : 'Purchase (ledger not read)', amt: 0 }];
     // Share the bill's tax between its lines by the tax each line carries (value × its GST rate), so an exempt line
     // gets none and a 5% and an 18% line on one bill get their own tax. Only when a rate is unknown is the share by value.
-    const rts = exp.map(lineRate), known = exp.length > 1 && rts.every(r => r != null) && rts.some(r => r > 0);
-    const wt = exp.map((l, k) => Math.abs(l.amt) * (known ? rts[k] : 1));
+    // A line that is never a supply carries no GST: TCS or TDS collected on the bill (income tax), APMC market fee.
+    // Such a line gets no share of the bill's GST, which stays with the goods or services on the bill.
+    const isNog = exp.map(l => { const f = info(l.led); return (!f.head && /duties/.test(f.prim || '')) || /\bt\.?\s*[cd]\.?\s*s\b|\bapmc\b|market\s*(fee|cess)|\bmandi\b|\brmc\b/i.test(l.led); });
+    const live = exp.map((_, k) => !(isNog[k] && isNog.some(x => !x))), nLive = live.filter(Boolean).length;
+    const rts = exp.map(lineRate), known = nLive > 1 && rts.every((r, k) => !live[k] || r != null) && rts.some((r, k) => live[k] && r > 0);
+    const wt = exp.map((l, k) => live[k] ? Math.abs(l.amt) * (known ? rts[k] : 1) : 0);
     const tot = wt.reduce((a, x) => a + x, 0);
-    if (exp.length > 1 && !known) blind.push(v.no || v.date);
-    const share = {}; // split each head exactly: the last line takes the paise left over
-    ['i', 'c', 's', 'z'].forEach(h => { let left = Math.round(heads[h] * 100); share[h] = wt.map((x, k) => { if (k === wt.length - 1) return left / 100; const p = Math.round(heads[h] * 100 * (tot ? x / tot : 1 / wt.length)); left -= p; return p / 100; }); });
+    if (nLive > 1 && !known) blind.push(v.no || v.date);
+    const lastK = wt.reduce((m, x, k) => x > 0 ? k : m, wt.length - 1);
+    const share = {}; // split each head exactly: the last line that carries tax takes the paise left over
+    ['i', 'c', 's', 'z'].forEach(h => { let left = Math.round(heads[h] * 100); const sh = wt.map((x, k) => { if (k === lastK) return 0; const p = Math.round(heads[h] * 100 * (tot ? x / tot : 1 / wt.length)); left -= p; return p / 100; }); sh[lastK] = left / 100; share[h] = sh; });
     exp.forEach((l, k) => {
       const f = info(l.led);
       const its = (v.inv || []).filter(x => x.item && (!x.led || x.led.toLowerCase() === l.led.toLowerCase())).map(x => x.item);
@@ -8384,6 +8389,9 @@ async function autoRunYear(c, onMonth) {
   const ys = Object.assign({}, last.state, mf, { meta_period: fullLbl, importedRows: rows, _impTurnoverAnnual: true });
   ['a', 'b', 'c', 'e'].forEach(f => { ys['imp_31' + f] = [...Array(12).keys()].reduce((a, k) => a + (parseFloat(mf['m' + k + '_' + f]) || 0), 0).toFixed(2); });
   if (filedKnown) ys.ann_filed = filed.toFixed(2);
+  // Each month's notes quote that month's exempt share; for the year, the year's share is the one that applies
+  { const t = f => parseFloat(ys['imp_31' + f]) || 0, Fy = t('a') + t('b') + t('c') + t('e'), pct = Fy > 0 ? ((t('c') + t('e')) / Fy * 100).toFixed(1) : null;
+    if (pct !== null) (ys.importedRows || []).forEach(x => { if (x.why) x.why = String(x.why).replace(/Exempt sales are [\d.]+% of turnover this month/, `Exempt sales are ${pct}% of turnover for the year`); }); }
   applyState(ys); impTurnoverAnnual = true; imp3B = null;
   impNotes = notes.concat(done < 12 ? [`<b>Only ${done} of 12 months were read</b> (stopped). The year's figures are incomplete.`] : []).concat(filedKnown && filedKnown < 12 ? [`Reversal filed in the year is taken from ${filedKnown} month(s) of Tally's GSTR-3B; type the full year's figure under Whole year if months are missing.`] : []);
   pushImportToCalculator(false);
