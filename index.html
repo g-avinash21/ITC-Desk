@@ -596,6 +596,18 @@ summary:hover { color: var(--acc); }
   body.print-manual .man-grid section { page-break-inside: avoid; }
   @page { margin: 14mm; }
 }
+.yr-prog{display:flex;align-items:center;gap:14px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;position:relative}
+.yr-prog.hide{display:none}
+.yr-ring{flex:none;transform:rotate(-90deg)}
+.yr-ring circle{fill:none;stroke-width:6}
+.yr-track{stroke:var(--line)}
+.yr-bar{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .15s linear}
+.yr-prog.stuck .yr-bar{stroke:var(--bad)}
+.yr-num{position:absolute;left:12px;width:64px;text-align:center;font-weight:700;font-size:17px;line-height:1.05;font-variant-numeric:tabular-nums}
+.yr-num small{display:block;font-size:10.5px;font-weight:500;color:var(--mut)}
+.yr-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.yr-prog.stuck #yr_wait{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){.yr-bar{transition:none}}
 body.on-year #flowbar{display:none}
 </style>
 </head>
@@ -1164,7 +1176,7 @@ body.on-year #flowbar{display:none}
           <div>
             <label for="yr_co"><b>2. Client in Tally</b></label>
             <div class="row" style="gap:6px;flex-wrap:nowrap">
-              <select id="yr_co" style="flex:1;min-width:0"><option value="">Click Find Tally first</option></select>
+              <select id="yr_co" style="flex:1;min-width:0" onchange="yrPickCo()"><option value="">Click Find Tally first</option></select>
               <button class="sm" id="yr_find" onclick="yrFind()">Find Tally</button>
             </div>
           </div>
@@ -1174,6 +1186,15 @@ body.on-year #flowbar{display:none}
               <button class="sm p" id="yr_go" onclick="yearFromTally()" title="Reads April to March of the chosen year, one month after another">Read whole year</button>
               <button class="sm hide" id="yr_stop" onclick="autoStop()">Stop</button>
             </div>
+          </div>
+        </div>
+        <div class="yr-prog hide" id="yr_prog" role="progressbar" aria-label="Whole year read from Tally" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0">
+          <svg class="yr-ring" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle class="yr-track" cx="32" cy="32" r="27"/><circle class="yr-bar" id="yr_bar" cx="32" cy="32" r="27" pathLength="100"/></svg>
+          <div class="yr-num" id="yr_num" aria-hidden="true">0<small>of 12</small></div>
+          <div class="yr-txt">
+            <b id="yr_now">Starting…</b>
+            <span id="yr_sub" class="hint"></span>
+            <span id="yr_wait" class="hint"></span>
           </div>
         </div>
         <div class="hint" id="yearTallyMsg" aria-live="polite" style="margin-top:8px">Choose the year and the client, then click <b>Read whole year</b>. It reads April to March one month after another and fills the table below.</div>
@@ -6795,13 +6816,14 @@ function autoStatus(t, cls) { const e = $('auto_status'); if (e) { e.innerHTML =
 async function linkFetch(path, body, ms) {
   const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms || 120000);
   const onStop = () => ctl.abort(); if (typeof AUTO !== 'undefined') (AUTO.aborts = AUTO.aborts || new Set()).add(onStop);
+  const yrMine = window.YR && YR.on && path.startsWith('/tally'); if (yrMine) YR.req = Date.now();
   try {
     if (typeof AUTO !== 'undefined' && AUTO.stop && path.startsWith('/tally')) throw new Error('Stopped');
     const r = await fetch(LINK + path, body ? { method: 'POST', body, signal: ctl.signal } : { signal: ctl.signal });
     const buf = new Uint8Array(await r.arrayBuffer());
     return { ok: r.ok, status: r.status, buf };
   } catch (e) { if (typeof AUTO !== 'undefined' && AUTO.stop) throw new Error('Stopped'); throw e; }
-  finally { clearTimeout(tm); if (typeof AUTO !== 'undefined' && AUTO.aborts) AUTO.aborts.delete(onStop); }
+  finally { clearTimeout(tm); if (typeof AUTO !== 'undefined' && AUTO.aborts) AUTO.aborts.delete(onStop); if (yrMine) { YR.req = 0; yrDraw(); } }
 }
 // Tally answers in UTF-8 or UTF-16 and may include control characters that XML does not allow
 // Some companies carry TDL add-on fields such as <UDF:XYZ.LIST> without declaring the UDF namespace. A browser's XML
@@ -6857,7 +6879,10 @@ function autoMonth() {
 const isoOf = d => d && d.length === 8 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d;
 const ymdOf = dt => `${dt.getFullYear()}${String(dt.getMonth() + 1).padStart(2, '0')}${String(dt.getDate()).padStart(2, '0')}`;
 const tdlDate = dt => `${dt.getDate()}-${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][dt.getMonth()]}-${dt.getFullYear()}`;
-const tdlStr = x => '"' + String(x).replace(/"/g, '""') + '"';
+// A Tally formula string cannot hold a double quote ("" is not understood): Tally then shows a "Bad formula" box and stops
+// answering until someone clicks OK. Names with a quote are therefore never put in a formula; callers list them for a hand check.
+const tdlOkName = x => !/["\\]/.test(String(x));
+const tdlStr = x => '"' + String(x).replace(/["\\]/g, '') + '"';
 // The same registration's other years, if their companies are loaded in Tally (one company per financial year)
 function autoSameReg(c) { return AUTO.companies.filter(x => x !== c && x.gstin && x.gstin === c.gstin); }
 async function autoVchWhere(cc, formula, label, ms) {
@@ -6896,7 +6921,9 @@ async function autoCapitalGoods(c, M, L) {
     const fa = Object.values(LL).filter(x => x.asset).map(x => x.name);
     if (!fa.length) { out.checked.push(cc.name); continue; }
     if (fa.length > 60) { out.notes.push(`${cc.name}: ${fa.length} fixed-asset ledgers; only the first 60 were checked.`); }
-    const inFA = fa.slice(0, 60).map(n => `$LedgerName = ${tdlStr(n)}`).join(' OR ');
+    const faQ = fa.filter(n => !tdlOkName(n)); if (faQ.length) out.notes.push(`${cc.name}: fixed-asset ledger${faQ.length === 1 ? '' : 's'} ${faQ.map(n => '"' + n + '"').join(', ')} ha${faQ.length === 1 ? 's' : 've'} a quote mark (") in the name, which Tally cannot take in a search. Check ${faQ.length === 1 ? 'it' : 'them'} by hand, or remove the quote mark from the ledger name in Tally.`);
+    const faOk = fa.filter(tdlOkName); if (!faOk.length) { out.checked.push(cc.name); continue; }
+    const inFA = faOk.slice(0, 60).map(n => `$LedgerName = ${tdlStr(n)}`).join(' OR ');
     const f = `$Date &gt;= $$Date:"${tdlDate(winStart)}" AND $Date &lt; $$Date:"${tdlDate(monthStart)}" AND NOT $IsCancelled AND NOT $IsOptional AND $$FilterCount:AllLedgerEntries:ITCDeskIsFA &gt; 0</SYSTEM><SYSTEM TYPE="Formulae" NAME="ITCDeskIsFA">${xmlEsc(inFA).replace(/&amp;gt;/g, '&gt;')}`;
     const V = await autoVchWhere(cc, f, `capital goods: ${cc.name}`);
     const faSet = new Set(fa.map(n => n.toLowerCase()));
@@ -6944,9 +6971,11 @@ async function autoRule37(c, M, L) {
   if (!overdue.length) { out.notes.push(`Rule 37: no supplier bill dated on or before ${fmtDate(isoOf(ymdOf(due)))} is unpaid. Nothing to reverse in Table 4(B)(2).`); return out; }
   // Find each overdue bill's purchase voucher, for its GST, in this year's company or the year it was booked in
   const parties = [...new Set(overdue.map(b => b.party))].slice(0, 40);
-  const pf = parties.map(p => `$PartyLedgerName = ${tdlStr(p)}`).join(' OR ');
+  const partyQ = parties.filter(p => !tdlOkName(p));
+  if (partyQ.length) out.notes.push(`Rule 37: supplier${partyQ.length === 1 ? '' : 's'} ${partyQ.map(n => '"' + n + '"').join(', ')} ha${partyQ.length === 1 ? 's' : 've'} a quote mark (") in the name, which Tally cannot take in a search. Their unpaid bills are listed as not found: check them by hand, or remove the quote mark from the ledger name in Tally.`);
+  const pf = parties.filter(tdlOkName).map(p => `$PartyLedgerName = ${tdlStr(p)}`).join(' OR ');
   const found = {};
-  for (const cc of [c].concat(autoSameReg(c))) {
+  for (const cc of pf ? [c].concat(autoSameReg(c)) : []) {
     const LL = cc === c ? L : await autoLedgers(cc);
     let V = [];
     try { V = await autoVchWhere(cc, `$Date &lt;= $$Date:"${tdlDate(due)}" AND NOT $IsCancelled AND NOT $IsOptional AND (${xmlEsc(pf)})`, `rule 37 bills: ${cc.name}`); } catch (e) { if (AUTO.stop) throw e; out.notes.push(`${cc.name}: the purchase vouchers could not be read (${e.message}).`); continue; }
@@ -6988,6 +7017,7 @@ function astepBuild() {
   box.insertAdjacentHTML('beforeend', ASTEPS.map(([n, ic], i) => `<div class="astep-c" id="astep_${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${n}</span></div>`).join(''));
 }
 function astepSet(k, failed) {
+  if (window.YR && YR.on) { YR.stage = k; yrDraw(); }
   astepBuild();
   ASTEPS.forEach((_, i) => { const c = $('astep_' + i); c.className = 'astep-c' + (i < k ? ' done' : i === k ? (failed ? ' fail' : ' now') : ''); });
   $('astep_fill').style.width = (Math.max(0, Math.min(k, ASTEPS.length - 1)) / (ASTEPS.length - 1) * 100) + '%';
@@ -8250,6 +8280,15 @@ function yrSync() {
   co.innerHTML = cs.length ? (cs.length > 1 ? '<option value="">Choose the client</option>' : '') + cs.map((c, k) => `<option value="${k}">${escA(c.name)}${c.gstin ? ' · ' + c.gstin : ''}${AUTO.ports && AUTO.ports.length > 1 ? ' (port ' + c.port + ')' : ''}</option>`).join('') : '<option value="">Click Find Tally first</option>';
   if (cur !== '' && cs[+cur]) co.value = cur;
 }
+// Picking a client that holds one financial year sets the year to match (it can still be changed)
+function yrPickCo() {
+  const c = (AUTO.companies || [])[+$('yr_co').value]; if (!c || $('yr_co').value === '') return;
+  const fys = autoCompanyFYs(c);
+  if (fys.length === 1 && String(fys[0]) !== $('yr_fy').value && $('yr_fy').querySelector(`option[value="${fys[0]}"]`)) {
+    $('yr_fy').value = String(fys[0]); yrPickFy();
+    const m = $('yearTallyMsg'); m.style.color = ''; m.innerHTML = `${escA(c.name)} holds FY ${fys[0]}-${String(fys[0] + 1).slice(2)}: the year is set to match. Click <b>Read whole year</b>.`;
+  }
+}
 function yrPickFy() {
   $('FY').value = $('yr_fy').value;
   buildPeriodDropdown(); buildMonths(); calcAll(); saveState();
@@ -8262,7 +8301,31 @@ async function yrFind() {
   $('yr_find').disabled = false; yrSync();
   const n = (AUTO.companies || []).length;
   if (!n) { const m = $('yearTallyMsg'); m.innerHTML = '<b>No Tally found.</b> Open TallyPrime with the client loaded. If the link is not running, open ITC Desk from its Desktop icon (or see the Auto tab for setup).'; m.style.color = 'var(--bad)'; return; }
+  if (n === 1) { yrPickCo(); if ($('yearTallyMsg').textContent.includes('set to match')) return; }
   say(`Found ${n} compan${n === 1 ? 'y' : 'ies'}. ${n > 1 ? 'Choose the client, then' : 'Now'} click <b>Read whole year</b>.`);
+}
+// Progress of a whole-year read: months done, the step inside the month, the time, and how long Tally has been silent
+const YR = { on: false, k: 0, lbl: '', stage: 0, t0: 0, req: 0, tick: null };
+const yrSecs = ms => { const t = Math.round(ms / 1000); return t < 60 ? `${t} s` : `${Math.floor(t / 60)} min ${t % 60} s`; };
+function yrDraw() {
+  const box = $('yr_prog'); if (!box) return;
+  box.classList.toggle('hide', !YR.on);
+  if (!YR.on) return;
+  const st = Math.min(YR.stage, ASTEPS.length - 1), done = Math.max(0, YR.k - 1), frac = Math.min(12, done + st / (ASTEPS.length - 1));
+  $('yr_bar').style.strokeDashoffset = String(100 - frac / 12 * 100);
+  $('yr_num').innerHTML = `${done}<small>of 12</small>`;
+  box.setAttribute('aria-valuenow', String(done));
+  $('yr_now').textContent = YR.lbl ? `${YR.lbl}: ${ASTEPS[st][0].toLowerCase()}` : 'Starting…';
+  $('yr_sub').textContent = `${YR.co} · ${YR.fy} · ${yrSecs(Date.now() - YR.t0)} so far`;
+  const w = YR.req ? Date.now() - YR.req : 0, stuck = w >= 60000;
+  box.classList.toggle('stuck', stuck);
+  $('yr_wait').innerHTML = !w ? '' : stuck ? `<b>Tally has not answered for ${yrSecs(w)}.</b> Look at the Tally window: if it shows a message box, click OK there. A large month can also take a few minutes. Click Stop to cancel.` : `Waiting for Tally: ${yrSecs(w)}`;
+}
+function yrRun(on, co, fy) {
+  clearInterval(YR.tick);
+  Object.assign(YR, { on, k: 0, lbl: '', stage: 0, req: 0 }, on ? { t0: Date.now(), co, fy } : {});
+  if (on) YR.tick = setInterval(yrDraw, 1000);
+  yrDraw();
 }
 async function yearFromTally() {
   const say = (t, bad) => { const m = $('yearTallyMsg'); if (m) { m.innerHTML = t; m.style.color = bad ? 'var(--bad)' : ''; } };
@@ -8272,20 +8335,29 @@ async function yearFromTally() {
   if (!cs.length) { say('Click <b>Find Tally</b> first (step 2).', true); return; }
   const cv = $('yr_co').value, c = cv === '' ? null : cs[+cv];
   if (!c) { say('Choose the client in step 2.', true); return; }
-  const fyS = parseInt($('yr_fy').value) || parseInt($('FY').value) || 2026;
+  let fyS = parseInt($('yr_fy').value) || parseInt($('FY').value) || 2026;
+  // The company's own books decide which years can be read: a year outside them gives no entries at all
+  { const fys = autoCompanyFYs(c), r = autoCompanyRange(c), yl = y => `FY ${y}-${String(y + 1).slice(2)}`;
+    if (fys.length && !fys.includes(fyS)) {
+      if (fys.length === 1 && (r.how === 'Tally' || autoNameFY(c) != null)) {
+        if (!confirm(`${c.name} holds ${yl(fys[0])} in Tally, not ${yl(fyS)}.\n\nOK: read ${yl(fys[0])} instead.\nCancel: stop, and choose the year or client again.`)) { say(`Stopped. ${escA(c.name)} holds ${yl(fys[0])}: choose that year, or the company that holds ${yl(fyS)}.`, true); return; }
+        fyS = fys[0]; $('yr_fy').value = String(fyS); yrPickFy();
+      } else { say(`${escA(c.name)} holds ${fys.map(yl).join(', ')} in Tally, not ${yl(fyS)}. Choose one of those years, or the company that holds ${yl(fyS)}.`, true); return; }
+    } }
   if ($('FY').value !== String(fyS)) { $('FY').value = String(fyS); buildMonths(); }
   const lbl = `Full Year FY ${fyS}-${String(fyS + 1).slice(2)}`;
   if (hasWork() && !confirm(`Read ${c.name}, ${lbl} from Tally? The client now on screen is replaced (save a backup first if needed).`)) return;
   buildPeriodDropdown(lbl);
   AUTO.stop = false; $('yr_go').disabled = true; $('yr_find').disabled = true; $('yr_stop').classList.remove('hide');
-  say(`Reading <b>${escA(c.name)}</b>, ${lbl}: twelve months, one after another. This takes a while; Tally stays usable.`);
+  yrRun(true, c.name, `FY ${fyS}-${String(fyS + 1).slice(2)}`);
+  say(`Reading <b>${escA(c.name)}</b>, ${lbl}, April to March. Tally stays usable meanwhile.`);
   try {
-    const r = await autoRunYear(c, (k, l) => say(`Reading <b>${escA(c.name)}</b>, ${lbl}: <b>${l}</b> (${k} of 12)…`));
+    const r = await autoRunYear(c, (k, l) => { YR.k = k; YR.lbl = l; YR.stage = 0; yrDraw(); });
     AUTO.results = AUTO.results.filter(x => !(x.name === r.name && x.port === r.port && x.month === r.month)).concat([r]);
     say(`<b>${escA(c.name)}, ${lbl}: read.</b> Reversal for the year ₹ ${fmt(r.rev)}. Review the ledgers on the Review tab if needed; the month-wise table below is filled.`);
     showTab(3);
-  } catch (e) { say('Could not read the year: ' + escA(e.message || String(e)), true); }
-  finally { $('yr_go').disabled = false; $('yr_find').disabled = false; $('yr_stop').classList.add('hide'); yrSync(); }
+  } catch (e) { say(AUTO.stop ? 'Stopped. The year was not completed: click Read whole year again when Tally is free.' : 'Could not read the year: ' + escA(e.message || String(e)), true); }
+  finally { yrRun(false); $('yr_go').disabled = false; $('yr_find').disabled = false; $('yr_stop').classList.add('hide'); yrSync(); }
 }
 async function autoRunYear(c, onMonth) {
   const fullLbl = $('meta_period').value, fyS = parseInt($('FY').value) || 2026;
