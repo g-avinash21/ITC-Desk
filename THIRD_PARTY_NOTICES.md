@@ -44,5 +44,5 @@ The text of these publications is copyright of The Institute of Chartered Accoun
 
 ## Download button
 
-From Uiverse.io by andrew-demchenk0 - https://uiverse.io/andrew-demchenk0/tasty-yak-79
-MIT License, Copyright (c) andrew-demchenk0 (A). Adapted (scoped class names, width follows the label, keyboard focus, reduced motion). Used for every download button.
+From Uiverse.io by Danishrehman786 - https://uiverse.io/Danishrehman786/old-cobra-46
+MIT License, Copyright (c) Danishrehman786 (Danish Rehman). Adapted (a real button, scoped class names, glow only while a download is prepared, sized for the toolbar, focus ring, reduced motion). Used for every download button.
