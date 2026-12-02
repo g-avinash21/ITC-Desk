@@ -2141,7 +2141,7 @@ function judgeBuckets() {
   const isTrader = /trad(e|ing|ers)|stores|mart|agenc|distribut|wholesale|merchant/.test(cname);
   const isMaker = !isTrader && /industr|manufactur|products|mills|foods|processing|packers|works|fabricat/.test(cname);
   const outRates = (window._t31Nature && window._t31Nature.rates) || [];
-  const mixedNote = ef !== null && ef > 0.01 ? ` Exempt sales are ${(ef * 100).toFixed(1)}% of turnover this month: if any of these goods are also sold without GST (for example loose instead of packed), move that part to T2.` : '';
+  const mixedNote = ef !== null && ef > 0.01 ? ` Exempt sales are ${(ef * 100).toFixed(1)}% of turnover ${/^Full Year/.test(($('meta_period') || {}).value || '') ? 'for the year' : 'this month'}: if any of these goods are also sold without GST (for example loose instead of packed), move that part to T2.` : '';
 
   Object.keys(groups).forEach(k => {
     const rs = groups[k], name = rs[0].ledger;
@@ -2209,16 +2209,20 @@ function judgeBuckets() {
     return set('C2', 'An expense or service used by the whole business, so it is common credit.', false);
     })();
     // Evidence from Tally's stock items (Auto mode): what was bought on these bills, and how each item was sold this month
-    const withItems = rs.filter(r => Array.isArray(r.items) && r.items.length);
+    // Only bills carrying GST matter here: bills without GST have no credit to place
+    const gstRows = rs.filter(r => Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0)) >= 0.005);
+    const withItems = gstRows.filter(r => Array.isArray(r.items) && r.items.length);
     if (withItems.length) {
-      const it = {}; withItems.forEach(r => r.items.forEach(x => { const o = it[x.n] = it[x.n] || { ex: null }; if (x.ex === true) o.ex = true; else if (x.ex === false && o.ex !== true) o.ex = false; }));
-      const names = Object.keys(it), exN = names.filter(n => it[n].ex === true), txN = names.filter(n => it[n].ex === false), noN = names.filter(n => it[n].ex === null);
+      const per = /^Full Year|^Q\d|quarter/i.test(($('meta_period') || {}).value || '') ? 'in the period' : 'this month';
+      const it = {}; withItems.forEach(r => { const g = Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0)) / r.items.length; r.items.forEach(x => { const o = it[x.n] = it[x.n] || { ex: null, exV: 0, txV: 0, itc: 0, sim: new Set() }; o.itc += g; if (x.ex === true) o.ex = true; else if (x.ex === false && o.ex !== true) o.ex = false; o.exV = Math.max(o.exV, x.exV || 0); o.txV = Math.max(o.txV, x.txV || 0); (x.sim || []).forEach(m => o.sim.add(m)); }); });
+      const names = Object.keys(it), exN = names.filter(n => it[n].ex === true), txN = names.filter(n => it[n].ex === false), noN = names.filter(n => it[n].ex === null), simN = names.filter(n => it[n].ex !== true && it[n].sim.size);
       const list = a => a.slice(0, 6).join(', ') + (a.length > 6 ? ` and ${a.length - 6} more` : '');
-      if (res.b === 'T4' && res.check && withItems.length === rs.length) {
-        if (!exN.length && txN.length && !noN.length) { res.check = false; res.why += ` Verified from Tally: every item bought on these bills (${names.length}: ${list(names)}) was sold only with GST this month, and none was sold as exempt.`; }
-        else if (!exN.length) res.why += ` From Tally: none of the items bought (${list(names)}) was sold as exempt this month${noN.length ? `; ${noN.length} of them (${list(noN)}) were not sold this month, so how they are used cannot be seen yet` : ''}.`;
-        else res.why += ` From Tally: ${exN.length} item(s) bought here were also sold as exempt this month (${list(exN)}). The credit on those is used for exempt supplies: move that part to T2, or to C2 if the item is sold both ways.`;
-      } else if (res.check) res.why += ` Items on these bills, from Tally: ${list(names)}.`;
+      const simTxt = simN.length ? ` Look at: ${simN.slice(0, 4).map(n => `${n} was bought with GST, and a similar item, ${[...it[n].sim].slice(0, 2).join(' / ')}, was sold without GST`).join('; ')}${simN.length > 4 ? ` (and ${simN.length - 4} more)` : ''}. If it is the same goods sold loose or under another name, move that part to T2.` : '';
+      if (res.b === 'T4' && res.check && withItems.length === gstRows.length) {
+        if (!exN.length && txN.length && !noN.length && !simN.length) { res.check = false; res.why += ` Verified from Tally: every item bought with GST on these bills (${names.length}: ${list(names)}) was sold only with GST ${per}; none was sold without GST.`; }
+        else if (!exN.length) res.why += ` From Tally: none of the items bought with GST (${list(names)}) was sold without GST ${per}${noN.length ? `; ${noN.length} of them (${list(noN)}) were not sold ${per}, so their use cannot be seen yet` : ''}.${simTxt}`;
+        else res.why += ` From Tally: ${exN.length} item(s) bought with GST were also sold without GST ${per}: ${exN.slice(0, 6).map(n => `${n} (sold without GST ₹ ${fmt(it[n].exV)}${it[n].txV ? `, with GST ₹ ${fmt(it[n].txV)}` : ''}; credit on its bills about ₹ ${fmt(it[n].itc)})`).join('; ')}${exN.length > 6 ? ` and ${exN.length - 6} more` : ''}. The credit on goods sold without GST is used for exempt supplies: move that part to T2, or to C2 if the item is sold both ways.${simTxt}`;
+      } else if (res.check) res.why += ` Items on the GST bills, from Tally: ${list(names)}.${withItems.length < gstRows.length ? ` ${gstRows.length - withItems.length} GST bill(s) have no stock items, so they cannot be checked item by item.` : ''}${simTxt}`;
     }
     rs.forEach(r => { r.autoB = res.b; r.autoWhy = res.why; r.autoCheck = res.check; r.differs = false; });
     if (auto) rs.forEach(r => { r.bucket = res.b; r.why = res.why; r.check = res.check; });
@@ -6437,6 +6441,8 @@ function rcmScore(text) {
     words.forEach(w => { if (kw.includes(w)) n += 2; else if (w.length > 3 && kw.some(x => x.length > 3 && !x.includes('-') && (x.startsWith(w) || w.startsWith(x)))) n++; });
     return [id, n]; }).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
   if (/\brent\b|\brental\b|\blease\b/.test(t) && !sc.some(x => x[0] === 'comm' || x[0] === 'resi')) sc.unshift(['comm', 9]);
+  // "Commission" alone is not a director's fee: brokerage and trade commission are ordinary services (forward charge)
+  if (!/director|sitting|\bboard\b/.test(t)) { const i = sc.findIndex(x => x[0] === 'dir'); if (i >= 0) sc.splice(i, 1); }
   return sc;
 }
 function coachNatureGuess(name) {
@@ -7350,7 +7356,7 @@ const RCM_KEYS = {
   imp: 'import foreign abroad outside india google facebook aws software subscription overseas usa',
   scrap: 'scrap waste tyre plastic e-waste ewaste cooking oil metal iron',
   agri: 'cashew tobacco tendu cotton kapas mint silk',
-  other: 'audit auditor ca chartered accountant accountants consultant consultancy repairs stationery professional accounting bookkeeping book-keeping bookkeeper itr gst-filing filing return tax-consultant secretary architect engineer urd dealer'
+  other: 'brokerage broker audit auditor ca chartered accountant accountants consultant consultancy repairs stationery professional accounting bookkeeping book-keeping bookkeeper itr gst-filing filing return tax-consultant secretary architect engineer urd dealer'
 };
 const RCM_CUES = [
   [/\bun[\s-]?registered landlord|landlord (is )?(not|un)[\s-]?registered/i, 'lreg', 'n'], [/\bregistered landlord|landlord (is )?registered/i, 'lreg', 'y'],
@@ -7936,6 +7942,24 @@ async function autoGstr3b(c, M) {
   return null;
 }
 // Purchase lines from the vouchers, as the purchase register would show them
+// Items bought with GST, checked against how the same stock items were sold (from the sales vouchers' stock lines).
+// Exact stock-item names decide; a different item with a closely similar name sold without GST (for example the same
+// rice sold loose under another item name) is only shown as a lead to check, never used to move credit.
+const ITEM_GENERIC = new Set(['rice', 'sugar', 'oil', 'dal', 'dhal', 'atta', 'flour', 'seeds', 'seed', 'loose', 'packed', 'pack', 'bag', 'bags', 'kg', 'kgs', 'gm', 'gms', 'grams', 'ltr', 'ltrs', 'litre', 'pcs', 'nos', 'box', 'new', 'old', 'super', 'premium', 'quality', 'best', 'value', 'the', 'and', 'with']);
+function itemToks(n) { return String(n || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\b\d+(\.\d+)?\s*(kg|kgs|gm|gms|g|ltr|l|ml)\b|\bx\s*\d+\b/g, ' ').split(/[^a-z0-9]+/).filter(w => w.length > 1); }
+function itemSimilar(a, b) {
+  const A = new Set(itemToks(a)), B = new Set(itemToks(b)), sh = [...A].filter(w => B.has(w)), dist = sh.filter(w => !ITEM_GENERIC.has(w));
+  return dist.length >= 1 && sh.length >= 2 && sh.length >= 0.6 * Math.min(A.size, B.size);
+}
+function itemsMark(rows, sales) {
+  const exN = Object.keys(sales.ex || {});
+  rows.forEach(r => (r.items || []).forEach(x => {
+    const e = (sales.ex || {})[x.n] || 0, t = (sales.tx || {})[x.n] || 0;
+    x.ex = e > 0 ? true : t > 0 ? false : null; x.exV = e || undefined; x.txV = t || undefined;
+    const sim = x.ex === true ? [] : exN.filter(m => m !== x.n && itemSimilar(x.n, m)).slice(0, 3);
+    x.sim = sim.length ? sim : undefined;
+  }));
+}
 function autoPurchaseRows(V, L, base) {
   const rows = [], notes = [], info = n => L[String(n).toLowerCase()] || { name: n, prim: '', head: null, party: false };
   let skippedJ = 0, ourRev = 0, skippedPay = 0, skippedPayAmt = 0; const payNos = [], blind = [];
@@ -8099,9 +8123,10 @@ async function autoRunOne(c) {
   astepSet(4);
   const pr = autoPurchaseRows(V, L, base);
   // How each stock item was sold this month: exempt (or nil) on any invoice, or only with GST
-  { const exS = new Set(), txS = new Set();
-    V.forEach(v => { if (v.cancelled) return; const b = (base[v.type.toLowerCase()] || v.type).toLowerCase(); if (!/sales/.test(b)) return; (v.inv || []).forEach(x => { if (!x.item) return; if (/exempt|nil|non.?gst/i.test(x.tax || '')) exS.add(x.item); else if (x.tax) txS.add(x.item); }); });
-    pr.rows.forEach(r => { if (r.itemNames) { r.items = r.itemNames.map(n => ({ n, ex: exS.has(n) ? true : txS.has(n) ? false : null })); delete r.itemNames; } }); }
+  const itemSales = { ex: {}, tx: {} };
+  V.forEach(v => { if (v.cancelled) return; const b = (base[v.type.toLowerCase()] || v.type).toLowerCase(); if (!/sales/.test(b)) return; (v.inv || []).forEach(x => { if (!x.item) return; const w = /exempt|nil|non.?gst/i.test(x.tax || '') ? itemSales.ex : x.tax ? itemSales.tx : null; if (w) w[x.item] = (w[x.item] || 0) + Math.abs(x.amt || 0); }); });
+  pr.rows.forEach(r => { if (r.itemNames) { r.items = r.itemNames.map(n => ({ n })); delete r.itemNames; } });
+  itemsMark(pr.rows, itemSales);
   const rcmV = V.filter(v => !v.cancelled && v.rcmAny).length;
   // Worked out only when no journal already claims the reverse charge credit through GST ledgers (no double count)
   const rc = pr.rows.some(r => r.rcm) ? { rows: [], skipped: 0 } : autoRcmRows(V, L, base, c.gstin);
@@ -8230,7 +8255,7 @@ async function autoRunOne(c) {
   const gap = /differs from GSTR-3B Table 4\(A\)/.test(impNotes.join(' '));
   const st0 = collectState();
   astepSet(5); aliveLog(`Reversal ${k.blocked ? 'not worked out' : '₹ ' + fmt(k.rev4B1 || 0)}${nCheck ? `, ${nCheck} ledger(s) to check` : ''}`);
-  return { name: c.name, gstin: $('meta_gstin').value, port: c.port, vch: V.length, rcmPending: rcmV && !rcmRows ? rcmV : 0, missLed: (window._autoMissLed || []).slice(), turnDiff, checkNames, books, maths, cg: cgInfo ? cgInfo.assets.length : null, r37: r37Info ? r37Info.bills.length : null, month: M.label, a31: +$('imp_31a').value || 0, c31: +$('imp_31c').value || 0, rev: k.rev4B1 || 0, T: k.T || 0, checks: nCheck, blocked: !!k.blocked, gap, from3b: !!g3b, state: st0, autoState: st0, notes: impNotes.slice(), banner: $('importStatusBanner') ? [$('importStatusBanner').className, $('importStatusBanner').innerHTML] : null, sales: { a: SS.a, c: SS.c, e: SS.e, exGst: SS.exGst }, at: fmtStamp(new Date()) };
+  return { itemSales, name: c.name, gstin: $('meta_gstin').value, port: c.port, vch: V.length, rcmPending: rcmV && !rcmRows ? rcmV : 0, missLed: (window._autoMissLed || []).slice(), turnDiff, checkNames, books, maths, cg: cgInfo ? cgInfo.assets.length : null, r37: r37Info ? r37Info.bills.length : null, month: M.label, a31: +$('imp_31a').value || 0, c31: +$('imp_31c').value || 0, rev: k.rev4B1 || 0, T: k.T || 0, checks: nCheck, blocked: !!k.blocked, gap, from3b: !!g3b, state: st0, autoState: st0, notes: impNotes.slice(), banner: $('importStatusBanner') ? [$('importStatusBanner').className, $('importStatusBanner').innerHTML] : null, sales: { a: SS.a, c: SS.c, e: SS.e, exGst: SS.exGst }, at: fmtStamp(new Date()) };
 }
 /* Which financial year a loaded company holds: from its name ("…, 2025-2026") or its books-from date */
 // The months a Tally company actually holds, from Tally's own dates (books from, ending at, last entry).
@@ -8367,7 +8392,7 @@ async function yearFromTally() {
 async function autoRunYear(c, onMonth) {
   const fullLbl = $('meta_period').value, fyS = parseInt($('FY').value) || 2026;
   const lbls = [...Array(12).keys()].map(k => FULL_MONTHS[k] + ' ' + (k < 9 ? fyS : fyS + 1));
-  const rows = [], mf = {}, notes = [], checkNames = new Set(); let last = null, vch = 0, filed = 0, filedKnown = 0, done = 0;
+  const rows = [], mf = {}, notes = [], checkNames = new Set(), ySales = { ex: {}, tx: {} }; let last = null, vch = 0, filed = 0, filedKnown = 0, done = 0;
   const F = ['a', 'b', 'c', 'e', 'T', 'T1', 'T2', 'T3', 'T4', 'Tc'];
   try {
     for (let k = 0; k < 12; k++) {
@@ -8381,11 +8406,14 @@ async function autoRunYear(c, onMonth) {
       (st.importedRows || []).forEach(x => rows.push(x));
       F.forEach(f => { const id = 'm' + k + '_' + f; if (st[id] !== undefined && st[id] !== '') mf[id] = st[id]; });
       (r.checkNames || []).forEach(n => checkNames.add(n));
+      ['ex', 'tx'].forEach(w => Object.entries((r.itemSales || {})[w] || {}).forEach(([n, a]) => { ySales[w][n] = (ySales[w][n] || 0) + a; }));
       (r.notes || []).forEach(n => notes.push(`<b>${lbls[k]}</b>: ${n}`));
       if (imp3B && imp3B.b1) { filed += (imp3B.b1.i || 0) + (imp3B.b1.c || 0) + (imp3B.b1.s || 0) + (imp3B.b1.z || 0); filedKnown++; }
     }
   } finally { buildPeriodDropdown(fullLbl); AUTO.periodOk = null; autoPeriodSync(); const p = $('auto_prog'); if (p) p.textContent = ''; }
   if (!last) throw new Error('No month could be read');
+  // An item bought in one month may be sold without GST in another: the year's sales decide
+  itemsMark(rows, ySales);
   const ys = Object.assign({}, last.state, mf, { meta_period: fullLbl, importedRows: rows, _impTurnoverAnnual: true });
   ['a', 'b', 'c', 'e'].forEach(f => { ys['imp_31' + f] = [...Array(12).keys()].reduce((a, k) => a + (parseFloat(mf['m' + k + '_' + f]) || 0), 0).toFixed(2); });
   if (filedKnown) ys.ann_filed = filed.toFixed(2);
@@ -8393,6 +8421,8 @@ async function autoRunYear(c, onMonth) {
   { const t = f => parseFloat(ys['imp_31' + f]) || 0, Fy = t('a') + t('b') + t('c') + t('e'), pct = Fy > 0 ? ((t('c') + t('e')) / Fy * 100).toFixed(1) : null;
     if (pct !== null) (ys.importedRows || []).forEach(x => { if (x.why) x.why = String(x.why).replace(/Exempt sales are [\d.]+% of turnover this month/, `Exempt sales are ${pct}% of turnover for the year`); }); }
   applyState(ys); impTurnoverAnnual = true; imp3B = null;
+  // Judge each ledger again on the whole year's bills, sales and turnover, as a month is judged on its own
+  if (importedRows.length) { judgeBuckets(); try { renderImporterTable(); } catch (e) {} }
   impNotes = notes.concat(done < 12 ? [`<b>Only ${done} of 12 months were read</b> (stopped). The year's figures are incomplete.`] : []).concat(filedKnown && filedKnown < 12 ? [`Reversal filed in the year is taken from ${filedKnown} month(s) of Tally's GSTR-3B; type the full year's figure under Whole year if months are missing.`] : []);
   pushImportToCalculator(false);
   // The year push clears the month table's turnover (it never splits an annual figure); put each month's own back
