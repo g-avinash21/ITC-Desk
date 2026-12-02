@@ -3,7 +3,7 @@ from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1300,'height':900}); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
-        await pg.goto('file://' + __import__('os').path.abspath(__import__('os').path.join(__import__('os').path.dirname(__file__), '..', 'index.html')) + ''); await pg.wait_for_timeout(600)
+        await pg.goto('file://' + __import__('os').path.abspath(__import__('os').path.join(__import__('os').path.dirname(__file__), '..', 'index.html')) + ''); await pg.wait_for_timeout(600); await pg.evaluate("localStorage.setItem('itcdesk_coach','1')")
         await pg.evaluate("""()=>{ flowSetMode('manual'); showTab(0); $('meta_name').value='Test Co'; importedRows=[
           {date:'2026-10-01',party:'Ramesh',ledger:'Shop Rent',taxable:50000,cgst:4500,sgst:4500,in2B:true,bucket:'C2',how:'auto'},
           {date:'2026-10-02',party:'Cash',ledger:'Freight Charges - RCM',taxable:9660,cgst:241.5,sgst:241.5,in2B:true,bucket:'C2',rcm:true,how:'auto'},
