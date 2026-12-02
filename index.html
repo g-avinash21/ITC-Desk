@@ -504,6 +504,22 @@ tr.notax td.why b { color: var(--ink); }
     #printReport .rp-seal { border: 1px solid #000; padding: 6px 8px; margin: 10px 0; font-size: 8.5pt; }
     #printReport .rp-seal.bad { border: 2px solid #000; }
     #printReport .rp-seal code { word-break: break-all; }
+    .coach { width: min(720px, 94vw); max-height: 88vh; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+    .coach::backdrop { background: rgba(0,0,0,.35); }
+    .coach-h, .coach-f { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); }
+    .coach-f { border-top: 1px solid var(--line); border-bottom: 0; bottom: 0; justify-content: flex-end; }
+    .coach-b { padding: 12px 16px; overflow: auto; font-size: 13px; line-height: 1.5; }
+    .coach .cq { margin: 0 0 14px; }
+    .coach .copt { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; margin: 4px 0; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; font-weight: normal; }
+    .coach .copt.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 6%, transparent); }
+    .coach .cres > div { margin: 8px 0; }
+    .coach .cv { padding: 8px 10px; border-left: 3px solid var(--acc); }
+    .coach .cn { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); }
+    .coach .cn.bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, transparent); }
+    .coach .cn.warn { border-color: #b7791f; }
+    .coach .cn.ok { border-color: var(--ok); }
+    .coach .cl { padding: 6px 10px; background: color-mix(in srgb, var(--ok) 6%, transparent); border-radius: 6px; }
+    .coachbtn { margin: 0 6px 4px 0; }
     .billsearch { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 8px; }
     .billsearch input { max-width: 340px; }
     .setupwarn { border: 2px solid var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); border-radius: 6px; padding: 8px 10px; line-height: 1.5; }
@@ -1871,7 +1887,7 @@ const heldWhy = o => `<b>Not counted: ${o.heldN} reverse charge payment${o.heldN
         if (/\u0001inelig$/.test(k)) return `<tr class="notax"><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill T3">T3</span> <span class="hint">fixed</span></td><td class="why">Marked "Ineligible ITC" on the bill in Tally. Tally reverses it itself in GSTR-3B 4(B)(1), so it stays T3 and is left out of ITC Desk's journal. Nothing to do.</td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (o.allNoTax && o.heldN === o.n) return `<tr class="notax"><td>${esc(o.name)}</td><td>${o.n}</td><td>0.00</td><td><span class="pill T3">Check</span> <span class="hint">Not counted</span></td><td class="why">${heldWhy(o)}</td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (o.allNoTax) return `<tr class="notax"><td>${esc(o.name)}</td><td>${o.n}</td><td>0.00</td><td><span class="hint">No GST on these bills</span></td><td class="why"><b>No input tax credit, so nothing to reverse.</b> These purchases (₹ ${fmt(o.val)}) carry no GST: exempt or nil-rated goods, or goods bought from a supplier who does not charge GST. They are listed only so the purchases agree with Tally's Purchase Register. Rule 42 is worked out on credit taken, so they do not change the reversal. If GST was in fact charged on any of these bills, the tax ledger is missing from the voucher in Tally: correct the voucher there.</td>${aiHas ? '<td></td>' : ''}</tr>`;
-        return `<tr><td>${esc(o.name)}</td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><select onchange="setLedgerBucket(${i}, this.value)" style="min-width:210px">${cur ? '' : '<option value="" selected disabled>Mixed (see why)</option>'}${opts.map(([v, t]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td class="why">${!cur && o.bt ? `<div class="dnwhy">${(() => { const tl = Object.values(o.bt).reduce((x, v) => x + v.tally, 0), tlT = (o.bt.T3 || { t: 0 }).t, other = Object.entries(o.bt).filter(([b]) => b !== 'T3' || !tl);
+        return `<tr><td>${esc(o.name)}</td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><select onchange="setLedgerBucket(${i}, this.value)" style="min-width:210px">${cur ? '' : '<option value="" selected disabled>Mixed (see why)</option>'}${opts.map(([v, t]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td class="why"><button class="sm coachbtn" onclick="coachOpen(${i})" title="Answer a few questions: bucket and reverse charge, with the reason">Coach</button>${!cur && o.bt ? `<div class="dnwhy">${(() => { const tl = Object.values(o.bt).reduce((x, v) => x + v.tally, 0), tlT = (o.bt.T3 || { t: 0 }).t, other = Object.entries(o.bt).filter(([b]) => b !== 'T3' || !tl);
   return tl && Object.keys(o.bt).length === 2 && o.bt.T3 && o.bt.T3.tally === o.bt.T3.n
     ? `<b>Mixed is correct here. Nothing to do.</b> ${o.bt.T3.n} bill${o.bt.T3.n > 1 ? 's are' : ' is'} marked "Ineligible ITC" in Tally (₹ ${fmt(tlT)}): Tally reverses ${o.bt.T3.n > 1 ? 'them' : 'it'} itself, so ${o.bt.T3.n > 1 ? 'they stay' : 'it stays'} in T3. The other ${other.map(([b, v]) => `${v.n} bill${v.n > 1 ? 's' : ''} (₹ ${fmt(v.t)}) ${v.n > 1 ? 'are' : 'is'} in ${b}`).join(', ')}. Changing the bucket here moves only those.`
     : `<b>Mixed: this ledger's bills are in more than one bucket.</b> ${Object.entries(o.bt).map(([b, v]) => `${b} ₹ ${fmt(v.t)} on ${v.n} bill${v.n > 1 ? 's' : ''}${v.tally ? (v.tally === v.n ? ' (marked Ineligible ITC in Tally, stays T3)' : ` (${v.tally} marked Ineligible ITC in Tally, stay T3)`) : ''}`).join(' · ')}. Choosing a bucket here moves all the other bills.`; })()}</div>` : ''}${o.sus ? susNote(o.sus) : ''}${o.check ? '<span class="pill T3" style="margin-right:6px">Check</span>' : ''}${o.differs ? '<span class="pill Tc" style="margin-right:6px">Changed</span>' : ''}${esc(o.why)}${rcmDoubt(o)}${rcmFreightNote(o)}${/^(memory|user)$/.test(o.how) ? ` <button class="sm" style="margin-left:4px;padding:1px 8px;box-shadow:none" onclick="resetLedger(${i})">Use automatic${o.bt ? '' : ''}</button>` : ''}${kbRefHtml(o.name, cur || Object.keys(o.buckets)[0], o.rcm)}${o.heldN ? `<div class="dnwhy">${heldWhy(o)}</div>` : ''}${o.dnN ? `<div class="dnwhy"><b>Includes ${o.dnN} debit note${o.dnN > 1 ? 's' : ''}</b> (purchase return${o.dnN > 1 ? 's' : ''}, voucher no. ${esc([...new Set(o.dnNos)].slice(0, 5).join(', '))}${o.dnNos.length > 5 ? '…' : ''}): credit reduced by ₹ ${fmt(-o.dnTax)}. Tally's Purchase Register lists purchases only and shows ₹ ${fmt(o.tax - o.dnTax)}; GSTR-3B Table 4(A) is net of the return, as here.</div>` : ''}</td>${aiHas ? `<td class="why">${aiCell(k, cur, i)}</td>` : ''}</tr>`;
@@ -6322,6 +6338,123 @@ function applyState(sv) {
   SEAL.seal = sv._seal && sv._seal.hash ? sv._seal : null;
   sealApplyLock();
   sealCheck();
+}
+
+/* ---------- LEDGER COACH: guided questions per ledger, for staff new to GST ----------
+   A decision engine built on fixed rules (Rule 42, section 17(5), the reverse charge notifications already in the
+   RCM guide). It only suggests: nothing changes until the user clicks "Use this bucket", which goes through the same
+   path as choosing a bucket by hand. Answers are remembered per client and ledger. */
+const COACH_USE = [
+  ['T4', 'Only for what is sold with GST (taxable sales or exports)', 'Credit kept in full. Example: goods bought for resale and sold with GST; freight on those goods.', 'Rule 42: credit used only for taxable supplies (T4) is not shared.'],
+  ['T2', 'Only for exempt or no-GST sales', 'Credit reversed in full. Example: packing used only for loose rice or vegetables sold without GST.', 'Section 17(2) and Rule 42: T2 is reversed in full.'],
+  ['C2', 'For the whole business (both kinds of sales)', 'Shared: only the exempt part, E ÷ F, is reversed. Example: shop rent, electricity, telephone, audit fees, security.', 'Rule 42(1)(d) and (g): common credit C2; D1 = C2 × E ÷ F.'],
+  ['T1', 'Personal or non-business use', 'No credit (section 17(1)). Example: electricity of the owner\'s house, family travel.', 'Section 17(1) and Rule 42: T1 is reversed in full.'],
+  ['T3', 'A blocked item under section 17(5)', 'No credit. Example: food and drinks for staff, motor car, club fees, gifts, building construction.', 'Section 17(5): blocked credit (T3).'],
+  ['Tc', 'A machine, furniture or equipment that lasts years (capital goods), used for both kinds of sales', 'Rule 43: credit spread over 60 months; the exempt share of each month is reversed.', 'Rule 43: common capital goods (Tc).']
+];
+const COACH = { i: -1, key: '', name: '', a: {} };
+function coachRows(key) { return importedRows.filter(r => String(r.ledger || '').trim().toLowerCase() === key && !r.inelig && r.in2B !== false); }
+function rcmScore(text) {
+  const t = String(text || '').toLowerCase(), words = t.split(/[^a-z0-9-]+/).filter(w => w.length > 1);
+  const sc = Object.entries(RCM_KEYS).map(([id, k]) => { const kw = k.split(' '); let n = 0;
+    words.forEach(w => { if (kw.includes(w)) n += 2; else if (w.length > 3 && kw.some(x => x.length > 3 && !x.includes('-') && (x.startsWith(w) || w.startsWith(x)))) n++; });
+    return [id, n]; }).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  if (/\brent\b|\brental\b|\blease\b/.test(t) && !sc.some(x => x[0] === 'comm' || x[0] === 'resi')) sc.unshift(['comm', 9]);
+  return sc;
+}
+function coachNatureGuess(name) {
+  if (isStockLedger(name)) return 'goods';
+  const sc = rcmScore(name);
+  return sc.length ? sc[0][0] : 'other';
+}
+function coachMemKey(key) { return memKeyOf(key + '\u0001coach'); }
+function coachOpen(i) {
+  const key = (window._ledgerKeys || [])[i]; if (key === undefined || /\u0001/.test(key)) return;
+  const rs = coachRows(key); if (!rs.length) return;
+  COACH.i = i; COACH.key = key; COACH.name = rs[0].ledger;
+  const saved = customLedgerMemory[coachMemKey(key)];
+  COACH.a = saved && typeof saved === 'object' ? JSON.parse(JSON.stringify(saved)) : { nature: coachNatureGuess(COACH.name) };
+  let d = $('coachDlg');
+  if (!d) { d = document.createElement('dialog'); d.id = 'coachDlg'; d.className = 'coach'; d.setAttribute('aria-label', 'Ledger coach'); document.body.appendChild(d); }
+  coachRender();
+  if (!d.open) d.showModal();
+}
+function coachSet(k, v) { COACH.a[k] = v; if (k === 'nature') { COACH.a.rcm = {}; delete COACH.a.own; } coachRender(); }
+function coachSetR(k, v) { (COACH.a.rcm = COACH.a.rcm || {})[k] = v; coachRender(); }
+function coachClose() { const d = $('coachDlg'); if (d && d.open) d.close(); }
+// The result of the answers: bucket, reverse charge verdict, and what differs from Tally
+function coachResult() {
+  const a = COACH.a, rs = coachRows(COACH.key), tax = rs.reduce((x, r) => x + (r.igst || 0) + (r.cgst || 0) + (r.sgst || 0), 0);
+  const cur = [...new Set(rs.map(r => r.bucket))], tallyRcm = rs.some(r => r.rcm || r.rcmCalc);
+  const isRent = a.nature === 'comm' || a.nature === 'resi';
+  const out = { bucket: a.use || '', notes: [], learn: [], src: [], rcm: null, stop: false, tax, cur, tallyRcm };
+  if (isRent && a.own === 'y') {
+    out.stop = true; out.bucket = '';
+    out.notes.push(['bad', '<b>The client owns these premises, so there is no rent and no credit on rent.</b> Open the bills in this ledger: property tax carries no GST (no credit); maintenance or repairs are normal purchases (usually C2; building work is blocked, section 17(5)(c) and (d)); rent of some other place is real rent (answer "No" above for that). Correct the ledger in Tally where it was booked wrongly.']);
+    return out;
+  }
+  const bc = blockedClause(COACH.name);
+  if (bc && a.use && a.use !== 'T3' && a.use !== 'T1') out.notes.push(['warn', `The ledger name looks like a blocked item: section ${bc.clause}, ${bc.what}. ${bc.unless} If no exception applies, the bucket is T3.`]);
+  const c = RCM_CASES.find(x => x.id === a.nature);
+  if (c) {
+    const ans = a.rcm || {};
+    out.rcm = c.decide(ans);
+    out.src.push(c.src);
+    const allShown = c.qs.filter(q => !q.show || q.show(ans)).every(q => ans[q.id]);
+    if (out.rcm) {
+      if (out.rcm.v === 'rcm' && !tallyRcm) out.notes.push(['bad', `<b>Reverse charge is due, but Tally does not mark these bills reverse charge.</b> The tax may not have been paid. Mark the bills or the ledger as reverse charge in Tally, pay it in 3.1(d) and take the credit in 4(A)(3).`]);
+      if (out.rcm.v !== 'rcm' && tallyRcm) out.notes.push(['bad', `<b>Tally marks these bills reverse charge, but by your answers reverse charge is not due${out.rcm.v === 'ex' ? ' (the service is exempt)' : ''}.</b> Credit of ₹ ${fmt(tax)} taken on them is not valid as it stands. Correct the bills in Tally (remove the reverse charge mark), then read the month again.`]);
+      if (out.rcm.v === 'ex' && !tallyRcm && tax > 0.005) out.notes.push(['warn', 'By your answers the service is exempt, yet the bills carry GST. Check the bills: GST charged on an exempt service is not tax due, and the credit may be questioned.']);
+      if (out.rcm.v === 'rcm' && tallyRcm || out.rcm.v === 'fcm' && !tallyRcm) out.notes.push(['ok', 'Tally\'s reverse charge marking agrees with your answers.']);
+    } else if (!allShown) out.notes.push(['', 'Answer the reverse charge questions to finish.']);
+  }
+  if (a.use) {
+    const u = COACH_USE.find(x => x[0] === a.use); out.learn.push(u[2]); out.src.push(u[3]);
+    if (a.use === 'C2' && (+($('imp_31c') || {}).value || 0) + (+($('imp_31e') || {}).value || 0) < 1 && !((window._calc1 || {}).E > 0)) out.learn.push('This month has no exempt sales, so nothing of C2 is reversed this month; it still matters for months that do.');
+    if (cur.length === 1 && cur[0] === a.use) out.notes.push(['ok', `ITC Desk already has this ledger in ${a.use}.`]);
+    else out.notes.push(['warn', `ITC Desk now has this ledger in ${cur.join(', ')}. Your answers point to <b>${a.use}</b>.`]);
+  }
+  return out;
+}
+function coachRender() {
+  const d = $('coachDlg'); if (!d) return;
+  const a = COACH.a, rs = coachRows(COACH.key), r = coachResult();
+  const e = x => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const radio = (grp, val, label, sub, on, fn) => `<label class="copt${on ? ' on' : ''}"><input type="radio" name="${grp}" ${on ? 'checked' : ''} onchange="${fn}"> <span><b>${label}</b>${sub ? `<br><span class="hint">${sub}</span>` : ''}</span></label>`;
+  const natures = [['goods', 'Goods bought for resale or as raw material']].concat(RCM_CASES.map(c => [c.id, c.label]));
+  const isRent = a.nature === 'comm' || a.nature === 'resi';
+  const c = RCM_CASES.find(x => x.id === a.nature), ans = a.rcm || {};
+  const suppliers = [...new Set(rs.map(x => x.party).filter(Boolean))].slice(0, 4).map(e).join(', ');
+  const sealed = !!(window.SEAL && SEAL.seal);
+  d.innerHTML = `<div class="coach-h"><div><b>Ledger coach</b>: ${e(COACH.name)}<br><span class="hint">${rs.length} bill${rs.length > 1 ? 's' : ''}, ITC ₹ ${fmt(r.tax)}${suppliers ? ' · ' + suppliers : ''}${r.tallyRcm ? ' · marked reverse charge in Tally' : ''}</span></div><button class="sm" onclick="coachClose()" aria-label="Close">Close</button></div>
+  <div class="coach-b">
+    <p class="hint" style="margin-top:0">Answer from the bills and what you know of the client. Each answer shows why it matters. Nothing changes until you click <b>Use this bucket</b>.</p>
+    <div class="cq"><label for="coachNature"><b>1. What is this ledger for?</b></label>
+      <select id="coachNature" onchange="coachSet('nature', this.value)">${natures.map(([v, t]) => `<option value="${v}" ${a.nature === v ? 'selected' : ''}>${e(t)}</option>`).join('')}</select>
+      <div class="hint">ITC Desk guessed this from the ledger name. Change it if the bills show something else.</div></div>
+    ${isRent ? `<div class="cq"><b>2. Does the client own these premises?</b><div class="hint">If the client owns the place, there is no rent to pay, so no credit on rent.</div>${radio('cown', 'y', 'Yes, the client owns them', '', a.own === 'y', "coachSet('own','y')")}${radio('cown', 'n', 'No, the client pays rent to someone', '', a.own === 'n', "coachSet('own','n')")}</div>` : ''}
+    ${!(isRent && a.own === 'y') && (!isRent || a.own === 'n') ? `<div class="cq"><b>${isRent ? 3 : 2}. What is it used for?</b><div class="hint">This decides the Rule 42 bucket: whether the credit is kept, shared or reversed.</div>${COACH_USE.map(([v, t, s]) => radio('cuse', v, `${v}: ${t}`, s, a.use === v, `coachSet('use','${v}')`)).join('')}</div>` : ''}
+    ${c && c.qs.length && !(isRent && a.own !== 'n') ? `<div class="cq"><b>${isRent ? 4 : 3}. Reverse charge: who pays the GST?</b><div class="hint">${e(c.src)}</div>${c.qs.filter(q => !q.show || q.show(ans)).map(q => `<div style="margin:8px 0 2px">${e(q.t)}</div>${q.o.map(([v, t]) => radio('cr_' + q.id, v, e(t), '', ans[q.id] === v, `coachSetR('${q.id}','${v}')`)).join('')}`).join('')}</div>` : ''}
+    <div class="cres">
+      ${r.rcm ? `<div class="cv"><b>Reverse charge: ${e(r.rcm.h)}</b><br>${r.rcm.w}</div>` : ''}
+      ${r.notes.map(([k, t]) => `<div class="cn ${k}">${t}</div>`).join('')}
+      ${r.learn.length ? `<div class="cl"><b>Learn:</b> ${r.learn.join(' ')}</div>` : ''}
+      ${r.src.length ? `<div class="hint">Source: ${r.src.map(e).join('; ')}.</div>` : ''}
+    </div>
+  </div>
+  <div class="coach-f">${r.bucket && !r.stop ? `<button class="p" ${sealed ? 'disabled title="Sealed: Reopen first"' : ''} onclick="coachApply()">Use this bucket: ${r.bucket}</button>` : ''}<button onclick="coachSave();coachClose()">Save answers and close</button></div>`;
+}
+function coachSave() {
+  customLedgerMemory[coachMemKey(COACH.key)] = JSON.parse(JSON.stringify(COACH.a));
+  try { localStorage.setItem('r42_ledger_memory', JSON.stringify(customLedgerMemory)); } catch (e) {}
+}
+function coachApply() {
+  const r = coachResult(); if (!r.bucket || r.stop) return;
+  if (window.SEAL && SEAL.seal) { sealGuard('changing a bucket'); return; }
+  coachSave();
+  setLedgerBucketByKey(COACH.key, r.bucket);
+  coachClose();
+  notify(`${COACH.name}: bucket set to ${r.bucket}. Remembered for this client.`);
 }
 
 /* ---------- FINALISE AND SEAL: SHA-256 fingerprint of the month's working ---------- */
