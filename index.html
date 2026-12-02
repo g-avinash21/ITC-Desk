@@ -523,13 +523,13 @@ tr.notax td.why b { color: var(--ink); }
     .coachbtn { margin: 0 6px 4px 0; }
     /* From Uiverse.io by Danishrehman786 - https://uiverse.io/Danishrehman786/old-cobra-46
    MIT License, Copyright (c) Danishrehman786 (Danish Rehman)
-   Adapted for ITC Desk: a real <button> (keyboard, disabled state), scoped class names, the glow shown only while
+   Adapted for ITC Desk: colours from ITC Desk's own theme (accent, as the other main buttons), a real <button> (keyboard, disabled state), scoped class names, the glow shown only while
    a download is being prepared (it was always on, and hidden behind the button), sized for the toolbar, focus ring,
    reduced motion respected. Used for every download in ITC Desk. */
-    .uvdl { position: relative; isolation: isolate; min-width: 150px; height: 44px; padding: 0 18px 0 46px; border: 2px solid #282828; border-radius: 5px; background-color: #212121; color: #fff; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 4px 8px rgba(0, 0, 0, .5), inset 0 1px 3px rgba(255, 255, 255, .3); cursor: pointer; font-size: 14px; font-weight: bold; text-align: center; transition: background-color .3s, color .3s, transform .2s; }
+    .uvdl { position: relative; isolation: isolate; min-width: 150px; height: 44px; padding: 0 18px 0 46px; border: 2px solid var(--acc-edge); border-radius: var(--radius); background-color: var(--acc); color: var(--on-acc); display: inline-flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 4px 8px rgba(0, 0, 0, .5), inset 0 1px 3px rgba(255, 255, 255, .3); cursor: pointer; font-size: 14px; font-weight: bold; text-align: center; transition: background-color .3s, color .3s, transform .2s; }
     .uvdl::before { content: ""; position: absolute; top: -100%; left: 0; right: 0; bottom: 100%; border-radius: 5px; background: linear-gradient(180deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, .1) 100%); z-index: 1; transition: top .5s ease-in-out, bottom .5s ease-in-out; pointer-events: none; }
     .uvdl:hover:not(:disabled)::before { top: 0; bottom: 0; }
-    .uvdl:hover:not(:disabled) { background-color: #465243; color: #fff; transform: translateY(-5px); }
+    .uvdl:hover:not(:disabled) { background-color: var(--acc-hover); color: var(--on-acc); transform: translateY(-5px); }
     .uvdl:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
     .uvdl:disabled { opacity: .55; cursor: not-allowed; }
     .uvdl .uvdl-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); display: flex; z-index: 2; }
