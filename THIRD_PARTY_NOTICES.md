@@ -41,3 +41,8 @@ The steps for entering forward and reverse charge bills in TallyPrime follow Tal
 ITC Desk cites ICAI publications by page: the study material for Paper 5, Indirect Tax Laws (GST chapters), and the GST & Indirect Taxes Committee handbooks on Blocked Credit, Reverse Charge, Exempted Supplies, Interest, Late Fee and Penalties, Returns and Payments, and Input Service Distributor. Only the citations are included here, with links to https://www.icai.org and https://idtc.icai.org where the publications can be downloaded free of charge.
 
 The text of these publications is copyright of The Institute of Chartered Accountants of India ("All rights reserved"), so it is not reproduced in this repository.
+
+## Download button
+
+From Uiverse.io by andrew-demchenk0 - https://uiverse.io/andrew-demchenk0/tasty-yak-79
+MIT License, Copyright (c) andrew-demchenk0 (A). Adapted (scoped class names, width follows the label, keyboard focus, reduced motion). Used for every download button.
