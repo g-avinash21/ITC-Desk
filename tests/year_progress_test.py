@@ -9,12 +9,12 @@ async def main():
         await pg.goto('file://'+__import__("os").path.abspath(__import__("os").path.join(__import__("os").path.dirname(__file__),"..","index.html"))+''); await pg.wait_for_timeout(500)
         await pg.evaluate("showTab(3)")
         # quote handling
-        print(await pg.evaluate("[tdlOkName('Shree Lakshmi Narasima Agro Food\"s'), tdlStr('A\"b'), tdlOkName('K.S. Jayathirthachar')]"))
+        print(await pg.evaluate("[tdlOkName('Sample Agro Food\"s'), tdlStr('A\"b'), tdlOkName('K.S. Sample Traders')]"))
         await pg.select_option('#yr_fy','2022')
         r=await pg.evaluate("""async()=>{
           window.autoConnect = async()=>{ AUTO.companies=[{name:'Sample Traders, 2021-2022',port:9000,from:'20210401',to:'20220331',gstin:'29AAAAA0000A1Z5',sel:true},{name:'Other Co',port:9000,sel:true}]; AUTO.ports=[9000]; };
           await yrFind(); $('yr_co').value='0'; $('yr_fy').value='2022'; yrPickFy();
-          window.autoRunOne = async (c) => { await new Promise(r=>setTimeout(r,150)); astepSet(2); await new Promise(r=>setTimeout(r,150)); const d=parsePeriodDate(); const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-05`;
+          window.autoWaitTally=async()=>true; window.autoRunOne = async (c) => { await new Promise(r=>setTimeout(r,150)); astepSet(2); await new Promise(r=>setTimeout(r,150)); const d=parsePeriodDate(); const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-05`;
             importedRows=[{date:iso,party:'P',ledger:'Shop Rent',taxable:10000,igst:0,cgst:900,sgst:900,in2B:true,bucket:'C2',how:'auto'}];
             impTurnoverAnnual=false; $('imp_31a').value=800000; $('imp_31c').value=200000; imp3B={b1:{i:0,c:150,s:150,z:0}};
             pushImportToCalculator(false); return { name:c.name, port:c.port, vch:1, state: collectState(), checkNames:[], notes:[] }; };

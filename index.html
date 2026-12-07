@@ -554,6 +554,10 @@ summary { cursor: pointer; font-weight: 600; color: var(--ink); }
 summary:hover { color: var(--acc); }
 .disclaimer { margin: 24px 0 0; padding: 14px 0 0; border-top: 1px solid var(--rule); font-size: 12px; color: var(--mut); line-height: 1.6; width: 100%; max-width: none; text-align: left; }
 .kbref { display: block; margin-top: 4px; }
+.icai { margin: 6px 0 2px; padding: 6px 10px; border-left: 3px solid var(--line); font-size: 12.5px; line-height: 1.5; color: var(--txt, inherit); }
+.icai-h { font-size: 11px; font-weight: 700; color: var(--acc); margin-right: 6px; }
+.icai q { quotes: '\201C' '\201D'; }
+.icai .kbsrc { display: block; margin-top: 2px; font-size: 11.5px; color: var(--mut); }
 .kbref details { display: inline-block; margin: 0 10px 0 0; padding: 0; border: 0; }
 .kbref summary { font-size: 11.5px; font-weight: 600; color: var(--info); }
 .kbref details[open] { display: block; }
@@ -1393,6 +1397,7 @@ body.on-year #flowbar{display:none}
       <div class="row no-print" style="gap:8px;margin:10px 0;flex-wrap:wrap">
         <button class="sm hide" id="auto_stop" onclick="autoStop()">Stop</button>
         <button class="sm" onclick="autoDiagnostic()" title="For setting up: what Tally answered to each request">Download diagnostic</button>
+        <button class="sm" onclick="autoTallyCheck()" title="Runs each request ITC Desk makes, one at a time, checks after each that Tally still answers, and saves a report with client names hidden">Check Tally</button>
         <button class="sm" onclick="autoSaveBatch()">Save batch</button>
         <span class="hint" id="auto_prog"></span>
       </div>
@@ -1943,7 +1948,7 @@ const heldWhy = o => `<b>Not counted: ${o.heldN} reverse charge payment${o.heldN
         return `<tr><td>${esc(o.name)}</td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><select onchange="setLedgerBucket(${i}, this.value)" style="min-width:210px">${cur ? '' : '<option value="" selected disabled>Mixed (see why)</option>'}${opts.map(([v, t]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td class="why">${coachOn() ? `<button class="sm coachbtn" onclick="coachOpen(${i})" title="Answer a few questions: bucket and reverse charge, with the reason">Coach</button>` : ''}${!cur && o.bt ? `<div class="dnwhy">${(() => { const tl = Object.values(o.bt).reduce((x, v) => x + v.tally, 0), tlT = (o.bt.T3 || { t: 0 }).t, other = Object.entries(o.bt).filter(([b]) => b !== 'T3' || !tl);
   return tl && Object.keys(o.bt).length === 2 && o.bt.T3 && o.bt.T3.tally === o.bt.T3.n
     ? `<b>Mixed is correct here. Nothing to do.</b> ${o.bt.T3.n} bill${o.bt.T3.n > 1 ? 's are' : ' is'} marked "Ineligible ITC" in Tally (₹ ${fmt(tlT)}): Tally reverses ${o.bt.T3.n > 1 ? 'them' : 'it'} itself, so ${o.bt.T3.n > 1 ? 'they stay' : 'it stays'} in T3. The other ${other.map(([b, v]) => `${v.n} bill${v.n > 1 ? 's' : ''} (₹ ${fmt(v.t)}) ${v.n > 1 ? 'are' : 'is'} in ${b}`).join(', ')}. Changing the bucket here moves only those.`
-    : `<b>Mixed: this ledger's bills are in more than one bucket.</b> ${Object.entries(o.bt).map(([b, v]) => `${b} ₹ ${fmt(v.t)} on ${v.n} bill${v.n > 1 ? 's' : ''}${v.tally ? (v.tally === v.n ? ' (marked Ineligible ITC in Tally, stays T3)' : ` (${v.tally} marked Ineligible ITC in Tally, stay T3)`) : ''}`).join(' · ')}. Choosing a bucket here moves all the other bills.`; })()}</div>` : ''}${o.sus ? susNote(o.sus) : ''}${o.check ? '<span class="pill T3" style="margin-right:6px">Check</span>' : ''}${o.differs ? '<span class="pill Tc" style="margin-right:6px">Changed</span>' : ''}${esc(o.why)}${rcmDoubt(o)}${rcmFreightNote(o)}${coachFlags(k)}${/^(memory|user)$/.test(o.how) ? ` <button class="sm" style="margin-left:4px;padding:1px 8px;box-shadow:none" onclick="resetLedger(${i})">Use automatic${o.bt ? '' : ''}</button>` : ''}${kbRefHtml(o.name, cur || Object.keys(o.buckets)[0], o.rcm)}${o.heldN ? `<div class="dnwhy">${heldWhy(o)}</div>` : ''}${o.dnN ? `<div class="dnwhy"><b>Includes ${o.dnN} debit note${o.dnN > 1 ? 's' : ''}</b> (purchase return${o.dnN > 1 ? 's' : ''}, voucher no. ${esc([...new Set(o.dnNos)].slice(0, 5).join(', '))}${o.dnNos.length > 5 ? '…' : ''}): credit reduced by ₹ ${fmt(-o.dnTax)}. Tally's Purchase Register lists purchases only and shows ₹ ${fmt(o.tax - o.dnTax)}; GSTR-3B Table 4(A) is net of the return, as here.</div>` : ''}</td>${aiHas ? `<td class="why">${aiCell(k, cur, i)}</td>` : ''}</tr>`;
+    : `<b>Mixed: this ledger's bills are in more than one bucket.</b> ${Object.entries(o.bt).map(([b, v]) => `${b} ₹ ${fmt(v.t)} on ${v.n} bill${v.n > 1 ? 's' : ''}${v.tally ? (v.tally === v.n ? ' (marked Ineligible ITC in Tally, stays T3)' : ` (${v.tally} marked Ineligible ITC in Tally, stay T3)`) : ''}`).join(' · ')}. Choosing a bucket here moves all the other bills.`; })()}</div>` : ''}${o.sus ? susNote(o.sus) : ''}${o.check ? '<span class="pill T3" style="margin-right:6px">Check</span>' : ''}${o.differs ? '<span class="pill Tc" style="margin-right:6px">Changed</span>' : ''}${esc(o.why)}${rcmDoubt(o)}${rcmFreightNote(o)}${coachFlags(k)}${/^(memory|user)$/.test(o.how) ? ` <button class="sm" style="margin-left:4px;padding:1px 8px;box-shadow:none" onclick="resetLedger(${i})">Use automatic${o.bt ? '' : ''}</button>` : ''}${kbRefHtml(o.name, cur || Object.keys(o.buckets)[0], o.rcm, o.why)}${o.heldN ? `<div class="dnwhy">${heldWhy(o)}</div>` : ''}${o.dnN ? `<div class="dnwhy"><b>Includes ${o.dnN} debit note${o.dnN > 1 ? 's' : ''}</b> (purchase return${o.dnN > 1 ? 's' : ''}, voucher no. ${esc([...new Set(o.dnNos)].slice(0, 5).join(', '))}${o.dnNos.length > 5 ? '…' : ''}): credit reduced by ₹ ${fmt(-o.dnTax)}. Tally's Purchase Register lists purchases only and shows ₹ ${fmt(o.tax - o.dnTax)}; GSTR-3B Table 4(A) is net of the return, as here.</div>` : ''}</td>${aiHas ? `<td class="why">${aiCell(k, cur, i)}</td>` : ''}</tr>`;
       }).join('')}</tbody>
     </table></div>`;
 }
@@ -2725,7 +2730,7 @@ async function aiAsk(list, signal, onTick) {
   const c = aiCfg();
   let user = aiPrompt(list);
   const refs = kbForLedgers(list);
-  if (refs.length) user += '\n\nReference passages from the ICAI study material. Rely on them where they apply and mention the reference, e.g. (ICAI 7.41):\n' + refs.map(x => `[ICAI ${x.label}] ${x.text}`).join('\n');
+  if (refs.length) user += '\n\nReference passages from ICAI publications. Rely on them where they apply and name the publication (no page or paragraph numbers):\n' + refs.map(x => `[${kbSrcName(x.ch)}] ${x.text}`).join('\n');
   const body = {
     model: c.model || 'local', temperature: 0, stream: true, max_tokens: 160 * list.length + 200,
     messages: [{ role: 'system', content: AI_RULES }, { role: 'user', content: user }],
@@ -2925,7 +2930,7 @@ function kbSearch(q, k, chapters, boost) {
   });
   return [...sc.entries()].map(([d, s]) => [d, s * ((boost && boost[KB.data.chunks[d][0]]) || 1)])
     .sort((a, b) => b[1] - a[1]).slice(0, k)
-    .map(([d, s]) => { const c = KB.data.chunks[d]; return { ch: c[0], label: c[1], text: c[2], score: s }; });
+    .map(([d, s]) => { const c = KB.data.chunks[d]; return { d, ch: c[0], label: c[1], text: c[2], score: s }; });
 }
 
 const KB_REF_Q = {
@@ -3011,14 +3016,19 @@ function kbRefsFor(name, bucket, rcm) {
 }
 // Where to get a publication: ICAI's own sites. The text is shown only where the material is built in.
 function kbSourceUrl(ch) { return ch >= 100 ? 'https://idtc.icai.org' : 'https://www.icai.org'; }
+// The ICAI publication a passage comes from, named without page or paragraph numbers
+function kbSrcName(ch) {
+  const t = ((KB && KB.data.titles) || (KB_CITES && KB_CITES.titles) || {})[ch] || '';
+  return ch >= 100 ? `ICAI handbook on ${t.replace(/\s*handbook$/i, '') || 'GST'}` : `ICAI study material${t ? ': ' + t : ''}`;
+}
 function kbRefLinkHtml(r, withTitle) {
   const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const titles = (KB && KB.data.titles) || (KB_CITES && KB_CITES.titles) || {};
-  const label = 'ICAI ' + esc(r.label) + (withTitle && r.ch < 100 && titles[r.ch] ? ', ' + esc(titles[r.ch]) : '');
+  const label = esc(kbSrcName(r.ch));
   if (r.text) return `<details><summary>${label}</summary><div>${esc(r.text)}…</div></details>`;
   // Public copy: the concept in plain words, with the ICAI source named (no link: the publications move on ICAI's site)
   if (r.plain) {
-    const src = r.ch >= 100 ? `ICAI ${esc(r.label)}` : `ICAI study material, Paper 5 (Indirect Tax Laws), ${esc(r.label)}${titles[r.ch] ? ' ' + esc(titles[r.ch]) : ''}`;
+    const src = esc(kbSrcName(r.ch));
     let head = r.plain.split(/\.\s/)[0].replace(/\s*\(section .*\)\s*$/i, '');
     if (head.length > 70 && head.includes(':')) head = head.split(':')[0];
     return `<details><summary>In simple words: ${esc(head.length > 70 ? head.slice(0, 68) + '…' : head)}</summary><div>${esc(r.plain)}<div class="kbsrc">Source: ${src}</div></div></details>`;
@@ -3049,7 +3059,113 @@ function rcmDoubt(o) {
   if (!o.rcm || !/account|audit|chartered|\bca\b|consult|book ?keep|tax (filing|return)|professional/i.test(o.name) || /advocate|legal|lawyer|law firm/i.test(o.name)) return '';
   return '<div class="dnwhy"><b>Check this entry:</b> accounting, audit and consultancy fees are <b>not</b> under reverse charge. Only legal fees of an advocate are. A registered CA or consultant charges GST on his own bill (forward charge); an unregistered one charges none. If this ledger is marked reverse charge in Tally, the RCM tax paid on it is not payable and its credit is doubtful. See the RCM guide tab.</div>';
 }
-function kbRefHtml(name, bucket, rcm) {
+// ICAI's own words for the situation of a ledger: the outcome ITC Desk reached (bucket, items sold without GST, reverse
+// charge, blocked clause) picks the passages, and wink-nlp splits them into sentences and ranks each sentence against
+// the situation. Only whole sentences from the ICAI material are shown, never reworded, and only the publication is
+// named. Needs the built-in ICAI material and the wink-nlp library (office copy); elsewhere the fixed reference stays.
+function icaiEngine(W, chunks) {
+  const nlp = W.winkNLP(W.model), its = nlp.its;
+  const BAD = /illustrat|question|answer|\bans\b|\bexample|\bpage\b|\bchapter\b|study material|you will be able|after studying|paragraph|figure|refer\b|discussed (above|below|later|earlier)|as under|the following|mr\.|m\/s|\bltd\b|\bmrs?\b|₹|\brs\.|\bxyz\b|\babc\b|\bpqr\b|…|\.\.\.|=|_{2,}|i\/we|\bdeclaration\b|\[see\b|^when\b|^where\b(?!.*,)|\(\d+\)\s+[A-Z][a-z]+\s+of\b|\bx\s*\(/i;
+  const LEAD = /^(similarly|thus|hence|therefore|however|further|furthermore|accordingly|also|moreover|in other words|in such (a )?case|in this case),?\s+/i;
+  const cache = new Map();
+  const toks = t => nlp.readDoc(t).tokens().filter(x => x.out(its.type) === 'word' && !x.out(its.stopWordFlag)).out(its.stem).map(w => w.toLowerCase());
+  function sents(d) {
+    if (cache.has(d)) return cache.get(d);
+    const txt = chunks[d][2].replace(/\s+/g, ' ').replace(/[•●▪]/g, ' ');
+    const out = [];
+    nlp.readDoc(txt).sentences().out().forEach((raw, k) => {
+      let s = raw.trim().replace(/^(\(?[ivx]+\)|\(?[a-z]\)|\d+(\.\d+)*\.?)\s+/i, '');
+      const dep = /\b(above|aforesaid|said|these|such scenarios|the same)\b/i.test(s);
+      s = s.replace(LEAD, '');
+      s = s.charAt(0).toUpperCase() + s.slice(1);
+      const n = s.split(/\s+/).length, caps = (s.split(/\s+/).slice(0, 6).filter(w => /^[A-Z]/.test(w)).length);
+      if (n < 10 || n > 55 || !/^[A-Z“"]/.test(s) || !/[.)]["”]?$/.test(s) || BAD.test(s) || caps >= 5 || (s.match(/\d/g) || []).length >= 12) return;
+      out.push({ s, k, dep });
+    });
+    cache.set(d, out); return out;
+  }
+  return function say(query, cand, want, must) {
+    const pool = [];
+    cand.forEach((d, rank) => sents(d).forEach(x => { if (!must || must.test(x.s)) pool.push({ s: x.s, d, k: x.k, rank, dep: x.dep }); }));
+    if (!pool.length) return [];
+    pool.forEach(p => { p.t = toks(p.s); });
+    const df = new Map(); pool.forEach(p => new Set(p.t).forEach(w => df.set(w, (df.get(w) || 0) + 1)));
+    const N = pool.length, avg = pool.reduce((a, p) => a + p.t.length, 0) / N, q = [...new Set(toks(query))];
+    const idf = w => Math.log(1 + (N - (df.get(w) || 0) + 0.5) / ((df.get(w) || 0) + 0.5));
+    const qn = q.reduce((a, w) => a + idf(w), 0) || 1;
+    pool.forEach(p => {
+      const tf = new Map(); p.t.forEach(w => tf.set(w, (tf.get(w) || 0) + 1));
+      let sc = 0, hit = 0; q.forEach(w => { const f = tf.get(w) || 0; if (f) { hit++; sc += idf(w) * f * 2.2 / (f + 1.2 * (0.25 + 0.75 * p.t.length / avg)); } });
+      p.set = new Set(p.t); p.score = (sc / qn) * (hit >= 3 ? 1 : hit === 2 ? 0.6 : 0.3) * (p.dep ? 0.6 : 1) * (1 - p.rank * 0.03);
+    });
+    pool.sort((a, b) => b.score - a.score);
+    const sim = (a, b) => { let i = 0; a.set.forEach(w => { if (b.set.has(w)) i++; }); return i / Math.max(1, Math.min(a.set.size, b.set.size)); };
+    const pick = [];
+    for (const p of pool) { if (pick.length >= (want || 2) || p.score < (pick.length ? 0.3 : 0.15)) break; if (pick.every(x => sim(x, p) < 0.5)) pick.push(p); }
+    return pick.sort((a, b) => a.rank - b.rank || a.k - b.k);
+  };
+}
+let ICAI_SAY = null, ICAI_LOADING = null;
+const icaiCache = new Map();
+// The office copy carries wink-nlp packed (gzip, about 1.4 MB): it is unpacked the first time the ICAI notes are shown
+function icaiLoad() {
+  if (window.ITCWink || ICAI_LOADING) return ICAI_LOADING;
+  const el = document.getElementById('winkPacked'); if (!el || typeof DecompressionStream === 'undefined') return null;
+  ICAI_LOADING = (async () => {
+    try {
+      const bin = Uint8Array.from(atob(el.textContent.trim()), ch => ch.charCodeAt(0));
+      const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      new Function(txt)();
+      if (window.ITCWink && typeof renderImporterTable === 'function') try { renderImporterTable(); } catch (e) {}
+    } catch (e) { console.warn('ICAI notes: wink-nlp could not be unpacked', e); }
+  })();
+  return ICAI_LOADING;
+}
+function icaiOn() {
+  if (ICAI_SAY) return ICAI_SAY;
+  if (KB && !window.ITCWink) icaiLoad();
+  if (!KB || !window.ITCWink) return null;
+  try { ICAI_SAY = icaiEngine(window.ITCWink, KB.data.chunks); } catch (e) { ICAI_SAY = null; }
+  return ICAI_SAY;
+}
+// The situation of a ledger, as questions to the ICAI material: one for the bucket, one for reverse charge
+function icaiSituations(name, bucket, rcm, why) {
+  const w = String(why || ''), out = [];
+  const exSold = /sold without GST/.test(w) && /From Tally/.test(w) && !/none of the items/.test(w);
+  if (bucket === 'T4') out.push(exSold
+    ? { q: 'goods used partly for making exempt supplies and partly for taxable supplies input tax credit attributable to taxable supplies can be taken exempt not allowed', ch: [7, 105], must: /exempt/i }
+    : { q: 'input tax credit goods services used in the course or furtherance of business for making taxable supplies registered person entitled to take credit', ch: [7], must: /furtherance|entitled|taxable suppl/i });
+  else if (bucket === 'T2') out.push({ q: 'input tax credit not available goods services used exclusively for making exempt supplies attributable exempt supplies section 17(2)', ch: [7, 105], must: /exempt/i });
+  else if (bucket === 'C2') out.push({ q: 'goods services used partly for taxable supplies and partly for exempt supplies credit restricted to the input tax attributable to taxable supplies common credit rule 42', ch: [7], must: /exempt/i });
+  else if (bucket === 'T1') out.push({ q: 'goods services used partly for business purpose and partly for other purposes credit restricted attributable to business purposes section 17(1)', ch: [7], must: /business/i });
+  else if (bucket === 'Tc') out.push({ q: 'capital goods used partly for exempt supplies and partly for taxable supplies useful life five years common credit rule 43', ch: [7], must: /capital goods/i });
+  else if (bucket === 'T3') { const bc = blockedClause(name); out.push({ q: (bc ? bc.what + ' ' : '') + 'input tax credit blocked not available section 17(5) except', ch: [101, 7], must: bc ? new RegExp(bc.what.split(/[\s,/]+/).filter(w => w.length > 3).slice(0, 3).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '')).join('|') || 'blocked', 'i') : /17\(5\)|blocked/i }); }
+  if (rcm) {
+    const nat = String(name).replace(/^reverse charge:\s*/i, '').toLowerCase(), i = KB_RQ.findIndex(([re]) => re.test(nat));
+    out.push({ q: (i >= 0 ? KB_RQ[i][1] : 'reverse charge recipient liable to pay tax') + ' input tax credit recipient', ch: [104, 2], must: /freight|transport/.test(nat) ? /goods transport|\bGTA\b/ : /rent/.test(nat) ? /rent|immovable/i : /legal|advocate/.test(nat) ? /advocate|legal/i : /security/.test(nat) ? /security/i : /reverse charge/i });
+  }
+  return out;
+}
+function icaiSay(name, bucket, rcm, why) {
+  const say = icaiOn(); if (!say) return null;
+  const sits = icaiSituations(name, bucket, rcm, why);
+  const key = sits.map(x => x.q).join('|');
+  if (icaiCache.has(key)) return icaiCache.get(key);
+  const blocks = sits.map(x => {
+    const cand = kbSearch(x.q, 20, x.ch).map(r => r.d);
+    const pick = say(x.q, cand, 2, x.must);
+    return pick.length ? { s: pick.map(p => p.s), src: [...new Set(pick.map(p => kbSrcName(KB.data.chunks[p.d][0])))] } : null;
+  }).filter(Boolean);
+  icaiCache.set(key, blocks);
+  return blocks;
+}
+function icaiHtml(blocks) {
+  const e = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return blocks.map(b => `<div class="icai"><span class="icai-h">ICAI</span>${b.s.map(x => `<q>${e(x)}</q>`).join(' ')}<span class="kbsrc">${e(b.src.join('; '))}</span></div>`).join('');
+}
+function kbRefHtml(name, bucket, rcm, why) {
+  const said = icaiSay(name, bucket, rcm, why);
+  if (said && said.length) return `<span class="kbref">${icaiHtml(said)}</span>`;
   const refs = kbRefsFor(name, bucket, rcm);
   if (!refs.length) return '';
   return `<span class="kbref">${refs.map(r => kbRefLinkHtml(r, true)).join('')}</span>`;
@@ -3089,6 +3205,9 @@ function kbLoadFile(file) {
 }
 async function kbRemove() { KB = null; await kbPut(null); await kbInit(); }
 function kbEmbedded() { try { const e = document.getElementById('kbEmbedded'); return e ? JSON.parse(e.textContent) : null; } catch (x) { return null; } }
+// Ask the browser to keep ITC Desk's saved data (the ICAI material, settings and learned choices) even when the disk
+// runs low; without this a browser may clear it on its own. Harmless where it is not supported.
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch (e) {}
 async function kbInit() {
   const d = await kbGet();
   if (kbValid(d)) KB = kbBuild(d);
@@ -3162,7 +3281,7 @@ function workingModel() {
   });
   const BTXT = { T1: 'Bucket chosen by hand: used only for non-business purposes.', T2: 'Bucket chosen by hand: used only for exempt supplies.', T3: 'Bucket chosen by hand: blocked under section 17(5).', T4: 'Bucket chosen by hand: used only for taxable and zero-rated supplies.', C2: 'Bucket chosen by hand: common credit.', Tc: 'Bucket chosen by hand: capital goods used in common (Rule 43).' };
   Object.values(ledgers).forEach(o => { if (!o.why) o.why = BTXT[Object.keys(o.b)[0]] || ''; });
-  const L = Object.values(ledgers).sort((a, b) => b.itc - a.itc).map(o => ({ ...o, bucket: Object.keys(o.b).join(' + '), refs: (typeof kbRefsFor === 'function' ? kbRefsFor(o.name, Object.keys(o.b)[0], o.rcm) : []).map(x => 'ICAI ' + x.label).join('; ') }));
+  const L = Object.values(ledgers).sort((a, b) => b.itc - a.itc).map(o => ({ ...o, bucket: Object.keys(o.b).join(' + '), refs: (typeof kbRefsFor === 'function' ? kbRefsFor(o.name, Object.keys(o.b)[0], o.rcm) : []).map(x => kbSrcName(x.ch)).filter((x, i, a) => a.indexOf(x) === i).join('; ') }));
   const notes = [];
   if (c.blocked) notes.push(impTurnoverMissing ? 'Turnover missing: the Rule 42 reversal is not worked out. ' + (window._src2B ? 'Type the 3.1 figures of GSTR-3B on the Import tab.' : 'Export GSTR-3B in Nature View.') : 'No sales this period: the Rule 42 reversal is not worked out. Import the last month with sales.');
   else if (c.T > 0 && !c.F && !c.isBank) notes.push('No turnover this period, but there is no common credit, so the reversal is complete.');
@@ -6316,7 +6435,7 @@ function exportCSV() {
     rows.push([], ['LEDGER-WISE BUCKETS'], ['Ledger', 'Bills', 'ITC (₹)', 'Bucket', 'Needs checking', 'Reason', 'ICAI reference']);
     Object.values(g).sort((a, b) => b.itc - a.itc).forEach(o => {
       const bk = Object.keys(o.b).join(' + ');
-      const refs = (typeof kbRefsFor === 'function' ? kbRefsFor(o.name, Object.keys(o.b)[0], o.rcm) : []).map(x => 'ICAI ' + x.label).join('; ');
+      const refs = (typeof kbRefsFor === 'function' ? kbRefsFor(o.name, Object.keys(o.b)[0], o.rcm) : []).map(x => kbSrcName(x.ch)).filter((x, i, a) => a.indexOf(x) === i).join('; ');
       rows.push([o.name, o.n, r2(o.itc), bk, o.check ? 'Yes' : '', o.why, refs]);
     });
   }
@@ -6633,8 +6752,10 @@ async function sealFinalise() {
   const payload = sealPayload();
   SEAL.seal = { hash: await sha256Hex(payload), at: new Date().toISOString(), payload };
   SEAL.cur = SEAL.seal.hash;
-  sealApplyLock(); sealRender(); unsavedWork = true;
-  notify('Sealed. Click Save backup to keep the seal with the working.');
+  sealApplyLock(); sealRender();
+  // A sealed working is saved to a backup file at once, so a copy with its seal is on the PC even if the browser is cleared
+  try { exportJSON(); notify('Sealed, and a backup file with the seal was saved to Downloads.'); }
+  catch (e) { unsavedWork = true; notify('Sealed. Click Save backup to keep the seal with the working.'); }
 }
 function sealReopen() {
   if (!SEAL.seal) return;
@@ -8112,7 +8233,10 @@ async function autoRunOne(c) {
   const M = autoMonth();
   astepSet(0); aliveLog(`<b>${escA(c.name)}</b>: connected to Tally on port ${c.port}`);
   astepSet(1);
-  const [L, base] = [await autoLedgers(c), await autoVoucherTypes(c)];
+  // A whole-year read takes the ledger list and voucher types once: they do not change month to month
+  const yr = AUTO.yr && AUTO.yr.port === c.port && AUTO.yr.name === c.name ? AUTO.yr : null;
+  const [L, base] = yr && yr.L ? [yr.L, yr.base] : [await autoLedgers(c), await autoVoucherTypes(c)];
+  if (yr && !yr.L) { yr.L = L; yr.base = base; }
   aliveLog(`${Object.keys(L).length} ledgers, ${Object.values(L).filter(x => x.head).length} of them GST`);
   astepSet(2);
   const V = await autoVouchers(c, M);
@@ -8221,7 +8345,10 @@ async function autoRunOne(c) {
     if (mapped.length) impNotes.push(`Ledger names for the reversal journal taken from Tally: ${[...new Set(mapped)].join(', ')}.${dr ? '' : ' No expense ledger for the reversal was found; the journal suggests one, rename it on the Vouchers tab or create it in Tally.'}`); }
   // Earlier periods: capital goods (Rule 43) and supplier bills unpaid beyond 180 days (Rule 37)
   let cgInfo = null, r37Info = null;
-  try {
+  // In a whole-year read only the last month's capital goods register and 180-day list are kept, so these two long
+  // searches of earlier years run once, with March, instead of twelve times (that load froze Tally)
+  if (yr && !yr.last) aliveLog('Capital goods and supplier bills unpaid beyond 180 days: read once, with March');
+  else try {
     cgInfo = await autoCapitalGoods(c, M, L);
     cgAssets = cgAssets.filter(a => !a.fromAuto).concat(cgInfo.assets);
     if (typeof renderCG === 'function') renderCG();
@@ -8229,7 +8356,7 @@ async function autoRunOne(c) {
     cgInfo.notes.forEach(n => impNotes.push(n));
     aliveLog(`Capital goods: ${cgInfo.assets.length} found in earlier months`);
   } catch (e) { if (AUTO.stop) throw e; autoLog('capital-goods-failed', { error: e.message }); impNotes.push(`Capital goods of earlier months could not be read from Tally (${escA(e.message)}). Add them in the Capital goods tab.`); }
-  try {
+  if (!(yr && !yr.last)) try {
     r37Info = await autoRule37(c, M, L);
     r37Bills = r37Bills.filter(b => !b.fromAuto).concat(r37Info.bills);
     if ($('r37_cutoff')) $('r37_cutoff').value = isoOf(M.to);
@@ -8389,11 +8516,23 @@ async function yearFromTally() {
   } catch (e) { say(AUTO.stop ? 'Stopped. The year was not completed: click Read whole year again when Tally is free.' : 'Could not read the year: ' + escA(e.message || String(e)), true); }
   finally { yrRun(false); $('yr_go').disabled = false; $('yr_find').disabled = false; $('yr_stop').classList.add('hide'); yrSync(); }
 }
+// Before the next month of a year: wait until Tally answers a tiny request, so a Tally still busy with the last
+// month (or showing a message box) is not sent the next big request
+async function autoWaitTally(c, maxMs) {
+  const t0 = Date.now(), xml = tReqCollection('ITCDeskPing', c.name, '<COLLECTION NAME="ITCDeskPing" ISMODIFY="No"><TYPE>Company</TYPE><FETCH>Name</FETCH></COLLECTION>');
+  for (;;) {
+    if (AUTO.stop) throw new Error('Stopped');
+    try { await tallyAsk(c.port, xml, 'is Tally free', 20000); return true; } catch (e) { if (AUTO.stop) throw e; }
+    if (Date.now() - t0 > (maxMs || 300000)) return false;
+    aliveLog('Waiting for Tally to be free…'); await pause(8000);
+  }
+}
 async function autoRunYear(c, onMonth) {
   const fullLbl = $('meta_period').value, fyS = parseInt($('FY').value) || 2026;
   const lbls = [...Array(12).keys()].map(k => FULL_MONTHS[k] + ' ' + (k < 9 ? fyS : fyS + 1));
   const rows = [], mf = {}, notes = [], checkNames = new Set(), ySales = { ex: {}, tx: {} }; let last = null, vch = 0, filed = 0, filedKnown = 0, done = 0;
   const F = ['a', 'b', 'c', 'e', 'T', 'T1', 'T2', 'T3', 'T4', 'Tc'];
+  AUTO.yr = { port: c.port, name: c.name, last: false };
   try {
     for (let k = 0; k < 12; k++) {
       if (AUTO.stop) break;
@@ -8401,7 +8540,19 @@ async function autoRunYear(c, onMonth) {
       $('auto_prog').textContent = `${c.name}: ${lbls[k]} (${k + 1} of 12)…`;
       if (onMonth) onMonth(k + 1, lbls[k]);
       imp3B = null;
-      const r = await autoRunOne(c); last = r; done++; vch += r.vch || 0;
+      AUTO.yr.last = k === 11;
+      if (k > 0) { await pause(2000); if (!await autoWaitTally(c)) throw new Error(`Tally did not answer for 5 minutes before ${lbls[k]}. Look at the Tally window for a message box, then read the year again.`); }
+      let r;
+      try { r = await autoRunOne(c); }
+      catch (e) {
+        if (AUTO.stop) throw e;
+        // One retry after Tally is free again: a large month can make Tally drop the connection once
+        aliveLog(`${lbls[k]}: Tally dropped the request (${escA(e.message || String(e))}); trying once more when it is free`);
+        await pause(5000);
+        if (!await autoWaitTally(c)) throw new Error(`Tally stopped answering at ${lbls[k]}. Look at the Tally window for a message box, then read the year again.`);
+        r = await autoRunOne(c);
+      }
+      last = r; done++; vch += r.vch || 0;
       const st = r.state || {};
       (st.importedRows || []).forEach(x => rows.push(x));
       F.forEach(f => { const id = 'm' + k + '_' + f; if (st[id] !== undefined && st[id] !== '') mf[id] = st[id]; });
@@ -8410,7 +8561,7 @@ async function autoRunYear(c, onMonth) {
       (r.notes || []).forEach(n => notes.push(`<b>${lbls[k]}</b>: ${n}`));
       if (imp3B && imp3B.b1) { filed += (imp3B.b1.i || 0) + (imp3B.b1.c || 0) + (imp3B.b1.s || 0) + (imp3B.b1.z || 0); filedKnown++; }
     }
-  } finally { buildPeriodDropdown(fullLbl); AUTO.periodOk = null; autoPeriodSync(); const p = $('auto_prog'); if (p) p.textContent = ''; }
+  } finally { AUTO.yr = null; buildPeriodDropdown(fullLbl); AUTO.periodOk = null; autoPeriodSync(); const p = $('auto_prog'); if (p) p.textContent = ''; }
   if (!last) throw new Error('No month could be read');
   // An item bought in one month may be sold without GST in another: the year's sales decide
   itemsMark(rows, ySales);
@@ -8675,6 +8826,58 @@ function autoSaveBatch() {
   if (!AUTO.results.length) { notify('No batch yet.'); return; }
   const blob = new Blob([JSON.stringify({ kind: 'ITC Desk batch', period: $('meta_period').value, results: AUTO.results })], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ITC_Desk_batch_${$('meta_period').value.replace(/\s+/g, '_')}.json`; a.click();
+}
+// Tally check: each request ITC Desk makes, run one at a time on the loaded companies (up to 5), with the time taken, the
+// size of the answer and whether Tally still answered a tiny request afterwards. Names of companies, ledgers, parties
+// and items are replaced by labels; only groups, GST settings, voucher types, counts and timings are kept.
+async function autoTallyCheck() {
+  if (AUTO.busy) { notify('Wait for the current read to finish.'); return; }
+  try { if (!AUTO.companies.length) await autoConnect(); } catch (e) {}
+  const cs = (AUTO.companies.some(c => c.sel) ? AUTO.companies.filter(c => c.sel) : AUTO.companies).slice(0, 5);
+  if (!cs.length) { notify('No Tally found: open TallyPrime with the companies loaded, and start ITC Desk from its Desktop icon.'); return; }
+  const tags = {}, mask = (kind, n) => { if (!n) return n; const k = kind + '|' + String(n).toLowerCase(); return tags[k] = tags[k] || `${kind} ${Object.keys(tags).filter(x => x.startsWith(kind + '|')).length + 1}`; };
+  const M = autoMonth(), rep = { kind: 'ITC Desk Tally check', when: new Date().toISOString(), version: (document.querySelector('footer') || {}).textContent ? document.querySelector('footer').textContent.match(/v\d+\.\d+\.\d+/)?.[0] : '', month: M.label, browser: navigator.userAgent, ports: AUTO.ports, companies: [] };
+  AUTO.busy = true; AUTO.stop = false; autoStatus('Checking Tally, one request at a time…');
+  try {
+    for (const c of cs) {
+      const e = { company: mask('Company', c.name), port: c.port, books: [c.from, c.to].filter(Boolean).join(' to '), quoteInName: /["\\]/.test(c.name), steps: [] };
+      rep.companies.push(e);
+      const ping = tReqCollection('ITCDeskPing', c.name, '<COLLECTION NAME="ITCDeskPing" ISMODIFY="No"><TYPE>Company</TYPE><FETCH>Name</FETCH></COLLECTION>');
+      let L = null, base = null, V = null;
+      const step = async (label, fn, sum) => {
+        if (AUTO.stop) return;
+        autoStatus(`Checking ${e.company}: ${label}…`);
+        const n0 = AUTO.log.length, t0 = Date.now(), o = { label };
+        try { const r = await fn(); o.ok = true; Object.assign(o, sum ? sum(r) : {}); }
+        catch (x) { o.ok = false; o.error = String(x.message || x).replace(new RegExp(String(c.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), e.company).replace(/"[^"]*"/g, '"…"').slice(0, 300); }
+        o.ms = Date.now() - t0;
+        o.requests = AUTO.log.slice(n0).map(l => ({ step: l.step && String(l.step).replace(c.name, e.company), ms: l.ms, bytes: l.bytes, ok: l.ok, status: l.status }));
+        const t1 = Date.now(); try { await tallyAsk(c.port, ping, 'check: is Tally free', 20000); o.tallyAnswersAfter = true; } catch (x) { o.tallyAnswersAfter = false; }
+        o.answerMs = Date.now() - t1;
+        e.steps.push(o);
+        if (!o.tallyAnswersAfter) { e.stoppedHere = label; AUTO.stop = true; }
+        await pause(1500);
+      };
+      await step('ledger list', async () => (L = await autoLedgers(c)), r => { const v = Object.values(r), g = {}; v.forEach(x => { g[x.prim] = (g[x.prim] || 0) + 1; }); return { ledgers: v.length, byGroup: g, gstHeads: v.filter(x => x.head).map(x => ({ head: x.head, group: x.prim })), fixedAssets: v.filter(x => x.asset).length, namesWithQuote: v.filter(x => !tdlOkName(x.name)).length }; });
+      await step('voucher types', async () => (base = await autoVoucherTypes(c)), r => { const b = {}; Object.values(r).forEach(x => { b[x] = (b[x] || 0) + 1; }); return { types: Object.keys(r).length, byBaseType: b }; });
+      await step(`vouchers of ${M.label}`, async () => (V = await autoVouchers(c, M)), r => {
+        const by = {}, tax = {}; let inv = 0, lines = 0, canc = 0;
+        r.forEach(v => { const b = ((base || {})[v.type.toLowerCase()] || v.type); by[b] = (by[b] || 0) + 1; if (v.cancelled) canc++; lines += (v.lines || []).length; if ((v.inv || []).length) inv++; (v.inv || []).forEach(x => { const t = String(x.tax || '(blank)').toLowerCase(); tax[t] = (tax[t] || 0) + 1; }); });
+        const pv = r.find(v => /purchase/i.test((base || {})[v.type.toLowerCase()] || v.type) && !v.cancelled);
+        const lk = n => (L || {})[String(n).toLowerCase()] || {};
+        return { vouchers: r.length, byBaseType: by, cancelled: canc, withStockItems: inv, avgLines: r.length ? +(lines / r.length).toFixed(1) : 0, stockLineTaxability: tax,
+          samplePurchase: pv ? { type: (base || {})[pv.type.toLowerCase()] || pv.type, lines: (pv.lines || []).map(l => ({ ledger: mask('Ledger', l.led), group: lk(l.led).prim || '?', gstHead: lk(l.led).head || null, amount: l.amt })), stock: (pv.inv || []).slice(0, 5).map(x => ({ item: mask('Item', x.item), tax: x.tax, amount: x.amt })) } : null };
+      });
+      if (L) await step('supplier bills (180 days)', () => autoRule37(c, M, L), r => ({ overdueBills: r.bills.length, notes: r.notes.length }));
+      if (L) await step('capital goods, 60 months back', () => autoCapitalGoods(c, M, L), r => ({ assets: r.assets.length, notes: r.notes.length }));
+      AUTO.stop = false;
+    }
+  } finally { AUTO.busy = false; AUTO.stop = false; }
+  const blob = new Blob([JSON.stringify(rep, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ITC_Desk_Tally_check_${new Date().toISOString().slice(0, 10)}.json`; a.click();
+  const bad = rep.companies.filter(x => x.stoppedHere);
+  autoStatus(bad.length ? `Tally stopped answering after: ${bad.map(x => x.stoppedHere).join(', ')}. The report is saved in Downloads.` : 'Tally check done: Tally answered after every request. The report is saved in Downloads.', bad.length ? 'bad' : 'ok');
+  notify('Tally check saved in Downloads. Company, ledger, party and item names are replaced by labels, so it can be shared.');
 }
 function autoDiagnostic() {
   const blob = new Blob([JSON.stringify({ kind: 'ITC Desk diagnostic', when: new Date().toISOString(), page: location.protocol, ports: AUTO.ports, companies: AUTO.companies.map(c => ({ name: c.name, port: c.port, gstin: c.gstin })), log: AUTO.log }, null, 1)], { type: 'application/json' });

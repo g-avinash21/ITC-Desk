@@ -9,7 +9,7 @@ async def main():
         print('sim:', await pg.evaluate("[itemSimilar('Rice GTS Bullet(25kg)','GTS Bullet Rice Loose'), itemSimilar('Rice GTS Bullet(25kg)','Rice Sona Masoori Loose'), itemSimilar('Sugar S-30 (50kgs)','Sugar S-30 Loose'), itemSimilar('Dry Coconut(25kg)','Dry Coconut Loose'), itemSimilar('Rice Basmati India Gate(25kg)','Rice Basmati Loose')]"))
         r=await pg.evaluate("""async()=>{
           $('FY').value='2021'; buildMonths(); AUTO.companies=[{name:'Y Co',port:1,sel:true}]; yrSync(); $('yr_co').value='0'; $('yr_fy').value='2021';
-          let k=0; window.autoRunOne=async(c)=>{ k++; const d=parsePeriodDate(); const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-05';
+          let k=0; window.autoWaitTally=async()=>true; window.autoRunOne = async(c)=>{ k++; const d=parsePeriodDate(); const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-05';
             const rows=[{date:iso,party:'P',ledger:'Purchase',taxable:10000,igst:0,cgst:250,sgst:250,in2B:true,bucket:'T4',how:'auto',items:[{n:'Rice GTS Bullet(25kg)'}]},
                         {date:iso,party:'Q',ledger:'Purchase',taxable:5000,igst:0,cgst:0,sgst:0,noTax:true,in2B:true,bucket:'T4',how:'auto'},
                         {date:iso,party:'P',ledger:'Purchase',taxable:4000,igst:0,cgst:100,sgst:100,in2B:true,bucket:'T4',how:'auto',items:[{n:'Sugar S-30 (50kgs)'}]}];

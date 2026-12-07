@@ -37,6 +37,10 @@ It is one HTML file. Open it in Chrome or Edge: nothing to install, and no data 
 - **Banks, same PAN**: in Bank mode, credit on supplies from the bank's own registrations with the same PAN (Tsp) is not cut by 50% (second proviso to section 17(4)).
 - **Finalise and seal**: locks the month's working and stamps it with a SHA-256 fingerprint of the client, GSTIN, period, taxpayer type and key figures (to the paisa). A bar shows whether the figures still match; the seal prints on the working paper and is kept in Save backup. Reopen unlocks it and keeps the old seal in the history.
 - **Positions ITC Desk takes** (Notes tab): bank capital goods, the 5% D2, capital goods moving from taxable to common use, and when Rule 37 interest starts, each with its rule.
+- **ICAI's own words for each ledger (office copy)**: beside each ledger, one or two sentences from the ICAI study material or GST handbooks, picked for that ledger's situation (its bucket, items sold without GST, reverse charge, the blocked clause), quoted as written, with the publication named (no page numbers). wink-nlp, packed inside the office copy, splits and matches the sentences offline.
+- **Check Tally**: on the Auto tab, runs each request ITC Desk makes, one at a time, on the loaded companies, checks after each that Tally still answers, and saves a report (names of companies, ledgers, parties and items replaced by labels) to send for a fix.
+- **Whole year without freezing Tally**: the ledger list is read once for the year, capital goods and the 180-day search run once (with March, the only month whose result is kept), ITC Desk waits for Tally to answer before each month, and a month Tally drops is tried once more.
+- **Data kept safe**: the browser is asked not to clear ITC Desk's saved data, and sealing a month saves a backup file at once.
 - **Self-test**: press F12 and type `ITCDeskTests.run()` in the console. 28 fixed cases from ICAI illustrations and the rules (Rule 42, Rule 43, Rule 37, Regular and Bank mode); the page's own figures are put back afterwards.
 
 ## How to use

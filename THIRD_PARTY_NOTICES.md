@@ -38,6 +38,10 @@ The steps for entering forward and reverse charge bills in TallyPrime follow Tal
 
 ## ICAI material
 
-ITC Desk cites ICAI publications by page: the study material for Paper 5, Indirect Tax Laws (GST chapters), and the GST & Indirect Taxes Committee handbooks on Blocked Credit, Reverse Charge, Exempted Supplies, Interest, Late Fee and Penalties, Returns and Payments, and Input Service Distributor. Only the citations are included here, with links to https://www.icai.org and https://idtc.icai.org where the publications can be downloaded free of charge.
+ITC Desk names the ICAI publications it relies on (without page or paragraph numbers): the study material for Paper 5, Indirect Tax Laws (GST chapters), and the GST & Indirect Taxes Committee handbooks on Blocked Credit, Reverse Charge, Exempted Supplies, Interest, Late Fee and Penalties, Returns and Payments, and Input Service Distributor. Only the citations are included here, with links to https://www.icai.org and https://idtc.icai.org where the publications can be downloaded free of charge.
 
 The text of these publications is copyright of The Institute of Chartered Accountants of India ("All rights reserved"), so it is not reproduced in this repository.
+
+## wink-nlp (office copy only)
+
+The office copy, which carries the ICAI material, also carries wink-nlp 2.4.0 and wink-eng-lite-web-model 1.8.1 (MIT licence, (c) GRAYPE Systems Private Limited, https://winkjs.org/wink-nlp/), packed inside the page. It splits the ICAI passages into sentences and reduces words to their stems, so that the sentence quoted beside a ledger fits that ledger's situation. The copy in this repository does not include it.

@@ -10,7 +10,7 @@ async def main():
         r=await pg.evaluate("""async()=>{
           $('FY').value='2021'; buildPeriodDropdown('September 2021'); buildMonths();
           AUTO.companies=[{name:'Year Co',port:9000,sel:true}];
-          window.autoRunOne = async (c) => { const d=parsePeriodDate(); const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-05`;
+          window.autoWaitTally=async()=>true; window.autoRunOne = async (c) => { const d=parsePeriodDate(); const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-05`;
             importedRows=[{date:iso,party:'P',ledger:'Shop Rent',taxable:10000,igst:0,cgst:900,sgst:900,in2B:true,bucket:'C2',how:'auto'}];
             impTurnoverAnnual=false; $('imp_31a').value=800000; $('imp_31c').value=200000; imp3B={b1:{i:0,c:150,s:150,z:0}};
             pushImportToCalculator(false); return { name:c.name, port:c.port, vch:1, state: collectState(), checkNames:[], notes:[] }; };
