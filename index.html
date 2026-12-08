@@ -1593,7 +1593,7 @@ body.on-year #flowbar{display:none}
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.6 · Last updated 8 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.7 · Last updated 8 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <div id="guru" class="guru no-print">
   <div class="guru-pane" id="guru_pane" role="dialog" aria-label="Guru, the ITC Desk helper" hidden>
@@ -7023,7 +7023,7 @@ const AUTO = { ports: [], companies: [], results: [], log: [], stop: false };
 function autoLog(step, info) { AUTO.log.push({ t: new Date().toISOString(), step, ...info }); if (AUTO.log.length > 400) AUTO.log.shift(); }
 function autoStatus(t, cls) { const e = $('auto_status'); if (e) { e.innerHTML = t; e.style.color = cls === 'bad' ? 'var(--bad)' : cls === 'ok' ? 'var(--ok)' : 'var(--mut)'; } }
 async function linkFetch(path, body, ms) {
-  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms || 120000);
+  const ctl = new AbortController(); let timedOut = false; const tm = setTimeout(() => { timedOut = true; ctl.abort(); }, ms || 120000);
   const onStop = () => ctl.abort(); if (typeof AUTO !== 'undefined') (AUTO.aborts = AUTO.aborts || new Set()).add(onStop);
   const yrMine = window.YR && YR.on && path.startsWith('/tally'); if (yrMine) YR.req = Date.now();
   try {
@@ -7031,7 +7031,11 @@ async function linkFetch(path, body, ms) {
     const r = await fetch(LINK + path, body ? { method: 'POST', body, signal: ctl.signal } : { signal: ctl.signal });
     const buf = new Uint8Array(await r.arrayBuffer());
     return { ok: r.ok, status: r.status, buf };
-  } catch (e) { if (typeof AUTO !== 'undefined' && AUTO.stop) throw new Error('Stopped'); throw e; }
+  } catch (e) {
+    if (typeof AUTO !== 'undefined' && AUTO.stop) throw new Error('Stopped');
+    if (timedOut) { const m = Math.round((ms || 120000) / 60000); throw new Error(`Tally did not answer within ${m < 1 ? 'a minute' : m + ' minute' + (m === 1 ? '' : 's')}. It may be busy with a large read, or showing a message box in its window`); }
+    throw e;
+  }
   finally { clearTimeout(tm); if (typeof AUTO !== 'undefined' && AUTO.aborts) AUTO.aborts.delete(onStop); if (yrMine) { YR.req = 0; yrDraw(); } }
 }
 // Tally answers in UTF-8 or UTF-16 and may include control characters that XML does not allow
@@ -7046,9 +7050,25 @@ function tallyText(buf) {
   else t = new TextDecoder('utf-8').decode(buf);
   return xmlSafe(t).replace(/&#(x0*[0-8bcef]|x0*1[0-9a-f]|0*[0-8]|0*1[1-2]|0*1[4-9]|0*2[0-9]|0*3[01]);/gi, '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
 }
+// After a request runs out of time, Tally may still be working on it. Nothing more is sent to that Tally until it answers
+// a tiny request again, so requests do not pile up behind each other (which keeps Tally frozen).
+const TALLY_BUSY = new Set();
+async function tallyFree(port, maxMs) {
+  const t0 = Date.now(), ping = tReqCollection('ITCDeskPing', '', '<COLLECTION NAME="ITCDeskPing" ISMODIFY="No"><TYPE>Company</TYPE><FETCH>Name</FETCH></COLLECTION>');
+  while (TALLY_BUSY.has(port)) {
+    if (typeof AUTO !== 'undefined' && AUTO.stop) throw new Error('Stopped');
+    try { await linkFetch('/tally?port=' + port, ping, 20000); TALLY_BUSY.delete(port); break; } catch (e) { if (typeof AUTO !== 'undefined' && AUTO.stop) throw e; }
+    if (Date.now() - t0 > (maxMs || 300000)) throw new Error('Tally did not answer for 5 minutes. Look at the Tally window for a message box, close it, then try again');
+    if (typeof aliveLog === 'function') aliveLog('Waiting for Tally to finish its last read…');
+    await pause(8000);
+  }
+}
 async function tallyAsk(port, xml, label, ms) {
+  await tallyFree(port);
   const t0 = Date.now();
-  const r = await linkFetch('/tally?port=' + port, xml, ms || 300000);
+  let r;
+  try { r = await linkFetch('/tally?port=' + port, xml, ms || 300000); }
+  catch (e) { if (/^Tally did not answer/.test(e.message || '')) TALLY_BUSY.add(port); throw e; }
   const text = r.buf.length ? (r.ok ? tallyText(r.buf) : new TextDecoder().decode(r.buf)) : '';
   const raw = /^\s*</.test(text) ? undefined : Array.from(r.buf.subarray(0, 96)).map(b => b.toString(16).padStart(2, '0')).join(' ');
   autoLog(label, { port, ok: r.ok, status: r.status, ms: Date.now() - t0, bytes: r.buf.length, request: xml.slice(0, 1500), reply: text.slice(0, 20000), raw });
@@ -7094,10 +7114,24 @@ const tdlOkName = x => !/["\\]/.test(String(x));
 const tdlStr = x => '"' + String(x).replace(/["\\]/g, '') + '"';
 // The same registration's other years, if their companies are loaded in Tally (one company per financial year)
 function autoSameReg(c) { return AUTO.companies.filter(x => x !== c && x.gstin && x.gstin === c.gstin); }
-async function autoVchWhere(cc, formula, label, ms) {
-  const tdl = `<COLLECTION NAME="ITCDeskQ" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>${VCH_FETCH}</FETCH><FILTER>ITCDeskQF</FILTER></COLLECTION><SYSTEM TYPE="Formulae" NAME="ITCDeskQF">${formula}</SYSTEM>`;
-  const doc = await tallyAsk(cc.port, tReqCollection('ITCDeskQ', cc.name, tdl), label, ms || 120000);
-  return Array.from(doc.getElementsByTagName('VOUCHER')).map(autoParseVch);
+// The request's own period. Tally then reads only the vouchers of these days instead of every voucher in the company,
+// and the year chosen in ITC Desk is used whatever period is open in Tally. The $Date formula stays as a second check.
+const svPeriod = (from, to) => `<SVFROMDATE>${from}</SVFROMDATE><SVTODATE>${to}</SVTODATE>`;
+async function autoVchWhere(cc, formula, label, ms, from, to) {
+  const tdl = f => `<COLLECTION NAME="ITCDeskQ" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>${VCH_FETCH}</FETCH><FILTER>ITCDeskQF</FILTER></COLLECTION><SYSTEM TYPE="Formulae" NAME="ITCDeskQF">${f}</SYSTEM>`;
+  const parse = doc => Array.from(doc.getElementsByTagName('VOUCHER')).map(autoParseVch);
+  if (!from || !to) return parse(await tallyAsk(cc.port, tReqCollection('ITCDeskQ', cc.name, tdl(formula)), label, ms || 120000));
+  // A long range is read one month at a time, with a short pause between, so Tally's window keeps responding
+  let V = [];
+  for (let a = new Date(from.getFullYear(), from.getMonth(), from.getDate()); a <= to; ) {
+    if (AUTO.stop) throw new Error('Stopped');
+    const b = new Date(Math.min(new Date(a.getFullYear(), a.getMonth() + 1, 0).getTime(), to.getTime()));
+    const f = `$Date &gt;= $$Date:"${tdlDate(a)}" AND $Date &lt;= $$Date:"${tdlDate(b)}" AND ${formula}`;
+    V = V.concat(parse(await tallyAsk(cc.port, tReqCollection('ITCDeskQ', cc.name, tdl(f), svPeriod(ymdOf(a), ymdOf(b))), `${label} ${tdlDate(a)} to ${tdlDate(b)}`, ms || 120000)));
+    a = new Date(b.getFullYear(), b.getMonth(), b.getDate() + 1);
+    await pause(250);
+  }
+  return V;
 }
 // Capital goods with credit taken in the 60 months before this month: Rule 43 reverses a share every month,
 // whether or not it was reversed when they were bought. They are added to the capital goods register.
@@ -7133,8 +7167,8 @@ async function autoCapitalGoods(c, M, L) {
     const faQ = fa.filter(n => !tdlOkName(n)); if (faQ.length) out.notes.push(`${cc.name}: fixed-asset ledger${faQ.length === 1 ? '' : 's'} ${faQ.map(n => '"' + n + '"').join(', ')} ha${faQ.length === 1 ? 's' : 've'} a quote mark (") in the name, which Tally cannot take in a search. Check ${faQ.length === 1 ? 'it' : 'them'} by hand, or remove the quote mark from the ledger name in Tally.`);
     const faOk = fa.filter(tdlOkName); if (!faOk.length) { out.checked.push(cc.name); continue; }
     const inFA = faOk.slice(0, 60).map(n => `$LedgerName = ${tdlStr(n)}`).join(' OR ');
-    const f = `$Date &gt;= $$Date:"${tdlDate(winStart)}" AND $Date &lt; $$Date:"${tdlDate(monthStart)}" AND NOT $IsCancelled AND NOT $IsOptional AND $$FilterCount:AllLedgerEntries:ITCDeskIsFA &gt; 0</SYSTEM><SYSTEM TYPE="Formulae" NAME="ITCDeskIsFA">${xmlEsc(inFA).replace(/&amp;gt;/g, '&gt;')}`;
-    const V = await autoVchWhere(cc, f, `capital goods: ${cc.name}`);
+    const f = `NOT $IsCancelled AND NOT $IsOptional AND $$FilterCount:AllLedgerEntries:ITCDeskIsFA &gt; 0</SYSTEM><SYSTEM TYPE="Formulae" NAME="ITCDeskIsFA">${xmlEsc(inFA).replace(/&amp;gt;/g, '&gt;')}`;
+    const V = await autoVchWhere(cc, f, `capital goods: ${cc.name}`, 120000, winStart, new Date(monthStart.getFullYear(), monthStart.getMonth(), monthStart.getDate() - 1));
     const faSet = new Set(fa.map(n => n.toLowerCase()));
     V.forEach(v => {
       if (v.cancelled || v.date < isoOf(ymdOf(winStart)) || v.date >= isoOf(ymdOf(monthStart))) return;
@@ -7187,7 +7221,7 @@ async function autoRule37(c, M, L) {
   for (const cc of pf ? [c].concat(autoSameReg(c)) : []) {
     const LL = cc === c ? L : await autoLedgers(cc);
     let V = [];
-    try { V = await autoVchWhere(cc, `$Date &lt;= $$Date:"${tdlDate(due)}" AND NOT $IsCancelled AND NOT $IsOptional AND (${xmlEsc(pf)})`, `rule 37 bills: ${cc.name}`); } catch (e) { if (AUTO.stop) throw e; out.notes.push(`${cc.name}: the purchase vouchers could not be read (${e.message}).`); continue; }
+    try { const od = overdue.reduce((m, b) => b.date < m ? b.date : m, overdue[0].date).split('-').map(Number); V = await autoVchWhere(cc, `NOT $IsCancelled AND NOT $IsOptional AND (${xmlEsc(pf)})`, `rule 37 bills: ${cc.name}`, 120000, new Date(od[0], od[1] - 1, od[2]), due); } catch (e) { if (AUTO.stop) throw e; out.notes.push(`${cc.name}: the purchase vouchers could not be read (${e.message}).`); continue; }
     V.forEach(v => (v.bills || []).forEach(bl => {
       if (!/new ref/i.test(bl.type)) return;
       const k = (v.party + '|' + bl.name).toLowerCase(); if (found[k]) return;
@@ -7934,7 +7968,7 @@ async function autoVerifyBooks(c, M, V, base, L) {
     const src = `<COLLECTION NAME="ITCDeskSrc" ISMODIFY="No"><TYPE>Voucher</TYPE><FILTER>ITCDeskInMonthReal</FILTER></COLLECTION><SYSTEM TYPE="Formulae" NAME="ITCDeskInMonthReal">$Date &gt;= $$Date:"${M.tdlFrom}" AND $Date &lt;= $$Date:"${M.tdlTo}" AND NOT $IsOptional</SYSTEM>`;
     const parts = {};
     for (const [id, walk] of [['ITCDeskAggL', 'AllLedgerEntries'], ['ITCDeskAggI', 'AllInventoryEntries, AccountingAllocations']]) {
-      const doc = await tallyAsk(c.port, tReqCollection(id, c.name, src + `<COLLECTION NAME="${id}" ISMODIFY="No"><SOURCECOLLECTION>ITCDeskSrc</SOURCECOLLECTION><WALK>${walk}</WALK><BY>ITCLed:$LedgerName</BY><AGGRCOMPUTE>ITCAmt:SUM:$Amount</AGGRCOMPUTE></COLLECTION>`), `verify totals: ${walk}`, 120000);
+      const doc = await tallyAsk(c.port, tReqCollection(id, c.name, src + `<COLLECTION NAME="${id}" ISMODIFY="No"><SOURCECOLLECTION>ITCDeskSrc</SOURCECOLLECTION><WALK>${walk}</WALK><BY>ITCLed:$LedgerName</BY><AGGRCOMPUTE>ITCAmt:SUM:$Amount</AGGRCOMPUTE></COLLECTION>`, svPeriod(M.from, M.to)), `verify totals: ${walk}`, 120000);
       const o = parts[id] = {};
       Array.from(doc.querySelectorAll('COLLECTION > *')).forEach(r => { const n = kid(r, 'ITCLED'); if (!n) return; o[n] = (o[n] || 0) + (parseFloat(kid(r, 'ITCAMT')) || 0); totOk = true; });
       await pause(200);
@@ -8059,16 +8093,31 @@ async function autoVouchers(c, M) {
     const d2 = Math.min(d1 + 3, M.last);
     const tdl = `<COLLECTION NAME="ITCDeskVch" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>${VCH_FETCH}</FETCH><FILTER>ITCDeskInDays</FILTER></COLLECTION><SYSTEM TYPE="Formulae" NAME="ITCDeskInDays">$Date &gt;= $$Date:"${d1}-${MON[M.m]}-${M.y}" AND $Date &lt;= $$Date:"${d2}-${MON[M.m]}-${M.y}"</SYSTEM>`;
     try {
-      const doc = await tallyAsk(c.port, tReqCollection('ITCDeskVch', c.name, tdl), `vouchers ${d1}-${d2}`);
+      const doc = await tallyAsk(c.port, tReqCollection('ITCDeskVch', c.name, tdl, svPeriod(ymd(d1), ymd(d2))), `vouchers ${d1}-${d2}`);
       // keep only this slice's days, so nothing is counted twice even if Tally ignores the filter
       V = V.concat(Array.from(doc.getElementsByTagName('VOUCHER')).filter(v => { const d = kid(v, 'DATE'); return d >= ymd(d1) && d <= ymd(d2); }));
-    } catch (e) { if (AUTO.stop) throw e; failed = true; autoLog('vouchers-collection-failed', { days: `${d1}-${d2}`, error: e.message }); break; }
+    } catch (e) {
+      if (AUTO.stop) throw e;
+      autoLog('vouchers-collection-failed', { days: `${d1}-${d2}`, error: e.message });
+      if (!/^Tally did not answer/.test(e.message || '')) { failed = true; break; }
+      // Tally ran out of time on these days: once it answers again, read them one day at a time (never the whole month,
+      // which would only freeze it longer)
+      aliveLog(`Days ${d1} to ${d2}: Tally was slow; reading them one day at a time`);
+      for (let d = d1; d <= d2; d++) {
+        const one = tdl.replace(/\$Date &gt;= \$\$Date:"[^"]*" AND \$Date &lt;= \$\$Date:"[^"]*"/, `$Date &gt;= $$Date:"${d}-${MON[M.m]}-${M.y}" AND $Date &lt;= $$Date:"${d}-${MON[M.m]}-${M.y}"`);
+        let doc;
+        try { doc = await tallyAsk(c.port, tReqCollection('ITCDeskVch', c.name, one, svPeriod(ymd(d), ymd(d))), `vouchers ${d}`); }
+        catch (e2) { if (AUTO.stop) throw e2; throw new Error(`Tally could not send the vouchers of ${d}-${MON[M.m]}-${M.y}: ${e2.message}`); }
+        V = V.concat(Array.from(doc.getElementsByTagName('VOUCHER')).filter(v => kid(v, 'DATE') === ymd(d)));
+        await pause(300);
+      }
+    }
     await pause(300);
   }
   if (failed) {
     // A slice failed: read the whole month again in one go rather than work on part of it
     V = [];
-    try { const doc = await tallyAsk(c.port, tReqCollection('ITCDeskVch', c.name, `<COLLECTION NAME="ITCDeskVch" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>${VCH_FETCH}</FETCH><FILTER>ITCDeskInMonth</FILTER></COLLECTION><SYSTEM TYPE="Formulae" NAME="ITCDeskInMonth">$Date &gt;= $$Date:"${M.tdlFrom}" AND $Date &lt;= $$Date:"${M.tdlTo}"</SYSTEM>`), 'vouchers whole month'); V = Array.from(doc.getElementsByTagName('VOUCHER')); }
+    try { const doc = await tallyAsk(c.port, tReqCollection('ITCDeskVch', c.name, `<COLLECTION NAME="ITCDeskVch" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>${VCH_FETCH}</FETCH><FILTER>ITCDeskInMonth</FILTER></COLLECTION><SYSTEM TYPE="Formulae" NAME="ITCDeskInMonth">$Date &gt;= $$Date:"${M.tdlFrom}" AND $Date &lt;= $$Date:"${M.tdlTo}"</SYSTEM>`, svPeriod(M.from, M.to)), 'vouchers whole month'); V = Array.from(doc.getElementsByTagName('VOUCHER')); }
     catch (e) { if (AUTO.stop) throw e; autoLog('vouchers-collection-failed', { error: e.message }); }
   }
   if (!V.length) { // fall back on the Day Book report
@@ -8615,15 +8664,37 @@ async function autoRunYear(c, onMonth) {
   const rows = [], mf = {}, notes = [], checkNames = new Set(), ySales = { ex: {}, tx: {} }; let last = null, vch = 0, filed = 0, filedKnown = 0, done = 0;
   const F = ['a', 'b', 'c', 'e', 'T', 'T1', 'T2', 'T3', 'T4', 'Tc'];
   AUTO.yr = { port: c.port, name: c.name, last: false };
+  // Months already read for this company and year are kept while the page is open: if Tally stops part-way, the next
+  // read carries on from the month that failed instead of starting again from April
+  const ykey = `${c.port}|${c.name}|${fyS}`;
+  AUTO.yrDone = AUTO.yrDone && AUTO.yrDone.key === ykey ? AUTO.yrDone : { key: ykey, m: {} };
+  let from = 0;
+  while (AUTO.yrDone.m[from]) from++;
+  if (from > 0 && from < 12 && !confirm(`${from === 1 ? lbls[0] + ' was' : lbls[0] + ' to ' + lbls[from - 1] + ' were'} already read from Tally.\n\nOK: carry on from ${lbls[from]}.\nCancel: read the whole year again from April.`)) { AUTO.yrDone.m = {}; from = 0; }
+  if (from >= 12) { AUTO.yrDone.m = {}; from = 0; }
   try {
     for (let k = 0; k < 12; k++) {
       if (AUTO.stop) break;
+      if (k < from && AUTO.yrDone.m[k]) {
+        // Kept from the earlier read: added in exactly as when it was read
+        const r = AUTO.yrDone.m[k];
+        if (onMonth) onMonth(k + 1, lbls[k]);
+        last = r; done++; vch += r.vch || 0;
+        const st = r.state || {};
+        (st.importedRows || []).forEach(x => rows.push(x));
+        F.forEach(f => { const id = 'm' + k + '_' + f; if (st[id] !== undefined && st[id] !== '') mf[id] = st[id]; });
+        (r.checkNames || []).forEach(n => checkNames.add(n));
+        ['ex', 'tx'].forEach(w => Object.entries((r.itemSales || {})[w] || {}).forEach(([n, a]) => { ySales[w][n] = (ySales[w][n] || 0) + a; }));
+        (r.notes || []).forEach(n => notes.push(`<b>${lbls[k]}</b>: ${n}`));
+        if (r._b1) { filed += (r._b1.i || 0) + (r._b1.c || 0) + (r._b1.s || 0) + (r._b1.z || 0); filedKnown++; }
+        continue;
+      }
       buildPeriodDropdown(lbls[k]); AUTO.periodOk = lbls[k];
       $('auto_prog').textContent = `${c.name}: ${lbls[k]} (${k + 1} of 12)…`;
       if (onMonth) onMonth(k + 1, lbls[k]);
       imp3B = null;
       AUTO.yr.last = k === 11;
-      if (k > 0) { await pause(2000); if (!await autoWaitTally(c)) throw new Error(`Tally did not answer for 5 minutes before ${lbls[k]}. Look at the Tally window for a message box, then read the year again.`); }
+      if (k > from) { await pause(2000); if (!await autoWaitTally(c)) throw new Error(`Tally did not answer for 5 minutes before ${lbls[k]}. Look at the Tally window for a message box, then read the year again.`); }
       let r;
       try { r = await autoRunOne(c); }
       catch (e) {
@@ -8634,6 +8705,7 @@ async function autoRunYear(c, onMonth) {
         if (!await autoWaitTally(c)) throw new Error(`Tally stopped answering at ${lbls[k]}. Look at the Tally window for a message box, then read the year again.`);
         r = await autoRunOne(c);
       }
+      r._b1 = imp3B && imp3B.b1 ? Object.assign({}, imp3B.b1) : null; AUTO.yrDone.m[k] = r;
       last = r; done++; vch += r.vch || 0;
       const st = r.state || {};
       (st.importedRows || []).forEach(x => rows.push(x));
@@ -8654,6 +8726,7 @@ async function autoRunYear(c, onMonth) {
   { const t = f => parseFloat(ys['imp_31' + f]) || 0, Fy = t('a') + t('b') + t('c') + t('e'), pct = Fy > 0 ? ((t('c') + t('e')) / Fy * 100).toFixed(1) : null;
     if (pct !== null) (ys.importedRows || []).forEach(x => { if (x.why) x.why = String(x.why).replace(/Exempt sales are [\d.]+% of turnover this month/, `Exempt sales are ${pct}% of turnover for the year`); }); }
   applyState(ys); impTurnoverAnnual = true; imp3B = null;
+  if (done === 12) AUTO.yrDone = null;
   // Judge each ledger again on the whole year's bills, sales and turnover, as a month is judged on its own
   if (importedRows.length) { judgeBuckets(); try { renderImporterTable(); } catch (e) {} }
   impNotes = notes.concat(done < 12 ? [`<b>Only ${done} of 12 months were read</b> (stopped). The year's figures are incomplete.`] : []).concat(filedKnown && filedKnown < 12 ? [`Reversal filed in the year is taken from ${filedKnown} month(s) of Tally's GSTR-3B; type the full year's figure under Whole year if months are missing.`] : []);
