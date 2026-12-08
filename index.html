@@ -1593,7 +1593,7 @@ body.on-year #flowbar{display:none}
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.9 · Last updated 8 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.10 · Last updated 8 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <div id="guru" class="guru no-print">
   <div class="guru-pane" id="guru_pane" role="dialog" aria-label="Guru, the ITC Desk helper" hidden>
@@ -7075,6 +7075,7 @@ async function tallyFree(port, maxMs) {
 }
 async function tallyAsk(port, xml, label, ms) {
   await tallyFree(port);
+  if (typeof YR !== 'undefined' && YR.on && label) { YR.cur = String(label); YR.nReq = (YR.nReq || 0) + 1; }
   const t0 = Date.now();
   let r;
   try { r = await linkFetch('/tally?port=' + port, xml, ms || 300000); }
@@ -8618,7 +8619,7 @@ function yrDraw() {
   $('yr_num').innerHTML = `${done}<small>of 12</small>`;
   box.setAttribute('aria-valuenow', String(done));
   $('yr_now').textContent = YR.lbl ? `${YR.lbl}: ${ASTEPS[st][0].toLowerCase()}` : 'Starting…';
-  $('yr_sub').textContent = `${YR.co} · ${YR.fy} · ${yrSecs(Date.now() - YR.t0)} so far`;
+  $('yr_sub').textContent = `${YR.co} · ${YR.fy} · ${yrSecs(Date.now() - YR.t0)} so far · ${YR.nReq || 0} requests answered by Tally`;
   if (YR.waitFree) {
     const wf = Date.now() - YR.waitFree.since, st2 = wf >= 60000;
     box.classList.toggle('stuck', st2);
@@ -8628,7 +8629,7 @@ function yrDraw() {
   }
   const w = YR.req ? Date.now() - YR.req : 0, stuck = w >= 60000;
   box.classList.toggle('stuck', stuck);
-  $('yr_wait').innerHTML = !w ? '' : stuck ? `<b>Tally has not answered for ${yrSecs(w)}.</b> Look at the Tally window: if it shows a message box, click OK there. A large month can also take a few minutes. Click Stop to cancel.` : `Waiting for Tally: ${yrSecs(w)}`;
+  $('yr_wait').innerHTML = !w ? '' : stuck ? `<b>Tally has not answered for ${yrSecs(w)}.</b> Look at the Tally window: if it shows a message box, click OK there. A large month can also take a few minutes. Click Stop to cancel.` : `Now reading: ${escA((YR.cur || '').replace(YR.co || '\u0000', '').replace(/:\s*$/, '').replace(/:\s+(?=\d)/, ': '))} (${yrSecs(w)})`;
 }
 function yrRun(on, co, fy) {
   clearInterval(YR.tick);
