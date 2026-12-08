@@ -408,6 +408,8 @@ tr.notax td { color: var(--mut); }
 .guru-pane[hidden] { display: none; }
 .guru-hd { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .sitefoot { text-align: center; font-size: 12px; color: var(--mut); padding: 22px 16px 28px; }
+.privacy { display: inline-block; margin-top: 6px; padding: 2px 8px; border: 1px solid var(--ok); border-radius: 999px; color: var(--ok); font-size: 11px; font-weight: 600; }
+.privacy.off { border-color: var(--bad); color: var(--bad); }
 .guru-link { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--mut); margin-right: 14px; }
 .guru-link:hover, .guru-link:focus-visible { color: var(--acc); }
 .guru-link:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 4px; }
@@ -640,6 +642,7 @@ body.on-year #flowbar{display:none}
     </nav>
     <div class="side-foot">
       <button class="guru-link no-print" onclick="guruOpen()" title="Ask Guru, the ITC Desk helper (Alt+G)"><span class="av">G</span><span class="gl">Ask Guru</span></button>
+      <span class="privacy no-print" id="privBadge" role="status" title="ITC Desk works inside this browser. It talks only to the Tally link and Ask Guru's model on this PC; nothing is sent to the internet.">Offline private mode: on</span>
     </div>
   </aside>
 
@@ -1590,7 +1593,7 @@ body.on-year #flowbar{display:none}
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.5 · Last updated 2 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.6 · Last updated 8 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <div id="guru" class="guru no-print">
   <div class="guru-pane" id="guru_pane" role="dialog" aria-label="Guru, the ITC Desk helper" hidden>
@@ -2614,7 +2617,18 @@ let aiAbort = null;
 function aiCfg() {
   return { url: ($('ai_url').value || 'http://127.0.0.1:8080').trim().replace(/\/+$/, '').replace(/\/v1$/, ''), model: ($('ai_model').value || '').trim() };
 }
-function aiSaveCfg() { try { localStorage.setItem('r42_ai', JSON.stringify(aiCfg())); } catch (e) {} }
+// Private mode: ITC Desk sends data only to this PC (the Tally link and Ask Guru's model). If Ask Guru's address is
+// changed to another computer, the badge says so, and nothing is sent there until the user allows it once.
+function aiIsLocal(u) { try { const h = new URL(u).hostname; return h === '127.0.0.1' || h === 'localhost' || h === '::1' || h === '[::1]'; } catch (e) { return true; } }
+function privRender() {
+  const b = $('privBadge'); if (!b) return;
+  const u = aiCfg().url, local = aiIsLocal(u);
+  let host = ''; try { host = new URL(u).host; } catch (e) {}
+  b.classList.toggle('off', !local);
+  b.textContent = local ? 'Offline private mode: on' : 'Private mode: off (Guru)';
+  b.title = local ? 'ITC Desk works inside this browser. It talks only to the Tally link and Ask Guru\'s model on this PC; nothing is sent to the internet.' : `Ask Guru is set to ${host}, another computer. Questions to Guru, with ledger names and figures, go there. Set the address back to http://127.0.0.1:8080 to keep everything on this PC.`;
+}
+function aiSaveCfg() { try { localStorage.setItem('r42_ai', JSON.stringify(aiCfg())); localStorage.removeItem('r42_ai_remote_ok'); } catch (e) {} privRender(); }
 function aiLoadCfg() {
   try { const c = JSON.parse(localStorage.getItem('r42_ai') || 'null'); if (c) { if (c.url) $('ai_url').value = c.url; if (c.model) $('ai_model').value = c.model; } } catch (e) {}
 }
@@ -2639,6 +2653,7 @@ function aiUrlAllowed(u) {
 }
 function aiErr(e, url) {
   if (e && e.name === 'AbortError') return 'Stopped.';
+  if (e && e.status === 0 && /^Not sent/.test(e.message)) return e.message;
   if (e && e.status === 403) return 'The assistant refused this page (403). For Ollama, set OLLAMA_ORIGINS to * and restart it.';
   if (e && e.status === 404) return 'The assistant answered, but not at this address, or the model name is wrong.';
   if (e && e.status) return 'The assistant returned an error (' + e.status + '). ' + (e.text || '').slice(0, 160);
@@ -2646,6 +2661,13 @@ function aiErr(e, url) {
 }
 async function aiFetch(path, body, signal) {
   const c = aiCfg();
+  if (!aiIsLocal(c.url)) {
+    let ok = false; try { ok = localStorage.getItem('r42_ai_remote_ok') === c.url; } catch (e) {}
+    if (!ok) {
+      if (!confirm(`Ask Guru is set to ${c.url}, which is not this PC.\n\nYour question, with ledger names and figures, will be sent there.\n\nOK: allow this address.\nCancel: send nothing.`)) { const e = new Error('Not sent: Ask Guru\'s address is not this PC. Set it to http://127.0.0.1:8080 in Guru\'s settings.'); e.status = 0; throw e; }
+      try { localStorage.setItem('r42_ai_remote_ok', c.url); } catch (e) {}
+    }
+  }
   const r = await fetch(c.url + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal } : { signal });
   if (!r.ok) { const err = new Error('http'); err.status = r.status; try { err.text = await r.text(); } catch (x) {} throw err; }
   return r;
@@ -8976,7 +8998,7 @@ window.ITC_LINK_BAT = "@echo off\ntitle ITC Tally link\necho.\necho  ITC Tally l
   buildMonths();
   // Every opening starts empty. Figures saved by earlier versions of this file are removed from the browser.
   try { localStorage.removeItem('r42_master_v2'); } catch (e) {}
-  aiLoadCfg();
+  aiLoadCfg(); privRender();
   try { const rt = localStorage.getItem("r42_route"); if (rt && $("rv_" + rt)) importRoute(rt); } catch (e) {}
   aiQuietCheck();
   kbInit();
