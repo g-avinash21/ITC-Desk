@@ -58,14 +58,26 @@ function CompanyNames([string]$t) {
   return ,$out
 }
 $port = 0; $names = @(); $seen = @()
-foreach ($p in 9000..9010) {
-  $wait = 3000; if ($p -eq 9000) { $wait = 30000; Write-Host ' Looking for Tally on port 9000 (up to 30 seconds if Tally is busy)...' }
+# Ask Windows whether Tally is running and which ports it is listening on; those are tried first
+$tallyProc = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^tally' })
+if (-not $tallyProc.Count) {
+  Write-Host ' TallyPrime is not running on this PC.' -ForegroundColor Red
+  Write-Host ' Open TallyPrime, load the company, and run this again.'
+  return
+}
+$listen = @()
+try { $listen = @(Get-NetTCPConnection -State Listen -ErrorAction Stop | Where-Object { $tallyProc.Id -contains $_.OwningProcess } | ForEach-Object { [int]$_.LocalPort } | Sort-Object -Unique) } catch { }
+if ($listen.Count) { Write-Host (' Tally is running and listening on port ' + ($listen -join ', ') + '.') }
+else { Write-Host ' Tally is running, but Windows shows it listening on no port: its Connectivity setting is not active yet.' -ForegroundColor Yellow }
+$ports = @($listen) + @(9000..9010 | Where-Object { $listen -notcontains $_ })
+foreach ($p in $ports) {
+  $wait = 3000; if ($listen -contains $p -or ($p -eq 9000 -and -not $listen.Count)) { $wait = 30000; Write-Host " Asking Tally on port $p for its companies (up to 30 seconds if Tally is busy)..." }
   try {
     $t = AsText (Ask $p $compReq $wait)
     $found = CompanyNames $t
     if ($found.Count) { $port = $p; $names = $found; break }
     $seen += "port ${p}: Tally answered, but no company is loaded (first part of its answer: " + ($t.Substring(0, [Math]::Min(200, $t.Length)) -replace '\s+', ' ') + ')'
-  } catch { if ($p -eq 9000) { $seen += "port 9000: $($_.Exception.Message)" } }
+  } catch { if ($p -eq 9000 -or $listen -contains $p) { $seen += "port ${p}: $($_.Exception.Message)" } }
 }
 if (-not $port) {
   # Not reachable directly: try through the ITC Desk link, which ITC Desk itself uses
@@ -78,9 +90,13 @@ if (-not $port) {
 if (-not $port) {
   Write-Host ' TallyPrime was not found.' -ForegroundColor Red
   foreach ($x in $seen) { Write-Host (' ' + $x) -ForegroundColor Yellow }
-  Write-Host ' If ITC Desk is reading from Tally right now, wait for it to finish and run this again.'
-  Write-Host ' Otherwise open TallyPrime with the company loaded. In Tally: F1 (Help) > Settings > Connectivity > Client/Server configuration:'
-  Write-Host ' TallyPrime is acting as: Both, Port: 9000. Then close and reopen Tally, and run this again.'
+  if (-not $listen.Count) {
+    Write-Host ' Tally is open but not serving other programs. In Tally: F1 (Help) > Settings > Connectivity > Client/Server configuration:'
+    Write-Host ' TallyPrime is acting as: Both, Port: 9000. Save, then close Tally completely and open it again (the setting starts only after a restart).'
+  } else {
+    Write-Host ' Tally is listening but did not answer: it may be busy (an ITC Desk read, a report, or a message box on its screen).'
+    Write-Host ' Look at the Tally window, close any message box, wait until Tally responds, and run this again.'
+  }
   return
 }
 Write-Host " Tally found on port $port. Companies loaded:"
