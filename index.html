@@ -557,6 +557,11 @@ summary:hover { color: var(--acc); }
 .icai { margin: 6px 0 2px; padding: 6px 10px; border-left: 3px solid var(--line); font-size: 12.5px; line-height: 1.5; color: var(--txt, inherit); }
 .icai-h { font-size: 11px; font-weight: 700; color: var(--acc); margin-right: 6px; }
 .icai q { quotes: '\201C' '\201D'; }
+.icai-terms { margin-top: 4px; font-size: 11.5px; color: var(--mut); }
+.icai-terms span { display: block; }
+.icai details { border: 0; padding: 0; margin: 2px 0 0; background: none; }
+.icai-exact { margin-top: 2px; font-size: 11.5px; }
+.icai-exact summary, .icai-terms summary { color: var(--info); font-weight: 600; cursor: pointer; font-size: 11.5px; }
 .icai .kbsrc { display: block; margin-top: 2px; font-size: 11.5px; color: var(--mut); }
 .kbref details { display: inline-block; margin: 0 10px 0 0; padding: 0; border: 0; }
 .kbref summary { font-size: 11.5px; font-weight: 600; color: var(--info); }
@@ -3105,6 +3110,53 @@ function icaiEngine(W, chunks) {
     return pick.sort((a, b) => a.rank - b.rank || a.k - b.k);
   };
 }
+// ICAI's sentence made easier to read for office staff. The GST terms stay exactly as ICAI writes them (exempt supplies,
+// input tax credit, availed, registered person...); only the legal English around them is made plain, and the citations
+// in brackets are dropped. wink-nlp is taught the GST terms (custom entities), finds which ones a sentence uses, in any
+// word form, and each is explained in one line below the sentence. ICAI's exact words stay one click away.
+const ICAI_TERMS = [
+  ['input tax credit|itc|credit of input tax', 'Input tax credit (ITC)', 'the GST paid on purchases, which the business can set off against the GST it has to pay on its sales'],
+  ['input tax', 'Input tax', 'the GST charged on the goods and services the business buys'],
+  ['exempt supply|exempt supplies|exempted supply|exempted supplies', 'Exempt supplies', 'sales on which no GST is charged: nil-rated, exempt and non-GST sales (for example loose rice, vegetables)'],
+  ['taxable supply|taxable supplies', 'Taxable supplies', 'sales on which GST is charged'],
+  ['zero rated supply|zero rated supplies|zero-rated supply|zero-rated supplies', 'Zero-rated supplies', 'exports and supplies to SEZ units: no GST, but credit is still allowed'],
+  ['inward supply|inward supplies', 'Inward supplies', 'purchases of goods or services'],
+  ['registered person|taxable person', 'Registered person', 'the business that holds the GST registration'],
+  ['electronic credit ledger', 'Electronic credit ledger', 'the credit balance of the business on the GST portal'],
+  ['capital goods', 'Capital goods', 'machines, computers, furniture and other assets shown in the books as fixed assets'],
+  ['inputs', 'Inputs', 'goods bought for the business (not fixed assets)'],
+  ['input services|input service', 'Input services', 'services bought for the business'],
+  ['in the course or furtherance of business|in the course or furtherance of his business', 'In the course or furtherance of business', 'for the purpose of the business'],
+  ['attributable to|attributable', 'Attributable', 'relating to; the share that belongs to'],
+  ['avail|availed|availment', 'Availed', 'taken (credit taken in GSTR-3B)'],
+  ['reverse charge|reverse charge mechanism|rcm', 'Reverse charge', 'the buyer, not the seller, pays the GST to the government'],
+  ['goods transport agency|gta', 'GTA', 'a transporter who issues a consignment note (lorry receipt)'],
+  ['recipient', 'Recipient', 'the buyer'],
+  ['blocked credit|blocked', 'Blocked', 'credit not allowed at all under section 17(5), even if used in the business'],
+  ['common credit', 'Common credit', 'credit on purchases used for both taxable and exempt supplies, such as rent and electricity']
+];
+const ICAI_EASY = [[/\bin respect of\b/gi, 'on'], [/\b(is|are|shall be) entitled to (take|avail|claim)\b/gi, 'can $2'], [/\b(is|are|shall be) entitled to\b/gi, 'can take'], [/\bintended to be used\b/gi, 'meant to be used'], [/\beffecting\b/gi, 'making'],
+  [/\bexclusively\b/gi, 'only'], [/\binter alia\s*/gi, ''], [/\band\s*\/\s*or\b/gi, 'or'], [/\bshall\b/gi, 'will'], [/\bthereof\b/gi, 'of it'], [/\bthereon\b/gi, 'on it'], [/\bwherein\b/gi, 'where'],
+  [/\bin terms of\b/gi, 'under'], [/\bprovided that\b/gi, 'but'], [/\bnotwithstanding\b/gi, 'despite'], [/\bvide\b/gi, 'by'], [/\bexercise the option to\b/gi, 'choose to'],
+  [/\bso much of the (ITC|input tax credit) as is attributable to\b/gi, 'only the $1 attributable to'], [/\s+to him\b/g, ''], [/\bhe is\b/g, 'it is'], [/\bhe can\b/g, 'it can'], [/\bhis business\b/g, 'its business']];
+function icaiPlainEngine(W) {
+  const nlp = W.winkNLP(W.model), its = nlp.its;
+  nlp.learnCustomEntities(ICAI_TERMS.map(([p], i) => ({ name: 'T' + i, patterns: p.split('|') })), { matchValue: false, usePOS: false, useEntity: false });
+  return {
+    easy(x) {
+      let t = String(x).replace(/\s*\[[^\]]*\]/g, '').replace(/\s*\((see|refer)[^)]*\)/gi, '').replace(/^(as per|in terms of|under) (section|rule)s? [\w().]+( (and|read with) (section|rule) [\w().]+)?,\s*/i, '').replace(/^option \d+\s*[-–:]\s*/i, '');
+      ICAI_EASY.forEach(([re, to]) => { t = t.replace(re, to); });
+      t = t.replace(/\s+([,.;:])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    },
+    terms(x) {
+      const seen = new Set();
+      nlp.readDoc(String(x)).customEntities().each(e => seen.add(+e.out(its.type).slice(1)));
+      return [...seen].sort((a, b) => a - b).map(i => [ICAI_TERMS[i][1], ICAI_TERMS[i][2]]);
+    }
+  };
+}
+let ICAI_PLAIN = null;
 let ICAI_SAY = null, ICAI_LOADING = null;
 const icaiCache = new Map();
 // The office copy carries wink-nlp packed (gzip, about 1.4 MB): it is unpacked the first time the ICAI notes are shown
@@ -3125,7 +3177,7 @@ function icaiOn() {
   if (ICAI_SAY) return ICAI_SAY;
   if (KB && !window.ITCWink) icaiLoad();
   if (!KB || !window.ITCWink) return null;
-  try { ICAI_SAY = icaiEngine(window.ITCWink, KB.data.chunks); } catch (e) { ICAI_SAY = null; }
+  try { ICAI_SAY = icaiEngine(window.ITCWink, KB.data.chunks); ICAI_PLAIN = icaiPlainEngine(window.ITCWink); } catch (e) { ICAI_SAY = null; ICAI_PLAIN = null; }
   return ICAI_SAY;
 }
 // The situation of a ledger, as questions to the ICAI material: one for the bucket, one for reverse charge
@@ -3161,7 +3213,15 @@ function icaiSay(name, bucket, rcm, why) {
 }
 function icaiHtml(blocks) {
   const e = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  return blocks.map(b => `<div class="icai"><span class="icai-h">ICAI</span>${b.s.map(x => `<q>${e(x)}</q>`).join(' ')}<span class="kbsrc">${e(b.src.join('; '))}</span></div>`).join('');
+  return blocks.map(b => {
+    const easy = ICAI_PLAIN ? b.s.map(x => ICAI_PLAIN.easy(x)) : b.s;
+    const terms = ICAI_PLAIN ? ICAI_PLAIN.terms(b.s.join(' ')) : [];
+    const same = easy.join(' ') === b.s.join(' ');
+    return `<div class="icai"><span class="icai-h">ICAI says</span>${e(easy.join(' '))}`
+      + (terms.length ? `<div class="icai-terms">${terms.slice(0, 3).map(([t, m]) => `<span><b>${e(t)}</b>: ${e(m)}.</span>`).join(' ')}${terms.length > 3 ? `<details><summary>More terms (${terms.length - 3})</summary>${terms.slice(3).map(([t, m]) => `<span><b>${e(t)}</b>: ${e(m)}.</span>`).join(' ')}</details>` : ''}</div>` : '')
+      + `<span class="kbsrc">${e(b.src.join('; '))}</span>`
+      + (same ? '' : `<details class="icai-exact"><summary>ICAI's exact words</summary>${b.s.map(x => `<q>${e(x)}</q>`).join(' ')}</details>`) + '</div>';
+  }).join('');
 }
 function kbRefHtml(name, bucket, rcm, why) {
   const said = icaiSay(name, bucket, rcm, why);
