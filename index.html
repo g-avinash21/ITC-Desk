@@ -1593,7 +1593,7 @@ body.on-year #flowbar{display:none}
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.12 · Last updated 8 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.13 · Last updated 8 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <div id="guru" class="guru no-print">
   <div class="guru-pane" id="guru_pane" role="dialog" aria-label="Guru, the ITC Desk helper" hidden>
@@ -8105,8 +8105,30 @@ async function autoVouchers(c, M) {
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const ymd = d => `${M.y}${String(M.m + 1).padStart(2, '0')}${String(d).padStart(2, '0')}`;
   let V = [], failed = false;
-  for (let d1 = 1; d1 <= M.last; d1 += 4) {
-    const d2 = Math.min(d1 + 3, M.last);
+  // Count first, then batch by count (the method of tally-database-loader by Dhananjay Gokhale, MIT licence:
+  // github.com/dhananjay1405/tally-database-loader). One light request asks Tally how many vouchers each date has; dates
+  // are then grouped into requests of at most VCH_BATCH vouchers, so a busy day gets a request of its own and a quiet week
+  // shares one. The counts also let ITC Desk check afterwards that every voucher Tally holds was received.
+  // If Tally does not answer the count, the month is read four days at a time, as before.
+  let slices = [], counts = null;
+  try {
+    const cnt = `<COLLECTION NAME="ITCDeskCntEx" ISMODIFY="No"><TYPE>Voucher</TYPE><FILTER>ITCDeskCntDays</FILTER></COLLECTION><COLLECTION NAME="ITCDeskCnt" ISMODIFY="No"><SOURCECOLLECTION>ITCDeskCntEx</SOURCECOLLECTION><BY>Date : $Date</BY><AGGRCOMPUTE>Count : SUM : $$Number:1</AGGRCOMPUTE></COLLECTION><SYSTEM TYPE="Formulae" NAME="ITCDeskCntDays">$Date &gt;= $$Date:"1-${MON[M.m]}-${M.y}" AND $Date &lt;= $$Date:"${M.last}-${MON[M.m]}-${M.y}"</SYSTEM>`;
+    const doc = await tallyAsk(c.port, tReqCollection('ITCDeskCnt', c.name, cnt, svPeriod(ymd(1), ymd(M.last))), 'voucher count by date', 60000);
+    counts = vchCountsByDay(doc, M);
+  } catch (e) { if (AUTO.stop) throw e; autoLog('voucher-count-failed', { error: e.message }); counts = null; }
+  if (counts) {
+    let cur = null;
+    for (let d = 1; d <= M.last; d++) {
+      const n = counts[d] || 0;
+      if (cur && cur.n + n > VCH_BATCH && cur.n > 0) { slices.push(cur); cur = null; }
+      if (!cur) cur = { d1: d, d2: d, n: 0 };
+      cur.d2 = d; cur.n += n;
+    }
+    if (cur) slices.push(cur);
+    aliveLog(`${Object.values(counts).reduce((a, x) => a + x, 0)} vouchers this month in Tally; reading them in ${slices.length} part${slices.length === 1 ? '' : 's'}`);
+  } else for (let d1 = 1; d1 <= M.last; d1 += 4) slices.push({ d1, d2: Math.min(d1 + 3, M.last), n: null });
+  for (const sl of slices) {
+    const d1 = sl.d1, d2 = sl.d2;
     const tdl = `<COLLECTION NAME="ITCDeskVch" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>${VCH_FETCH}</FETCH><FILTER>ITCDeskInDays</FILTER></COLLECTION><SYSTEM TYPE="Formulae" NAME="ITCDeskInDays">$Date &gt;= $$Date:"${d1}-${MON[M.m]}-${M.y}" AND $Date &lt;= $$Date:"${d2}-${MON[M.m]}-${M.y}"</SYSTEM>`;
     try {
       const doc = await tallyAsk(c.port, tReqCollection('ITCDeskVch', c.name, tdl, svPeriod(ymd(d1), ymd(d2))), `vouchers ${d1}-${d2}`);
@@ -8136,11 +8158,42 @@ async function autoVouchers(c, M) {
     try { const doc = await tallyAsk(c.port, tReqCollection('ITCDeskVch', c.name, `<COLLECTION NAME="ITCDeskVch" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>${VCH_FETCH}</FETCH><FILTER>ITCDeskInMonth</FILTER></COLLECTION><SYSTEM TYPE="Formulae" NAME="ITCDeskInMonth">$Date &gt;= $$Date:"${M.tdlFrom}" AND $Date &lt;= $$Date:"${M.tdlTo}"</SYSTEM>`, svPeriod(M.from, M.to)), 'vouchers whole month'); V = Array.from(doc.getElementsByTagName('VOUCHER')); }
     catch (e) { if (AUTO.stop) throw e; autoLog('vouchers-collection-failed', { error: e.message }); }
   }
+  // Completeness: what Tally counted against what was received, date by date
+  let countCheck = null;
+  if (counts && !failed) {
+    const got = {}; V.forEach(v => { const d = kid(v, 'DATE'); if (d && d.slice(0, 6) === ymd(1).slice(0, 6)) { const k = +d.slice(6); got[k] = (got[k] || 0) + 1; } });
+    const short = [];
+    for (let d = 1; d <= M.last; d++) { const e = counts[d] || 0, g = got[d] || 0; if (e !== g) short.push({ day: d, expected: e, got: g }); }
+    countCheck = { expected: Object.values(counts).reduce((a, x) => a + x, 0), got: Object.values(got).reduce((a, x) => a + x, 0), short };
+    autoLog('voucher-count-check', countCheck);
+  }
   if (!V.length) { // fall back on the Day Book report
     const d2 = await tallyAsk(c.port, tReqReport('Day Book', c.name, M.from, M.to), 'day book');
     V = Array.from(d2.getElementsByTagName('VOUCHER'));
   }
-  return V.map(autoParseVch).filter(v => v.date >= `${M.from.slice(0, 4)}-${M.from.slice(4, 6)}-01` && v.date <= `${M.to.slice(0, 4)}-${M.to.slice(4, 6)}-${M.to.slice(6)}`);
+  const out = V.map(autoParseVch).filter(v => v.date >= `${M.from.slice(0, 4)}-${M.from.slice(4, 6)}-01` && v.date <= `${M.to.slice(0, 4)}-${M.to.slice(4, 6)}-${M.to.slice(6)}`);
+  out.countCheck = countCheck;
+  return out;
+}
+const VCH_BATCH = 1500; // vouchers per request: tally-database-loader finds 5000 stable without stock lines; ITC Desk reads stock lines too
+// Tally's answer to the count request: one object per date with its DATE and COUNT, whatever the object's tag is called
+function vchCountsByDay(doc, M) {
+  const MONS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  const out = {}; let seen = 0;
+  Array.from(doc.getElementsByTagName('*')).forEach(el => {
+    const kd = Array.from(el.children).find(x => x.tagName.toUpperCase() === 'DATE'), kc = Array.from(el.children).find(x => x.tagName.toUpperCase() === 'COUNT');
+    if (!kd || !kc) return;
+    const t = kd.textContent.trim(), n = Math.round(parseFloat(String(kc.textContent).replace(/[^0-9.\-]/g, '')) || 0);
+    let y, m, d;
+    let mm = t.match(/^(\d{4})(\d{2})(\d{2})$/);
+    if (mm) { y = +mm[1]; m = +mm[2] - 1; d = +mm[3]; }
+    else if ((mm = t.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/))) { d = +mm[1]; m = MONS[mm[2].toLowerCase()]; y = +mm[3]; if (y < 100) y += 2000; }
+    else return;
+    seen++;
+    if (y === M.y && m === M.m && n > 0) out[d] = (out[d] || 0) + n;
+  });
+  if (!seen) throw new Error('no dates in Tally\'s count');
+  return out;
 }
 // One voucher as ITC Desk uses it: ledger lines, stock lines with taxability, bill references, flags
 function autoParseVch(v) {
@@ -8433,6 +8486,11 @@ async function autoRunOne(c) {
   aliveLog(`${Object.keys(L).length} ledgers, ${Object.values(L).filter(x => x.head).length} of them GST`);
   astepSet(2);
   const V = await autoVouchers(c, M);
+  const vchCheck = V.countCheck;
+  if (vchCheck) {
+    if (!vchCheck.short.length) aliveLog(`All ${vchCheck.expected} vouchers Tally holds for the month were received`);
+    else aliveLog(`<b>Tally counts ${vchCheck.expected} vouchers this month; ${vchCheck.got} were received</b> (${vchCheck.short.slice(0, 5).map(x => `${x.day}: ${x.got} of ${x.expected}`).join('; ')})`);
+  }
   aliveLog(V.length ? `${V.length} vouchers of ${M.label}` : `<b style="color:var(--bad)">No vouchers in ${M.label}</b>. Is the month right for this company?`);
   astepSet(3);
   // For a whole year Tally's own GSTR-3B report is not asked for: it is the heaviest report in Tally (often tried in several
@@ -8479,6 +8537,8 @@ async function autoRunOne(c) {
       pr.notes.push(`<b>Reverse charge found from ledger names</b> (no GST lines or reverse-charge setting in Tally): ${ls.map(([n, o]) => `${escA(n)} ₹ ${fmt(o.value)} at ${o.rate}% = ₹ ${fmt(o.tax)}`).join('; ')}. Credit ₹ ${fmt(ls.reduce((a, [, o]) => a + o.tax, 0))}, worked out at the usual rates: <b>compare with GSTR-3B Table 4(A)(3)</b>.`);
     }
   }
+  if (vchCheck && vchCheck.short.length) pr.notes.push(`<b>Not every voucher was received from Tally.</b> Tally counts ${vchCheck.expected} vouchers this month; ITC Desk received ${vchCheck.got}. Dates that differ: ${vchCheck.short.slice(0, 8).map(x => `${x.day} (${x.got} of ${x.expected})`).join(', ')}${vchCheck.short.length > 8 ? ` and ${vchCheck.short.length - 8} more` : ''}. Read the month again before relying on these figures.`);
+  else if (vchCheck) pr.notes.push(`Every voucher Tally holds for the month was received: ${vchCheck.expected} vouchers, checked date by date against Tally's own count.`);
   const rcmRows = pr.rows.filter(r => r.rcm).length;
   if (rcmV && !rcmRows) pr.notes.push(`<b>${rcmV} reverse charge voucher(s) found, but their input tax credit is not in the vouchers</b> (Tally works the tax out itself). Click <b>Check with Tally's GSTR-3B</b> above the Auto results and choose this company's GSTR-3B export: ITC Desk then adds the reverse charge credit from Table 4(A)(3).`);
   const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

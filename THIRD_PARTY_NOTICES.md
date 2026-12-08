@@ -45,3 +45,9 @@ The text of these publications is copyright of The Institute of Chartered Accoun
 ## wink-nlp (office copy only)
 
 The office copy, which carries the ICAI material, also carries wink-nlp 2.4.0 and wink-eng-lite-web-model 1.8.1 (MIT licence, (c) GRAYPE Systems Private Limited, https://winkjs.org/wink-nlp/), packed inside the page. It splits the ICAI passages into sentences and reduces words to their stems, so that the sentence quoted beside a ledger fits that ledger's situation. The copy in this repository does not include it.
+
+## tally-database-loader
+
+ITC Desk reads a month's vouchers the way tally-database-loader does: it first asks Tally for the number of vouchers on each date, then reads the dates in batches of a bounded number of vouchers, and checks the vouchers received against Tally's count. The method and the form of the count request (a voucher collection summarised by date with a count) come from tally-database-loader by Dhananjay Gokhale, https://github.com/dhananjay1405/tally-database-loader. ITC Desk's code is its own; no file of that project is included.
+
+MIT License, Copyright (c) 2021 Dhananjay Gokhale. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
