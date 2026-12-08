@@ -1593,7 +1593,7 @@ body.on-year #flowbar{display:none}
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.11 · Last updated 8 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.12 · Last updated 8 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <div id="guru" class="guru no-print">
   <div class="guru-pane" id="guru_pane" role="dialog" aria-label="Guru, the ITC Desk helper" hidden>
@@ -8340,10 +8340,45 @@ function autoRcmRows(V, L, base, myGstin) {
   });
   return { rows, skipped, held };
 }
+// Reverse charge kept outside Tally's GST features: expense ledgers named "... RCM" (or "reverse charge") paid through
+// Payment or Journal vouchers, with no GST lines and no reverse-charge setting in Tally; the tax is worked out and paid
+// separately (a client: freight, loading and unloading, brokerage and advocate fees, FY 2022-23, about Rs 3.7 lakh).
+// The credit is worked out at the usual rate (5% for transport by a GTA, 18% for the rest) and marked Check: GSTR-3B
+// Table 4(A)(3) is the figure actually claimed. Refunds credited to those ledgers in Receipt vouchers reduce it.
+const RCM_NAMED = /(^|[\s\-_(])rcm\b|reverse\s*charge/i;
+function autoRcmNamedRows(V, L, base) {
+  const info = n => L[String(n).toLowerCase()] || { head: null, party: false };
+  const r2 = x => Math.round(x * 100 + 1e-7) / 100;
+  const rows = [], sum = {};
+  V.forEach(v => {
+    if (v.cancelled || v.rcm) return;
+    const b = (base[v.type.toLowerCase()] || v.type).toLowerCase();
+    if (!/payment|journal|receipt/.test(b)) return;
+    if (v.lines.some(l => info(l.led).head)) return; // GST lines on the voucher: read the normal way
+    v.lines.forEach(l => {
+      if (!RCM_NAMED.test(l.led || '') || l.rcm || info(l.led).head || info(l.led).party) return;
+      const val = -l.amt; if (Math.abs(val) < 0.005) return; // debit = expense (positive); credit = refund (negative)
+      const rate = /freight|transport|lorry|truck|cartage|\bgta\b/i.test(l.led) ? 5 : 18;
+      const cg = r2(val * rate / 200);
+      const o = sum[l.led] = sum[l.led] || { value: 0, tax: 0, rate, n: 0 }; o.value += val; o.tax += 2 * cg; o.n++;
+      rows.push({ vno: v.no || undefined, date: v.date, party: v.party || '', ledger: l.led, taxable: r2(val), igst: 0, cgst: cg, sgst: cg, in2B: true, bucket: 'C2', how: 'auto', rcm: true, src: 'tally', rcmCalc: true, rcmNamed: true, check: true,
+        why: `Reverse charge worked out from the ledger name (paid through ${b.replace(/^\w/, c => c.toUpperCase())} vouchers, with no GST lines or reverse-charge setting in Tally), at ${rate}%${rate === 5 ? ' (transport by a goods transport agency)' : ''}. Compare the total with GSTR-3B Table 4(A)(3) and use the return's figure if it differs. Services used for the whole trade are common credit (C2).` });
+    });
+  });
+  return { rows, sum };
+}
 // Turnover from the sales vouchers, used only when Tally's GSTR-3B report cannot be read
 function autoSalesSummary(V, L, base) {
   const info = n => L[String(n).toLowerCase()] || { head: null, party: false };
-  let a = 0, c = 0, e = 0, byItem = 0, byInvoice = 0, exGst = 0; const items = {}, exLed = {};
+  let a = 0, c = 0, e = 0, byItem = 0, byInvoice = 0, exGst = 0, mixedSplit = 0; const items = {}, exLed = {};
+  // How each stock item is sold on bills that are clearly one kind: no GST at all (exempt) or GST of 4.5% or more of the
+  // goods (taxable). On a bill mixing both, an item sold only one way elsewhere is counted that way; the rest stays taxable.
+  const soldEx = new Set(), soldTx = new Set();
+  V.forEach(v => {
+    if (v.cancelled || v.rcm || !/sales/.test((base[v.type.toLowerCase()] || v.type).toLowerCase()) || !(v.inv || []).length || v.inv.every(x => x.tax)) return;
+    const g = v.lines.reduce((s2, l) => s2 + (info(l.led).head ? Math.abs(l.amt) : 0), 0), goods = v.inv.reduce((s2, x) => s2 + Math.abs(x.amt || 0), 0);
+    if (g < 0.01) v.inv.forEach(x => x.item && soldEx.add(x.item)); else if (goods > 0 && g / goods >= 0.045) v.inv.forEach(x => x.item && soldTx.add(x.item));
+  });
   V.forEach(v => {
     if (v.cancelled) return;
     const b = (base[v.type.toLowerCase()] || v.type).toLowerCase();
@@ -8362,6 +8397,17 @@ function autoSalesSummary(V, L, base) {
     const taxed = v.lines.some(l => info(l.led).head && (isCN ? l.amt < 0 : l.amt > 0));
     const sl = v.lines.filter(l => { const f = info(l.led); return !f.head && !f.party && l.led !== v.party && (isCN ? l.amt < 0 : l.amt > 0) && !/round(ing)?\s*-?\s*off|rounding/i.test(l.led); });
     if (!taxed) { c += sign * sl.reduce((s2, l) => s2 + Math.abs(l.amt), 0); return; }
+    { // A bill with GST and stock items but no taxability on its lines, charging less GST than any rate on all its goods:
+      // part of it is exempt. Items sold only without GST elsewhere are that part.
+      const g = v.lines.reduce((s2, l) => s2 + (info(l.led).head ? Math.abs(l.amt) : 0), 0), inv = v.inv || [], goods = inv.reduce((s2, x) => s2 + Math.abs(x.amt || 0), 0);
+      if (inv.length && goods > 0 && g / goods < 0.045 && !inv.some(x => x.tax)) {
+        const exAmt = inv.filter(x => x.item && soldEx.has(x.item) && !soldTx.has(x.item)).reduce((s2, x) => s2 + Math.abs(x.amt || 0), 0);
+        if (exAmt > 0) {
+          const tot = sl.reduce((s2, l) => s2 + Math.abs(l.amt), 0), part = Math.min(exAmt, tot);
+          c += sign * part; a += sign * (tot - part); exGst += sign * part; mixedSplit++; return;
+        }
+      }
+    }
     // A bill without stock items that charges GST can still carry an exempt sales ledger ("Sales Exempt", "Nil rated",
     // "Non-GST"): that line is exempt turnover, as Rule 42 requires, though Tally's GSTR-3B puts the whole bill in 3.1(a)
     sl.forEach(l => {
@@ -8373,7 +8419,7 @@ function autoSalesSummary(V, L, base) {
   });
   // For the diagnostic: sales by item and taxability, so a difference from Tally's GSTR-3B can be traced
   try { autoLog('sales-by-item', { a, c, e, byItem, byInvoice, items: Object.entries(items).sort((x, y) => Math.abs(y[1].amt) - Math.abs(x[1].amt)).slice(0, 80).map(([k, o]) => [k, +o.amt.toFixed(2), o.n]) }); } catch (er) {}
-  return { a, c, e, byItem, byInvoice, exGst, exLed };
+  return { a, c, e, byItem, byInvoice, exGst, exLed, mixedSplit };
 }
 
 async function autoRunOne(c) {
@@ -8425,6 +8471,13 @@ async function autoRunOne(c) {
   if (rc.held && rc.held.length) {
     const ht = rc.held.reduce((a, h) => a + h.tax, 0);
     pr.notes.push(`${rc.held.length} reverse charge payment(s) without party details (tax ₹ ${fmt(ht)}) are counted. <b>Check with Tally's GSTR-3B</b> confirms them.`);
+  }
+  { const rn = autoRcmNamedRows(V, L, base);
+    if (rn.rows.length) {
+      pr.rows.push(...rn.rows);
+      const ls = Object.entries(rn.sum).sort((a, b) => b[1].tax - a[1].tax);
+      pr.notes.push(`<b>Reverse charge found from ledger names</b> (no GST lines or reverse-charge setting in Tally): ${ls.map(([n, o]) => `${escA(n)} ₹ ${fmt(o.value)} at ${o.rate}% = ₹ ${fmt(o.tax)}`).join('; ')}. Credit ₹ ${fmt(ls.reduce((a, [, o]) => a + o.tax, 0))}, worked out at the usual rates: <b>compare with GSTR-3B Table 4(A)(3)</b>.`);
+    }
   }
   const rcmRows = pr.rows.filter(r => r.rcm).length;
   if (rcmV && !rcmRows) pr.notes.push(`<b>${rcmV} reverse charge voucher(s) found, but their input tax credit is not in the vouchers</b> (Tally works the tax out itself). Click <b>Check with Tally's GSTR-3B</b> above the Auto results and choose this company's GSTR-3B export: ITC Desk then adds the reverse charge credit from Table 4(A)(3).`);
