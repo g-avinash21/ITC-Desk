@@ -52,7 +52,8 @@ foreach ($p in 9000..9010) {
 }
 if (-not $port) {
   Write-Host ' TallyPrime was not found.' -ForegroundColor Red
-  Write-Host ' Open TallyPrime with the company loaded. In Tally: F1 (Help) > Settings > Connectivity: TallyPrime acts as Server or Both, port 9000.'
+  Write-Host ' Open TallyPrime with the company loaded. In Tally: F1 (Help) > Settings > Connectivity > Client/Server configuration:'
+  Write-Host ' TallyPrime is acting as: Both, Port: 9000. Then close and reopen Tally, and run this again.'
   return
 }
 Write-Host " Tally found on port $port. Companies loaded:"
