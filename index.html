@@ -1593,7 +1593,7 @@ body.on-year #flowbar{display:none}
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.8 · Last updated 8 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.9 · Last updated 8 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <div id="guru" class="guru no-print">
   <div class="guru-pane" id="guru_pane" role="dialog" aria-label="Guru, the ITC Desk helper" hidden>
@@ -5668,11 +5668,16 @@ function calc2() {
         <tr class="tot"><td>Net Annual True-Up (${tu >= 0 ? 'Shortfall to Reverse by September Return of ' + (y + 1) + ' [Rule 42(2)]' : 'Excess Reversed — Reclaim in GSTR-3B by September Return of ' + (y + 1) + ' [Rule 42(2)]'})</td><td>Annual (D1+D2) − Monthly Σ(D1+D2)</td><td style="color:${tu > 0 ? 'var(--bad)' : 'var(--ok)'}">₹ ${fmt(tu)}</td></tr>
         <tr><td>Interest on Annual True-Up Shortfall u/s 50(1)</td><td>From 1 April ${y + 1} to ${fmtDate(upto)} (${dY} days @ ${num('RATE2')}%)</td><td>₹ ${fmt(intTU)}</td></tr>
         <tr><td>Estimated Penalty on True-Up Shortfall</td><td>${penTrueUp.label}</td><td>₹ ${fmt(penTrueUp.penalty)}</td></tr>
-        <tr class="tot"><td>Total DRC-03 Payable on Monthly Unfiled Shortfall (Tax + Monthly Interest + Penalty)</td><td>₹${fmt(Math.max(0, S.SH))} + ₹${fmt(S.IN)} + ₹${fmt(penMonthly.penalty)}</td><td style="color:var(--bad)">₹ ${fmt(Math.max(0, S.SH) + S.IN + penMonthly.penalty)}</td></tr>
+        ${(() => {
+          // Rule 42(2): the annual figure is final. When it is higher than the months, the extra (true-up) and its interest
+          // from 1 April are payable too; when it is lower, the total stays on the months (the safer figure) and the note says so.
+          const tuP = Math.max(0, tu), tax = Math.max(0, S.SH) + tuP, int = S.IN + (tuP > 0 ? intTU : 0), pen = penMonthly.penalty + (tuP > 0 ? penTrueUp.penalty : 0);
+          return `<tr class="tot"><td>Total DRC-03 payable (tax + interest + penalty)</td><td>Tax ₹${fmt(Math.max(0, S.SH))}${tuP > 0 ? ` + true-up ₹${fmt(tuP)}` : ''} + interest ₹${fmt(S.IN)}${tuP > 0 ? ` + ₹${fmt(intTU)}` : ''} + penalty ₹${fmt(pen)}</td><td style="color:var(--bad)">₹ ${fmt(tax + int + pen)}</td></tr>`;
+        })()}
       </tbody>
     </table>
     <p class="hint" style="margin-top:8px">
-      <b>Audit Note:</b> Monthly shortfall interest (₹ ${fmt(S.IN)}) and Annual True-Up interest from 1 April (₹ ${fmt(intTU)}) are shown separately. Do not double-count if monthly reversals were never filed at all—the true-up adjusts the monthly ratio variance, whereas monthly shortfall tracks unfiled monthly obligations.
+      <b>Audit Note:</b> ${tu > 0.005 ? `The year's reversal is the annual figure, ₹ ${fmt(D1y + D2y)}: the months' ₹ ${fmt(monthlyD)} plus the true-up ₹ ${fmt(tu)}. Interest runs on each month's shortfall from that month's due date (₹ ${fmt(S.IN)}) and on the true-up from 1 April ${y + 1} (₹ ${fmt(intTU)}); the two cover different amounts, so nothing is counted twice.` : tu < -0.005 ? `The annual figure (₹ ${fmt(D1y + D2y)}) is lower than the months' total (₹ ${fmt(monthlyD)}). The total above stays on the months, the safer figure. Rule 42(2) makes the annual figure final: the difference of ₹ ${fmt(-tu)} could be claimed back by the September return of ${y + 1}, or argued in reply to a notice.` : `The annual figure equals the months' total: no true-up.`}
     </p>
   `;
 
