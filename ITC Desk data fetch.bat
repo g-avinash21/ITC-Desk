@@ -24,9 +24,13 @@ function Req([string]$id, [string]$company, [string]$tdl, [string]$sv) {
   return '<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>' + $id + '</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>' + $c + $sv + '</STATICVARIABLES><TDL><TDLMESSAGE>' + $tdl + '</TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>'
 }
 # Send one request to Tally and return the raw bytes of its answer
+$script:viaLink = $false
 function Ask([int]$port, [string]$xml, [int]$ms) {
-  $req = [System.Net.HttpWebRequest]::Create('http://127.0.0.1:' + $port)
-  $req.Method = 'POST'; $req.ContentType = 'text/xml'; $req.Timeout = $ms; $req.ReadWriteTimeout = $ms
+  # Same way as the ITC Desk link: straight to Tally on this PC, never through the Windows proxy. If Tally cannot be
+  # reached directly, the requests go through the ITC Desk link (port 9800), the way ITC Desk itself reads Tally.
+  $url = 'http://127.0.0.1:' + $port + '/'; if ($script:viaLink) { $url = 'http://127.0.0.1:9800/tally?port=' + $port }
+  $req = [System.Net.HttpWebRequest]::Create($url); $req.Proxy = $null
+  $req.Method = 'POST'; $req.ContentType = 'text/xml;charset=utf-8'; $req.Timeout = $ms; $req.ReadWriteTimeout = $ms
   $body = [Text.Encoding]::UTF8.GetBytes($xml); $req.ContentLength = $body.Length
   $s = $req.GetRequestStream(); $s.Write($body, 0, $body.Length); $s.Close()
   $resp = $req.GetResponse(); $rs = $resp.GetResponseStream(); $ms2 = New-Object IO.MemoryStream
@@ -42,17 +46,40 @@ function Unesc([string]$s) { return $s.Replace('&lt;', '<').Replace('&gt;', '>')
 
 # 1. Find Tally (ports 9000 to 9010) and its loaded companies
 $compReq = Req 'ITCDeskCompanies' '' '<COLLECTION NAME="ITCDeskCompanies" ISMODIFY="No"><TYPE>Company</TYPE><FETCH>Name, StartingFrom, BooksFrom</FETCH></COLLECTION>'
-$port = 0; $names = @()
+# Company names: TallyPrime writes them either as <COMPANY NAME="..."> or as a <NAME> line inside each company
+function CompanyNames([string]$t) {
+  $out = @()
+  foreach ($blk in [regex]::Matches($t, '<COMPANY[\s>][\s\S]*?</COMPANY>')) {
+    $b = $blk.Value; $n = ''
+    $a = [regex]::Match($b, '^<COMPANY[^>]*\sNAME="([^"]*)"'); if ($a.Success) { $n = $a.Groups[1].Value }
+    if (-not $n) { $e = [regex]::Match($b, '<NAME[^>]*>([^<]*)</NAME>'); if ($e.Success) { $n = $e.Groups[1].Value } }
+    $n = (Unesc $n).Trim(); if ($n -and $out -notcontains $n) { $out += $n }
+  }
+  return ,$out
+}
+$port = 0; $names = @(); $seen = @()
 foreach ($p in 9000..9010) {
+  $wait = 3000; if ($p -eq 9000) { $wait = 30000; Write-Host ' Looking for Tally on port 9000 (up to 30 seconds if Tally is busy)...' }
   try {
-    $t = AsText (Ask $p $compReq 8000)
-    $found = [regex]::Matches($t, '<COMPANY NAME="([^"]*)"') | ForEach-Object { Unesc $_.Groups[1].Value }
-    if ($found) { $port = $p; $names = @($found); break }
-  } catch { }
+    $t = AsText (Ask $p $compReq $wait)
+    $found = CompanyNames $t
+    if ($found.Count) { $port = $p; $names = $found; break }
+    $seen += "port ${p}: Tally answered, but no company is loaded (first part of its answer: " + ($t.Substring(0, [Math]::Min(200, $t.Length)) -replace '\s+', ' ') + ')'
+  } catch { if ($p -eq 9000) { $seen += "port 9000: $($_.Exception.Message)" } }
+}
+if (-not $port) {
+  # Not reachable directly: try through the ITC Desk link, which ITC Desk itself uses
+  try {
+    $script:viaLink = $true
+    $t = AsText (Ask 9000 $compReq 30000); $found = CompanyNames $t
+    if ($found.Count) { $port = 9000; $names = $found; Write-Host ' Reading through the ITC Desk link.' } else { $script:viaLink = $false; $seen += 'ITC Desk link: answered, but no company was listed' }
+  } catch { $script:viaLink = $false; $seen += "ITC Desk link (port 9800): $($_.Exception.Message). Open ITC Desk from its Desktop icon to start the link." }
 }
 if (-not $port) {
   Write-Host ' TallyPrime was not found.' -ForegroundColor Red
-  Write-Host ' Open TallyPrime with the company loaded. In Tally: F1 (Help) > Settings > Connectivity > Client/Server configuration:'
+  foreach ($x in $seen) { Write-Host (' ' + $x) -ForegroundColor Yellow }
+  Write-Host ' If ITC Desk is reading from Tally right now, wait for it to finish and run this again.'
+  Write-Host ' Otherwise open TallyPrime with the company loaded. In Tally: F1 (Help) > Settings > Connectivity > Client/Server configuration:'
   Write-Host ' TallyPrime is acting as: Both, Port: 9000. Then close and reopen Tally, and run this again.'
   return
 }
