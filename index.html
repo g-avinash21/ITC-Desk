@@ -1593,7 +1593,7 @@ body.on-year #flowbar{display:none}
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.10 · Last updated 8 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.11 · Last updated 8 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <div id="guru" class="guru no-print">
   <div class="guru-pane" id="guru_pane" role="dialog" aria-label="Guru, the ITC Desk helper" hidden>
@@ -2228,14 +2228,19 @@ function judgeBuckets() {
     if (withItems.length) {
       const per = /^Full Year|^Q\d|quarter/i.test(($('meta_period') || {}).value || '') ? 'in the period' : 'this month';
       const it = {}; withItems.forEach(r => { const g = Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0)) / r.items.length; r.items.forEach(x => { const o = it[x.n] = it[x.n] || { ex: null, exV: 0, txV: 0, itc: 0, sim: new Set() }; o.itc += g; if (x.ex === true) o.ex = true; else if (x.ex === false && o.ex !== true) o.ex = false; o.exV = Math.max(o.exV, x.exV || 0); o.txV = Math.max(o.txV, x.txV || 0); (x.sim || []).forEach(m => o.sim.add(m)); }); });
-      const names = Object.keys(it), exN = names.filter(n => it[n].ex === true), txN = names.filter(n => it[n].ex === false), noN = names.filter(n => it[n].ex === null), simN = names.filter(n => it[n].ex !== true && it[n].sim.size);
+      const names = Object.keys(it), exN = names.filter(n => it[n].ex === true).sort((a, b) => it[b].itc - it[a].itc), txN = names.filter(n => it[n].ex === false), noN = names.filter(n => it[n].ex === null), simN = names.filter(n => it[n].ex !== true && it[n].sim.size);
       const list = a => a.slice(0, 6).join(', ') + (a.length > 6 ? ` and ${a.length - 6} more` : '');
       const simTxt = simN.length ? ` Look at: ${simN.slice(0, 4).map(n => `${n} was bought with GST, and a similar item, ${[...it[n].sim].slice(0, 2).join(' / ')}, was sold without GST`).join('; ')}${simN.length > 4 ? ` (and ${simN.length - 4} more)` : ''}. If it is the same goods sold loose or under another name, move that part to T2.` : '';
       if (res.b === 'T4' && res.check && withItems.length === gstRows.length) {
         if (!exN.length && txN.length && !noN.length && !simN.length) { res.check = false; res.why += ` Verified from Tally: every item bought with GST on these bills (${names.length}: ${list(names)}) was sold only with GST ${per}; none was sold without GST.`; }
         else if (!exN.length) res.why += ` From Tally: none of the items bought with GST (${list(names)}) was sold without GST ${per}${noN.length ? `; ${noN.length} of them (${list(noN)}) were not sold ${per}, so their use cannot be seen yet` : ''}.${simTxt}`;
         else res.why += ` From Tally: ${exN.length} item(s) bought with GST were also sold without GST ${per}: ${exN.slice(0, 6).map(n => `${n} (sold without GST ₹ ${fmt(it[n].exV)}${it[n].txV ? `, with GST ₹ ${fmt(it[n].txV)}` : ''}; credit on its bills about ₹ ${fmt(it[n].itc)})`).join('; ')}${exN.length > 6 ? ` and ${exN.length - 6} more` : ''}. The credit on goods sold without GST is used for exempt supplies: move that part to T2, or to C2 if the item is sold both ways.${simTxt}`;
-      } else if (res.check) res.why += ` Items on the GST bills, from Tally: ${list(names)}.${withItems.length < gstRows.length ? ` ${gstRows.length - withItems.length} GST bill(s) have no stock items, so they cannot be checked item by item.` : ''}${simTxt}`;
+      } else if (res.check) {
+        const noItems = withItems.length < gstRows.length ? ` ${gstRows.length - withItems.length} GST bill(s) have no stock items, so they cannot be checked item by item.` : '';
+        if (exN.length) res.why += ` From Tally: ${exN.length} item(s) bought with GST were also sold without GST ${per}: ${exN.slice(0, 6).map(n => `${n} (sold without GST ₹ ${fmt(it[n].exV)}${it[n].txV ? `, with GST ₹ ${fmt(it[n].txV)}` : ''}; credit on its bills about ₹ ${fmt(it[n].itc)})`).join('; ')}${exN.length > 6 ? ` and ${exN.length - 6} more` : ''}. Credit on the bills of these items, all together: about ₹ ${fmt(exN.reduce((a, n) => a + it[n].itc, 0))} (a bill's GST is shared equally among its items). The credit on goods sold without GST is used for exempt supplies: move that part to T2, or to C2 if the item is sold both ways.${noItems}${simTxt}`;
+        else if (txN.length) res.why += ` From Tally: none of the items bought with GST (${list(names)}) was sold without GST ${per}${noN.length ? `; ${noN.length} (${list(noN)}) were not sold ${per}: if they were used up rather than sold (repairs, packing), move them to C2` : ''}.${noItems}${simTxt}`;
+        else res.why += ` Items on the GST bills, from Tally: ${list(names)}.${noItems}${simTxt}`;
+      }
     }
     rs.forEach(r => { r.autoB = res.b; r.autoWhy = res.why; r.autoCheck = res.check; r.differs = false; });
     if (auto) rs.forEach(r => { r.bucket = res.b; r.why = res.why; r.check = res.check; });
@@ -8393,7 +8398,19 @@ async function autoRunOne(c) {
   const pr = autoPurchaseRows(V, L, base);
   // How each stock item was sold this month: exempt (or nil) on any invoice, or only with GST
   const itemSales = { ex: {}, tx: {} };
-  V.forEach(v => { if (v.cancelled) return; const b = (base[v.type.toLowerCase()] || v.type).toLowerCase(); if (!/sales/.test(b)) return; (v.inv || []).forEach(x => { if (!x.item) return; const w = /exempt|nil|non.?gst/i.test(x.tax || '') ? itemSales.ex : x.tax ? itemSales.tx : null; if (w) w[x.item] = (w[x.item] || 0) + Math.abs(x.amt || 0); }); });
+  V.forEach(v => {
+    if (v.cancelled) return; const b = (base[v.type.toLowerCase()] || v.type).toLowerCase(); if (!/sales/.test(b)) return;
+    // Where Tally stores no taxability on a stock line, the bill decides: no GST on the bill = sold without GST; GST of at
+    // least 4.5% of the goods = sold with GST; a bill mixing both cannot be split line by line, so it is left out
+    const gstOnBill = (v.lines || []).reduce((a, l) => a + ((L[String(l.led || '').toLowerCase()] || {}).head ? Math.abs(l.amt || 0) : 0), 0);
+    const goods = (v.inv || []).reduce((a, x) => a + Math.abs(x.amt || 0), 0);
+    const billSide = gstOnBill < 0.01 ? 'ex' : goods > 0 && gstOnBill / goods >= 0.045 ? 'tx' : null;
+    (v.inv || []).forEach(x => {
+      if (!x.item) return;
+      const side = /exempt|nil|non.?gst/i.test(x.tax || '') ? 'ex' : x.tax ? 'tx' : billSide;
+      if (side) itemSales[side][x.item] = (itemSales[side][x.item] || 0) + Math.abs(x.amt || 0);
+    });
+  });
   pr.rows.forEach(r => { if (r.itemNames) { r.items = r.itemNames.map(n => ({ n })); delete r.itemNames; } });
   itemsMark(pr.rows, itemSales);
   const rcmV = V.filter(v => !v.cancelled && v.rcmAny).length;
