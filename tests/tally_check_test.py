@@ -11,7 +11,7 @@ async def main():
           window.autoLedgers=async()=>{AUTO.log.push({step:'ledgers',ms:900,bytes:50000,ok:true}); return {'purchase':{name:'Purchase',prim:'purchase accounts',head:null},'cgst':{name:'CGST',prim:'duties & taxes',head:'c'},'ravi "kumar"':{name:'Ravi "Kumar"',prim:'sundry creditors',head:null,party:true}};};
           window.autoVoucherTypes=async()=>({purchase:'Purchase',sales:'Sales'});
           window.autoVouchers=async()=>[{type:'Purchase',lines:[{led:'Purchase',amt:-1000},{led:'CGST',amt:-25},{led:'Ravi "Kumar"',amt:1025}],inv:[{item:'Rice GTS Bullet',tax:'Taxable',amt:1000}]},{type:'Sales',lines:[],inv:[{item:'Loose rice',tax:'Exempt',amt:500}]}];
-          window.autoRule37=async()=>{ free=false; throw new Error('Tally: Bad formula "Ravi Kumar"'); };
+          window.tallyPing=async()=>free; window.autoRule37=async()=>{ free=false; throw new Error('Tally: Bad formula "Ravi Kumar"'); };
           window.autoCapitalGoods=async()=>({assets:[],notes:[]});
         }""")
         async with pg.expect_download() as d:

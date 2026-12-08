@@ -1593,7 +1593,7 @@ body.on-year #flowbar{display:none}
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.7 · Last updated 8 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.8 · Last updated 8 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <div id="guru" class="guru no-print">
   <div class="guru-pane" id="guru_pane" role="dialog" aria-label="Guru, the ITC Desk helper" hidden>
@@ -7053,11 +7053,16 @@ function tallyText(buf) {
 // After a request runs out of time, Tally may still be working on it. Nothing more is sent to that Tally until it answers
 // a tiny request again, so requests do not pile up behind each other (which keeps Tally frozen).
 const TALLY_BUSY = new Set();
+const TALLY_PING = () => tReqCollection('ITCDeskPing', '', '<COLLECTION NAME="ITCDeskPing" ISMODIFY="No"><TYPE>Company</TYPE><FETCH>Name</FETCH></COLLECTION>');
+// Is Tally free? Any reply counts (even an error from Tally means it is answering); only no reply means busy
+async function tallyPing(port, ms) { const r = await linkFetch('/tally?port=' + port, TALLY_PING(), ms || 20000); return r.status > 0; }
+// The last request Tally was sent, for the progress screen while waiting
+function tallyLastAsked() { const l = (typeof AUTO !== 'undefined' && AUTO.log || []).filter(x => x && x.step && !/ping|is tally free/i.test(x.step)); const x = l[l.length - 1]; return x ? `${x.step}${x.ms != null ? `, ${Math.round(x.ms / 1000)} s` : ''}${x.ok === false ? ', no answer' : ''}` : ''; }
 async function tallyFree(port, maxMs) {
-  const t0 = Date.now(), ping = tReqCollection('ITCDeskPing', '', '<COLLECTION NAME="ITCDeskPing" ISMODIFY="No"><TYPE>Company</TYPE><FETCH>Name</FETCH></COLLECTION>');
+  const t0 = Date.now();
   while (TALLY_BUSY.has(port)) {
     if (typeof AUTO !== 'undefined' && AUTO.stop) throw new Error('Stopped');
-    try { await linkFetch('/tally?port=' + port, ping, 20000); TALLY_BUSY.delete(port); break; } catch (e) { if (typeof AUTO !== 'undefined' && AUTO.stop) throw e; }
+    try { if (await tallyPing(port)) { TALLY_BUSY.delete(port); break; } } catch (e) { if (typeof AUTO !== 'undefined' && AUTO.stop) throw e; }
     if (Date.now() - t0 > (maxMs || 300000)) throw new Error('Tally did not answer for 5 minutes. Look at the Tally window for a message box, close it, then try again');
     if (typeof aliveLog === 'function') aliveLog('Waiting for Tally to finish its last read…');
     await pause(8000);
@@ -8373,7 +8378,10 @@ async function autoRunOne(c) {
   const V = await autoVouchers(c, M);
   aliveLog(V.length ? `${V.length} vouchers of ${M.label}` : `<b style="color:var(--bad)">No vouchers in ${M.label}</b>. Is the month right for this company?`);
   astepSet(3);
-  let g3b = await autoGstr3b(c, M);
+  // For a whole year Tally's own GSTR-3B report is not asked for: it is the heaviest report in Tally (often tried in several
+  // forms, and often refused anyway) and froze Tally on large companies. Turnover comes from the sales vouchers, item by item.
+  let g3b = yr ? null : await autoGstr3b(c, M);
+  if (yr) aliveLog('Whole year: Tally\'s GSTR-3B report is not asked for (it is the heaviest report in Tally); turnover from the sales vouchers');
   aliveLog('Turnover worked out item by item from the sales vouchers');
   astepSet(4);
   const pr = autoPurchaseRows(V, L, base);
@@ -8504,7 +8512,8 @@ async function autoRunOne(c) {
   if (g3b) { const t = autoSalesSummary(V, L, base), mine = t.a + t.c + t.e, theirs = ['imp_31a', 'imp_31b', 'imp_31c', 'imp_31e'].reduce((x, id) => x + (+$(id).value || 0), 0);
     if (mine > 0 && Math.abs(theirs - mine) > 0.02 * Math.max(mine, theirs)) { turnDiff = theirs - mine; impNotes.push(`<b>Turnover in Tally's GSTR-3B (₹ ${fmt(theirs)}) differs from the sales vouchers of the month (₹ ${fmt(mine)}) by more than 2%.</b> Check Tally's GSTR-3B for vouchers marked "Not relevant for this return" or "Uncertain" before relying on the reversal.`); } }
   const k = window._calc1 || {};
-  let books = null; try { books = await autoVerifyBooks(c, M, V, base, L); } catch (e) { books = { error: e.message }; autoLog('verify-failed', { error: e.message }); }
+  // The books check asks Tally for every ledger's balance; for a whole year it runs once, with March
+  let books = yr && !yr.last ? { error: 'for a whole year it is done once, with March' } : null; if (!(yr && !yr.last)) try { books = await autoVerifyBooks(c, M, V, base, L); } catch (e) { books = { error: e.message }; autoLog('verify-failed', { error: e.message }); }
   const maths = autoVerifyMaths();
   aliveLog(books.error ? `Second opinion not available: ${escA(books.error)}` : books.ok ? `Second opinion: Tally's own ledger balances agree with every voucher read (${books.ledgers} ledgers)` : `<b style="color:var(--bad)">Second opinion: ${books.nBad} ledger(s) differ from Tally's own balances</b>`);
   const SS = autoSalesSummary(V, L, base);
@@ -8593,7 +8602,7 @@ async function yrFind() {
   say(`Found ${n} compan${n === 1 ? 'y' : 'ies'}. ${n > 1 ? 'Choose the client, then' : 'Now'} click <b>Read whole year</b>.`);
 }
 // Progress of a whole-year read: months done, the step inside the month, the time, and how long Tally has been silent
-const YR = { on: false, k: 0, lbl: '', stage: 0, t0: 0, req: 0, tick: null };
+const YR = { on: false, k: 0, lbl: '', stage: 0, t0: 0, req: 0, tick: null, waitFree: null };
 const yrSecs = ms => { const t = Math.round(ms / 1000); return t < 60 ? `${t} s` : `${Math.floor(t / 60)} min ${t % 60} s`; };
 function yrDraw() {
   const box = $('yr_prog'); if (!box) return;
@@ -8605,6 +8614,13 @@ function yrDraw() {
   box.setAttribute('aria-valuenow', String(done));
   $('yr_now').textContent = YR.lbl ? `${YR.lbl}: ${ASTEPS[st][0].toLowerCase()}` : 'Starting…';
   $('yr_sub').textContent = `${YR.co} · ${YR.fy} · ${yrSecs(Date.now() - YR.t0)} so far`;
+  if (YR.waitFree) {
+    const wf = Date.now() - YR.waitFree.since, st2 = wf >= 60000;
+    box.classList.toggle('stuck', st2);
+    $('yr_now').textContent = `${YR.lbl}: waiting for Tally to be free`;
+    $('yr_wait').innerHTML = `${st2 ? '<b>' : ''}Tally has not answered for ${yrSecs(wf)}${st2 ? '.</b>' : '.'}${YR.waitFree.last ? ` Last request sent to it: ${escA(YR.waitFree.last)}.` : ''}${st2 ? ' Tally is probably still working on that request, or showing a message box. Wait, or click Stop.' : ''}`;
+    return;
+  }
   const w = YR.req ? Date.now() - YR.req : 0, stuck = w >= 60000;
   box.classList.toggle('stuck', stuck);
   $('yr_wait').innerHTML = !w ? '' : stuck ? `<b>Tally has not answered for ${yrSecs(w)}.</b> Look at the Tally window: if it shows a message box, click OK there. A large month can also take a few minutes. Click Stop to cancel.` : `Waiting for Tally: ${yrSecs(w)}`;
@@ -8650,11 +8666,12 @@ async function yearFromTally() {
 // Before the next month of a year: wait until Tally answers a tiny request, so a Tally still busy with the last
 // month (or showing a message box) is not sent the next big request
 async function autoWaitTally(c, maxMs) {
-  const t0 = Date.now(), xml = tReqCollection('ITCDeskPing', c.name, '<COLLECTION NAME="ITCDeskPing" ISMODIFY="No"><TYPE>Company</TYPE><FETCH>Name</FETCH></COLLECTION>');
+  const t0 = Date.now(); let n = 0;
   for (;;) {
     if (AUTO.stop) throw new Error('Stopped');
-    try { await tallyAsk(c.port, xml, 'is Tally free', 20000); return true; } catch (e) { if (AUTO.stop) throw e; }
-    if (Date.now() - t0 > (maxMs || 300000)) return false;
+    n++; YR.waitFree = { since: t0, n, last: tallyLastAsked() }; if (typeof yrDraw === 'function') yrDraw();
+    try { if (await tallyPing(c.port)) { YR.waitFree = null; TALLY_BUSY.delete(c.port); return true; } } catch (e) { if (AUTO.stop) { YR.waitFree = null; throw e; } }
+    if (Date.now() - t0 > (maxMs || 300000)) { YR.waitFree = null; return false; }
     aliveLog('Waiting for Tally to be free…'); await pause(8000);
   }
 }
@@ -8997,7 +9014,6 @@ async function autoTallyCheck() {
     for (const c of cs) {
       const e = { company: mask('Company', c.name), port: c.port, books: [c.from, c.to].filter(Boolean).join(' to '), quoteInName: /["\\]/.test(c.name), steps: [] };
       rep.companies.push(e);
-      const ping = tReqCollection('ITCDeskPing', c.name, '<COLLECTION NAME="ITCDeskPing" ISMODIFY="No"><TYPE>Company</TYPE><FETCH>Name</FETCH></COLLECTION>');
       let L = null, base = null, V = null;
       const step = async (label, fn, sum) => {
         if (AUTO.stop) return;
@@ -9007,7 +9023,7 @@ async function autoTallyCheck() {
         catch (x) { o.ok = false; o.error = String(x.message || x).replace(new RegExp(String(c.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), e.company).replace(/"[^"]*"/g, '"…"').slice(0, 300); }
         o.ms = Date.now() - t0;
         o.requests = AUTO.log.slice(n0).map(l => ({ step: l.step && String(l.step).replace(c.name, e.company), ms: l.ms, bytes: l.bytes, ok: l.ok, status: l.status }));
-        const t1 = Date.now(); try { await tallyAsk(c.port, ping, 'check: is Tally free', 20000); o.tallyAnswersAfter = true; } catch (x) { o.tallyAnswersAfter = false; }
+        const t1 = Date.now(); try { o.tallyAnswersAfter = await tallyPing(c.port); } catch (x) { o.tallyAnswersAfter = false; }
         o.answerMs = Date.now() - t1;
         e.steps.push(o);
         if (!o.tallyAnswersAfter) { e.stoppedHere = label; AUTO.stop = true; }

@@ -10,10 +10,10 @@ async def main():
           window.autoLedgers=async()=>{n.L++; return {'purchase':{name:'Purchase',prim:'purchase accounts',head:null}};};
           window.autoVoucherTypes=async()=>{n.VT++; return {purchase:'Purchase'};};
           window.autoVouchers=async(c,M)=>{n.V++; if(M.label.startsWith('May') && !n.fail){n.fail++; throw new Error('connection reset');} return [];};
-          window.autoGstr3b=async()=>null; window.autoVerifyBooks=async()=>({});
+          window.autoGstr3b=async()=>{n.g3b=(n.g3b||0)+1; return null;}; window.autoVerifyBooks=async()=>{n.books=(n.books||0)+1; return {ok:true,ledgers:1};};
           window.autoCapitalGoods=async()=>{n.cg++; return {assets:[],notes:[]};};
           window.autoRule37=async()=>{n.r37++; return {bills:[],notes:[]};};
-          window.autoWaitTally=async()=>{n.wait++; return true;};
+          window.tallyPing=async()=>{n.wait++; return true;};
           $('FY').value='2021'; buildMonths(); AUTO.companies=[{name:'Y Co',port:1,sel:true}]; yrSync(); $('yr_co').value='0'; $('yr_fy').value='2021';
           await yearFromTally(); return [n, $('yearTallyMsg').textContent.slice(0,120), AUTO.yr];
         }""")
