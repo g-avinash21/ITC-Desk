@@ -179,7 +179,7 @@ p.hint { max-width: none; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
 /* Buttons: every button sits on a plinth and presses down; crimson only for the main action */
-button {
+button, .btnlike {
   position: relative; top: 0;
   border: 1px solid var(--edge); background: var(--card); color: var(--ink);
   padding: 7px 13px; border-radius: var(--radius); cursor: pointer;
@@ -188,8 +188,8 @@ button {
   box-shadow: 0 2px 0 var(--edge);
   transition: top .06s, box-shadow .06s, background .1s;
 }
-button:hover { background: var(--bg); }
-button:active { top: 2px; box-shadow: 0 0 0 var(--edge); }
+button:hover, .btnlike:hover { background: var(--bg); }
+button:active, .btnlike:active { top: 2px; box-shadow: 0 0 0 var(--edge); }
 button:disabled { opacity: .5; cursor: default; top: 2px; box-shadow: none; }
 button.p { background: var(--acc); color: var(--on-acc); border-color: var(--acc-edge); box-shadow: 0 3px 0 var(--acc-edge); }
 button.p:hover { background: var(--acc-hover); }
@@ -619,6 +619,31 @@ summary:hover { color: var(--acc); }
 .yr-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .yr-prog.stuck #yr_wait{color:var(--bad)}
 @media (prefers-reduced-motion:reduce){.yr-bar{transition:none}}
+.tabmore{flex:none;position:relative}
+.tabmore-pop{position:fixed;z-index:60;min-width:240px;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.tabmore-pop.hide{display:none}
+.tabmore-pop .tab{width:100%;justify-content:space-between;border-bottom:0;border-radius:6px}
+.tabmore-pop .tab small{display:inline!important}
+.tabmore-pop .guru-link{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;padding:10px 14px 9px;border-radius:6px;cursor:pointer;color:var(--mut);font-size:13.5px}
+.tabmore-pop .guru-link:hover{background:var(--acc-bg);color:var(--ink)}
+.topmore{position:relative;display:flex;margin:0!important;padding:0!important;border:0!important}
+.topmore>summary{list-style:none;cursor:pointer}
+.topmore>summary::-webkit-details-marker{display:none}
+.topmore-pop{position:absolute;right:0;top:calc(100% + 4px);z-index:60;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:160px}
+.topmore-pop button{width:100%}
+.lvl{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;font-size:10.5px;font-weight:600;line-height:16px;border:1px solid var(--line);color:var(--mut);vertical-align:1px}
+.lvl-proved{color:var(--ok);border-color:var(--ok)}
+.lvl-ask{color:#9a6200;border-color:#E8A317;background:color-mix(in srgb,#E8A317 10%,transparent)}
+.lvl-chosen{color:var(--acc);border-color:var(--acc)}
+.askbox{border:1px solid #E8A317;border-radius:8px;padding:10px 12px;margin:0 0 12px;background:color-mix(in srgb,#E8A317 5%,transparent)}
+.askbox.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 5%,transparent);font-size:13px}
+.askh{margin-bottom:6px}
+.askq{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.askt{min-width:0;flex:1 1 auto;font-size:13px}
+.askw{font-size:12.5px;margin-top:3px;font-weight:600}
+.askb{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;flex:0 1 600px}
+.askb button.sm{padding:4px 9px;font-size:12px}
+@media (max-width:900px){.askq{flex-direction:column}.askb{justify-content:flex-start}}
 body.on-year #flowbar{display:none}
 </style>
 </head>
@@ -632,16 +657,21 @@ body.on-year #flowbar{display:none}
     </div>
     <nav class="tabs" aria-label="Sections" role="tablist">
       <button class="tab on auto-only" id="t6" role="tab" aria-controls="p6" aria-selected="false" tabindex="-1" onclick="showTab(6)"><span>Auto <i class="tdot" id="auto_dot" title="Not connected to Tally"></i></span><small>from Tally</small></button>
-      <button class="tab" id="t0" role="tab" aria-controls="p0" aria-selected="false" tabindex="-1" onclick="showTab(0)"><span id="t0lab">Import</span><small id="t0sub">Tally, portal, Excel</small></button>
       <button class="tab" id="t1" role="tab" aria-controls="p1" aria-selected="false" tabindex="-1" onclick="showTab(1)"><span>Single period</span><small>Rule 42</small></button>
-      <button class="tab" id="t2" role="tab" aria-controls="p2" aria-selected="false" tabindex="-1" onclick="showTab(2)"><span>Capital goods</span><small>Rule 43</small></button>
-      <button class="tab" id="t4" role="tab" aria-controls="p4" aria-selected="false" tabindex="-1" onclick="showTab(4)"><span>Vouchers, 180 days</span><small>Rule 37</small></button>
       <button class="tab" id="t3" role="tab" aria-controls="p3" aria-selected="false" tabindex="-1" onclick="showTab(3)"><span>Full year</span><small>Rule 42(2)</small></button>
-      <button class="tab" id="t7" role="tab" aria-controls="p7" aria-selected="false" tabindex="-1" onclick="showTab(7)"><span>RCM guide</span><small>who pays GST</small></button>
-      <button class="tab" id="t5" role="tab" aria-controls="p5" aria-selected="false" tabindex="-1" onclick="showTab(5)"><span>Notes</span><small>checklist</small></button>
+      <button class="tab" id="t0" role="tab" aria-controls="p0" aria-selected="false" tabindex="-1" onclick="showTab(0)"><span id="t0lab">Import</span><small id="t0sub">Tally, portal, Excel</small></button>
+      <div class="tabmore" id="tabMore">
+        <button class="tab" id="tmore" aria-haspopup="true" aria-expanded="false" onclick="tabMoreToggle()" title="Capital goods, 180-day bills, guides, Ask Guru"><span id="tmorelab">More ▾</span><small id="tmoresub">Rules 43 and 37, guides</small></button>
+        <div class="tabmore-pop hide" id="tabMorePop">
+          <button class="tab" id="t2" role="tab" aria-controls="p2" aria-selected="false" tabindex="-1" onclick="showTab(2)"><span>Capital goods</span><small>Rule 43</small></button>
+          <button class="tab" id="t4" role="tab" aria-controls="p4" aria-selected="false" tabindex="-1" onclick="showTab(4)"><span>Vouchers, 180 days</span><small>Rule 37</small></button>
+          <button class="tab" id="t7" role="tab" aria-controls="p7" aria-selected="false" tabindex="-1" onclick="showTab(7)"><span>RCM guide</span><small>who pays GST</small></button>
+          <button class="tab" id="t5" role="tab" aria-controls="p5" aria-selected="false" tabindex="-1" onclick="showTab(5)"><span>Notes</span><small>checklist</small></button>
+          <button class="tab guru-link no-print" onclick="tabMoreToggle(false);guruOpen()" title="Ask Guru, the ITC Desk helper (Alt+G)"><span class="av">G</span><span>Ask Guru</span><small>questions</small></button>
+        </div>
+      </div>
     </nav>
     <div class="side-foot">
-      <button class="guru-link no-print" onclick="guruOpen()" title="Ask Guru, the ITC Desk helper (Alt+G)"><span class="av">G</span><span class="gl">Ask Guru</span></button>
       <span class="privacy no-print" id="privBadge" role="status" title="ITC Desk works inside this browser. It talks only to the Tally link and Ask Guru's model on this PC; nothing is sent to the internet.">Offline private mode: on</span>
     </div>
   </aside>
@@ -655,13 +685,15 @@ body.on-year #flowbar{display:none}
     </div>
     <div class="top-actions no-print">
       <button data-sealok onclick="exportExcel()" title="Download the working as an Excel file, with the formulas that produce each figure">Export Excel</button>
-      <button data-sealok onclick="exportJSON()" title="Save this client's figures as a backup file">Save backup</button>
-      <button onclick="$('importFile').click()" title="Open a saved backup file">Load backup</button>
-      <input type="file" id="importFile" accept=".json" class="hide" onchange="importJSON(event)">
       <button data-sealok onclick="printReport()" title="Print the working paper, or save it as PDF">Print</button>
-      <button data-sealok onclick="toggleTheme()" id="themeBtn">Dark theme</button>
-      <button onclick="clearAllSheets()" class="danger" title="Remove every figure on every tab">Clear all</button>
       <button onclick="sealFinalise()" id="sealBtn" data-sealok title="Lock this month's working and stamp it with a fingerprint (SHA-256)">Finalise &amp; seal</button>
+      <details class="topmore"><summary class="btnlike" title="Save or load a backup, theme, clear">More</summary><div class="topmore-pop">
+        <button data-sealok onclick="exportJSON()" title="Save this client's figures as a backup file">Save backup</button>
+        <button onclick="$('importFile').click()" title="Open a saved backup file">Load backup</button>
+        <input type="file" id="importFile" accept=".json" class="hide" onchange="importJSON(event)">
+        <button data-sealok onclick="toggleTheme()" id="themeBtn">Dark theme</button>
+        <button onclick="clearAllSheets()" class="danger" title="Remove every figure on every tab">Clear all</button>
+      </div></details>
     </div>
   </div>
   <div id="sealBar" class="sealbar hide" role="status" aria-live="polite"></div>
@@ -1388,6 +1420,10 @@ body.on-year #flowbar{display:none}
             <div><label for="auto_ports">Tally ports to look at</label><input type="text" id="auto_ports" value="9000-9005"></div>
             <input type="hidden" id="auto_month_lbl">
           </div>
+          <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+            <button class="sm" onclick="autoDiagnostic()" title="For setting up: what Tally answered to each request">Download diagnostic</button>
+            <button class="sm" onclick="autoTallyCheck()" title="Runs each request ITC Desk makes, one at a time, checks after each that Tally still answers, and saves a report with client names hidden">Check Tally</button>
+          </div>
         </div>
       </div>
       </details>
@@ -1404,8 +1440,6 @@ body.on-year #flowbar{display:none}
       <div id="auto_companies"></div>
       <div class="row no-print" style="gap:8px;margin:10px 0;flex-wrap:wrap">
         <button class="sm hide" id="auto_stop" onclick="autoStop()">Stop</button>
-        <button class="sm" onclick="autoDiagnostic()" title="For setting up: what Tally answered to each request">Download diagnostic</button>
-        <button class="sm" onclick="autoTallyCheck()" title="Runs each request ITC Desk makes, one at a time, checks after each that Tally still answers, and saves a report with client names hidden">Check Tally</button>
         <button class="sm" onclick="autoSaveBatch()">Save batch</button>
         <span class="hint" id="auto_prog"></span>
       </div>
@@ -1593,7 +1627,7 @@ body.on-year #flowbar{display:none}
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.13 · Last updated 8 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.14 · Last updated 9 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <div id="guru" class="guru no-print">
   <div class="guru-pane" id="guru_pane" role="dialog" aria-label="Guru, the ITC Desk helper" hidden>
@@ -1742,13 +1776,24 @@ document.addEventListener('keydown', e => {
   i = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
   e.preventDefault(); tabs[i].focus(); tabs[i].click();
 });
+function tabMoreToggle(v) {
+  const pop = $('tabMorePop'), b = $('tmore'); if (!pop || !b) return;
+  const open = v === undefined ? pop.classList.contains('hide') : !!v;
+  pop.classList.toggle('hide', !open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) { const r = b.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(r.left, innerWidth - 260)) + 'px'; pop.style.top = (r.bottom + 2) + 'px'; }
+}
+document.addEventListener('click', e => { const m = $('tabMore'); if (m && !m.contains(e.target)) tabMoreToggle(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') tabMoreToggle(false); });
 function showTab(k) {
+  tabMoreToggle(false);
   [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => {
     if ($('p' + i)) $('p' + i).classList.toggle('hide', i !== k);
     if ($('t' + i)) { $('t' + i).classList.toggle('on', i === k); $('t' + i).setAttribute('aria-selected', i === k ? 'true' : 'false'); $('t' + i).tabIndex = i === k ? 0 : -1; }
   });
   // On Auto the month is chosen in step 1 and the client comes from Tally: the top bar would only repeat it
   document.body.classList.toggle('on-auto', k === 6);
+  { const inMore = [2, 4, 5, 7].includes(k), tb = $('t' + k), mb = $('tmore');
+    if (mb) { mb.classList.toggle('on', inMore); $('tmorelab').textContent = inMore && tb ? tb.querySelector('span').textContent + ' ▾' : 'More ▾'; } }
   // Full year is for a notice, not the monthly path: the month step bar is hidden there and the tab has its own steps
   document.body.classList.toggle('on-year', k === 3);
   if (k === 3 && typeof yrSync === 'function') yrSync();
@@ -1904,6 +1949,21 @@ function renderImporterTable() {
   `;
 }
 
+
+/* ---------- How sure each bucket is, and the questions only the client can answer ---------- */
+const LVL_TXT = { proved: ['Proved', 'Decided from Tally\'s own records (items sold, the purchase a load carried, Ineligible ITC on the bill) or from the month\'s sales.'], presumed: ['Presumed', 'Decided by the usual rule of law for such a ledger. Nothing in Tally contradicts it.'], chosen: ['Chosen', 'Answered by you for this client, and remembered.'], ask: ['Ask', 'Tally cannot show this. Answer the question above the table.'] };
+function lvlBadge(l) { return l && LVL_TXT[l] ? ` <span class="lvl lvl-${l}" title="${LVL_TXT[l][1].replace(/"/g, '&quot;')}">${LVL_TXT[l][0]}</span>` : ''; }
+const ASK_OPTS = [['T4', 'Only for sales with GST'], ['C2', 'For both kinds of sales'], ['T2', 'Only for sales without GST'], ['T3', 'Blocked: food, car, building, gifts'], ['T1', 'Personal, not business']];
+function askPanelHtml(g, keys) {
+  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const list = keys.map((k, i) => [k, i]).filter(([k]) => g[k].check && !/\u0001inelig$/.test(k) && !g[k].allNoTax && Math.abs(g[k].tax) >= 0.005);
+  if (!list.length) return importedRows.some(r => r.in2B !== false && Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0)) >= 0.005) ? `<div class="askbox done"><b>No questions for this client.</b> Every ledger is decided from Tally's records, a rule of law, or an earlier answer.</div>` : '';
+  const total = list.reduce((a, [k]) => a + g[k].tax, 0);
+  return `<div class="askbox" id="askBox"><div class="askh"><b>${list.length} question${list.length > 1 ? 's' : ''} for this client</b> <span class="hint">credit ₹ ${fmt(total)}. Tally cannot show these. Each answer is remembered for this client, monthly and full year.</span></div>
+  ${list.map(([k, i]) => { const o = g[k], lead = String(o.askTxt || o.why || '').replace(/<[^>]+>/g, ''), cut = lead.length > 260 ? lead.slice(0, 257).replace(/\s+\S*$/, '') + '…' : lead;
+    const opts = o.askB ? ASK_OPTS.slice().sort((a, b) => (b[0] === o.askB) - (a[0] === o.askB)) : ASK_OPTS;
+    return `<div class="askq"><div class="askt"><b>${esc(o.name)}</b> <span class="hint">₹ ${fmt(o.tax)} on ${o.n} bill${o.n > 1 ? 's' : ''}</span><div class="hint">${esc(cut)}</div><div class="askw">What is it used for?</div></div><div class="askb">${opts.map(([b, t]) => `<button class="sm${o.askB === b ? ' p' : ''}" onclick="setLedgerBucket(${i}, '${b}')" title="${b}">${t}</button>`).join('')}</div></div>`; }).join('')}</div>`;
+}
 function renderLedgerSummary() {
   const box = $('impLedgerSummary');
   if (!box) return;
@@ -1917,6 +1977,7 @@ function renderLedgerSummary() {
     const t = (r.igst || 0) + (r.cgst || 0) + (r.sgst || 0);
     o.tax += t;
     if (flowRowNeedsCheck(r)) o.check = true;
+    { const rank = { ask: 3, presumed: 2, chosen: 1, proved: 0 }, lv = flowRowNeedsCheck(r) ? 'ask' : (r.lvl || 'presumed'); if (Math.abs(t) >= 0.005 && (o.lvl === undefined || rank[lv] > rank[o.lvl])) o.lvl = lv; if (r.askB) o.askB = r.askB; if (r.askTxt) o.askTxt = r.askTxt; }
     if (/^(memory|user)$/.test(r.how)) o.how = r.how;
     // Debit notes (purchase returns) lower the credit: kept apart so the reason for a difference from Tally's Purchase Register is shown here
     o.allNoTax = (o.allNoTax === undefined ? true : o.allNoTax) && Math.abs(t) < 0.005; o.val = (o.val || 0) + (r.taxable || 0);
@@ -1924,7 +1985,7 @@ function renderLedgerSummary() {
     if (r.rcmHeld) { o.heldN = (o.heldN || 0) + 1; o.heldTax = (o.heldTax || 0) + (r.rcmHeldTax || 0); o.heldVal = (o.heldVal || 0) + (r.taxable || 0); (o.heldDates = o.heldDates || []).push(r.date); }
     if (r.dn) { o.dnN = (o.dnN || 0) + 1; o.dnTax = (o.dnTax || 0) + t; (o.dnNos = o.dnNos || []).push(r.vno || r.date); }
     if ((r.rcm || r.rcmCalc) && Math.abs(t) >= 0.005 && /freight|lorry|truck|transport|cartage|carriage|tempo|goods\s*carri|\bgta\b|hamali|loading|unloading|coolie/i.test(String(r.ledger || '') + ' ' + String(r.party || ''))) { o.frN = (o.frN || 0) + 1; o.frTax = (o.frTax || 0) + t; o.frVal = (o.frVal || 0) + (r.taxable || 0); if ((r.taxable || 0) <= 1500 && String(r.date || '') < '2022-07-18') { o.frSmallN = (o.frSmallN || 0) + 1; o.frSmallTax = (o.frSmallTax || 0) + t; } if (/hamali|loading|unloading|coolie/i.test(String(r.ledger || ''))) o.frHamali = true; }
-    if (r.bucket === 'T4' && Math.abs(t) >= 0.005) { const sk = t4Suspect(r.party); if (sk) (o.sus = o.sus || []).push({ party: r.party, kind: sk, no: (r.inv || r.docNo) ? 'Inv ' + (r.inv || r.docNo) : r.vno ? 'Vch ' + r.vno : (r.date || ''), t }); }
+    if (r.bucket === 'T4' && Math.abs(t) >= 0.005 && !(r.ev && r.ev.load && r.ev.load.via)) { const sk = t4Suspect(r.party); if (sk) (o.sus = o.sus || []).push({ party: r.party, kind: sk, no: (r.inv || r.docNo) ? 'Inv ' + (r.inv || r.docNo) : r.vno ? 'Vch ' + r.vno : (r.date || ''), t }); }
     o.buckets[r.bucket] = 1; (o.bt = o.bt || {})[r.bucket] = (o.bt[r.bucket] || { n: 0, t: 0, tally: 0 }); o.bt[r.bucket].n++; o.bt[r.bucket].t += t; if (r.how === 'tally' || r.inelig) o.bt[r.bucket].tally++;
   });
   const keys = Object.keys(g).sort((a, b) => g[b].tax - g[a].tax);
@@ -1942,6 +2003,7 @@ function renderLedgerSummary() {
       const ex = ['imp_31c', 'imp_31e'].reduce((a, id) => a + (+($(id) || {}).value || 0), 0);
       return ntv >= 1 && ex < 1 ? `<div class="alert warn" style="margin:0 0 10px"><b>Purchases without GST ₹ ${fmt(ntv)}, but no exempt sales this month.</b> If these goods (exempt or nil-rated, for example loose food grains or papad) are sold, those sales are exempt and belong in GSTR-3B 3.1(c). Then Rule 42 reverses part of the common credit, and the reversal shown now (no exempt sales) would be too low. Check the sales of these goods in Tally, and that their stock items are marked Exempt or Nil rated. If they are only in stock and not yet sold, or were bought for a taxable product, nothing changes.</div>` : '';
     })()}
+    ${askPanelHtml(g, keys)}
     <div class="scroll" style="margin-bottom:12px"><table>
       <thead><tr><th>Ledger</th><th>Rows</th><th>ITC (₹)</th><th>Bucket for every row of this ledger</th><th style="text-align:left;min-width:300px">Why</th>${aiHas ? '<th style="text-align:left;min-width:260px">Assistant</th>' : ''}</tr></thead>
       <tbody>${keys.slice(0, 80).map((k, i) => {
@@ -1953,7 +2015,7 @@ const heldWhy = o => `<b>Not counted: ${o.heldN} reverse charge payment${o.heldN
         if (/\u0001inelig$/.test(k)) return `<tr class="notax"><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill T3">T3</span> <span class="hint">fixed</span></td><td class="why">Marked "Ineligible ITC" on the bill in Tally. Tally reverses it itself in GSTR-3B 4(B)(1), so it stays T3 and is left out of ITC Desk's journal. Nothing to do.</td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (o.allNoTax && o.heldN === o.n) return `<tr class="notax"><td>${esc(o.name)}</td><td>${o.n}</td><td>0.00</td><td><span class="pill T3">Check</span> <span class="hint">Not counted</span></td><td class="why">${heldWhy(o)}</td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (o.allNoTax) return `<tr class="notax"><td>${esc(o.name)}</td><td>${o.n}</td><td>0.00</td><td><span class="hint">No GST on these bills</span></td><td class="why"><b>No input tax credit, so nothing to reverse.</b> These purchases (₹ ${fmt(o.val)}) carry no GST: exempt or nil-rated goods, or goods bought from a supplier who does not charge GST. They are listed only so the purchases agree with Tally's Purchase Register. Rule 42 is worked out on credit taken, so they do not change the reversal. If GST was in fact charged on any of these bills, the tax ledger is missing from the voucher in Tally: correct the voucher there.</td>${aiHas ? '<td></td>' : ''}</tr>`;
-        return `<tr><td>${esc(o.name)}</td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><select onchange="setLedgerBucket(${i}, this.value)" style="min-width:210px">${cur ? '' : '<option value="" selected disabled>Mixed (see why)</option>'}${opts.map(([v, t]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td class="why">${coachOn() ? `<button class="sm coachbtn" onclick="coachOpen(${i})" title="Answer a few questions: bucket and reverse charge, with the reason">Coach</button>` : ''}${!cur && o.bt ? `<div class="dnwhy">${(() => { const tl = Object.values(o.bt).reduce((x, v) => x + v.tally, 0), tlT = (o.bt.T3 || { t: 0 }).t, other = Object.entries(o.bt).filter(([b]) => b !== 'T3' || !tl);
+        return `<tr><td>${esc(o.name)}${lvlBadge(o.lvl)}</td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><select onchange="setLedgerBucket(${i}, this.value)" style="min-width:210px">${cur ? '' : '<option value="" selected disabled>Mixed (see why)</option>'}${opts.map(([v, t]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td class="why">${coachOn() ? `<button class="sm coachbtn" onclick="coachOpen(${i})" title="Answer a few questions: bucket and reverse charge, with the reason">Coach</button>` : ''}${!cur && o.bt ? `<div class="dnwhy">${(() => { const tl = Object.values(o.bt).reduce((x, v) => x + v.tally, 0), tlT = (o.bt.T3 || { t: 0 }).t, other = Object.entries(o.bt).filter(([b]) => b !== 'T3' || !tl);
   return tl && Object.keys(o.bt).length === 2 && o.bt.T3 && o.bt.T3.tally === o.bt.T3.n
     ? `<b>Mixed is correct here. Nothing to do.</b> ${o.bt.T3.n} bill${o.bt.T3.n > 1 ? 's are' : ' is'} marked "Ineligible ITC" in Tally (₹ ${fmt(tlT)}): Tally reverses ${o.bt.T3.n > 1 ? 'them' : 'it'} itself, so ${o.bt.T3.n > 1 ? 'they stay' : 'it stays'} in T3. The other ${other.map(([b, v]) => `${v.n} bill${v.n > 1 ? 's' : ''} (₹ ${fmt(v.t)}) ${v.n > 1 ? 'are' : 'is'} in ${b}`).join(', ')}. Changing the bucket here moves only those.`
     : `<b>Mixed: this ledger's bills are in more than one bucket.</b> ${Object.entries(o.bt).map(([b, v]) => `${b} ₹ ${fmt(v.t)} on ${v.n} bill${v.n > 1 ? 's' : ''}${v.tally ? (v.tally === v.n ? ' (marked Ineligible ITC in Tally, stays T3)' : ` (${v.tally} marked Ineligible ITC in Tally, stay T3)`) : ''}`).join(' · ')}. Choosing a bucket here moves all the other bills.`; })()}</div>` : ''}${o.sus ? susNote(o.sus) : ''}${o.check ? '<span class="pill T3" style="margin-right:6px">Check</span>' : ''}${o.differs ? '<span class="pill Tc" style="margin-right:6px">Changed</span>' : ''}${esc(o.why)}${rcmDoubt(o)}${rcmFreightNote(o)}${coachFlags(k)}${/^(memory|user)$/.test(o.how) ? ` <button class="sm" style="margin-left:4px;padding:1px 8px;box-shadow:none" onclick="resetLedger(${i})">Use automatic${o.bt ? '' : ''}</button>` : ''}${kbRefHtml(o.name, cur || Object.keys(o.buckets)[0], o.rcm, o.why)}${o.heldN ? `<div class="dnwhy">${heldWhy(o)}</div>` : ''}${o.dnN ? `<div class="dnwhy"><b>Includes ${o.dnN} debit note${o.dnN > 1 ? 's' : ''}</b> (purchase return${o.dnN > 1 ? 's' : ''}, voucher no. ${esc([...new Set(o.dnNos)].slice(0, 5).join(', '))}${o.dnNos.length > 5 ? '…' : ''}): credit reduced by ₹ ${fmt(-o.dnTax)}. Tally's Purchase Register lists purchases only and shows ₹ ${fmt(o.tax - o.dnTax)}; GSTR-3B Table 4(A) is net of the return, as here.</div>` : ''}</td>${aiHas ? `<td class="why">${aiCell(k, cur, i)}</td>` : ''}</tr>`;
@@ -2242,9 +2304,12 @@ function judgeBuckets() {
         else res.why += ` Items on the GST bills, from Tally: ${list(names)}.${noItems}${simTxt}`;
       }
     }
-    rs.forEach(r => { r.autoB = res.b; r.autoWhy = res.why; r.autoCheck = res.check; r.differs = false; });
-    if (auto) rs.forEach(r => { r.bucket = res.b; r.why = res.why; r.check = res.check; });
+    const evOut = typeof evJudge === 'function' ? evJudge(rs, res, ef) : new Map();
+    rs.forEach(r => { r.autoB = res.b; r.autoWhy = res.why; r.autoCheck = res.check; r.differs = false; r.lvl = undefined; r.askB = res.ask; r.askTxt = res.askTxt; });
+    if (auto) rs.forEach(r => { r.bucket = res.b; r.why = res.why; r.check = res.check; const o = evOut.get(r); if (o) { r.bucket = o.b; r.autoB = o.b; r.why = res.why + ' ' + o.why; r.lvl = res.check ? undefined : o.lvl; } });
     else applyOverrideWhy(rs);
+    // How sure the bucket is: proved from Tally's records, presumed by a rule of law, chosen by you, or a question to answer
+    rs.forEach(r => { if (!r.lvl) r.lvl = /^(memory|user|file)$/.test(r.how) ? 'chosen' : r.check ? 'ask' : r.how === 'tally' || /Verified from Tally|All sales this month are taxable|no taxable sales|No GST on these bills/i.test(r.why || '') ? 'proved' : 'presumed'; });
   });
 }
 // A bucket chosen by hand, remembered or given in the file: say so, and show the automatic judgement when it differs
@@ -3357,6 +3422,30 @@ function provisoBlocked(T, F, C2, Tm, isBank) {
 
 
 /* ---------- WORKING PAPER: one model for the Excel export and the printed report ---------- */
+
+/* ---------- Basis of working: how each part of the credit was decided, for a notice reply or a file note ---------- */
+function basisOfWorking(L) {
+  const live = importedRows.filter(r => r.in2B !== false && !r.noTax && Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0)) >= 0.005);
+  const fwd = live.filter(r => r.src === 'tally' && !r.rcm && !r.rcmCalc);
+  const withItems = fwd.filter(r => Array.isArray(r.items) && r.items.length).length;
+  const style = !fwd.length ? '' : withItems >= 0.9 * fwd.length ? 'Item invoices: purchases carry stock items, so the use of goods is checked item by item against how the same items were sold.'
+    : withItems <= 0.1 * fwd.length ? 'Accounting invoices (ledgers only, no stock items): the use of goods is judged from the purchase and sales ledgers and the GST charged on each bill.'
+    : `Both kinds: ${withItems} of ${fwd.length} GST purchase bills carry stock items (checked item by item); the rest are judged from their ledgers and the GST charged.`;
+  const by = { proved: [0, 0], presumed: [0, 0], chosen: [0, 0], ask: [0, 0] };
+  L.forEach(o => { if (o.lvl && by[o.lvl]) { by[o.lvl][0]++; by[o.lvl][1] += o.itc; } });
+  const loads = live.filter(r => r.ev && r.ev.load), linked = loads.filter(r => r.ev.load.via);
+  const rows = [
+    ['Proved', 'From Tally\'s records: how the items were sold, the purchase a freight or loading bill carried, bills marked Ineligible ITC, or the period\'s sales', by.proved],
+    ['Presumed', 'By the usual rule of law for the ledger (for example a service used by the whole business is common credit); nothing in Tally contradicts it', by.presumed],
+    ['Chosen', 'Answered for this client by the person preparing the working, and remembered', by.chosen],
+    ['Open question', 'Tally cannot show it; to be answered before filing', by.ask]
+  ].filter(x => x[2][0]);
+  const lines = [];
+  if (style) lines.push('Books: ' + style);
+  if (loads.length) lines.push(`Freight, loading and hamali: ${linked.length} of ${loads.length} bill(s) linked to the purchase they carried (same bill, purchase bill number, vehicle number, or same supplier); the rest stay common credit.`);
+  if (window._evTie) lines.push(window._evTie);
+  return { rows, lines };
+}
 function workingModel() {
   calc1(); if (typeof calc2 === 'function') calc2();
   const c = window._calc1 || {}, tv = getTurnoverData(), fy = parseInt($('FY').value) || 2026;
@@ -3365,6 +3454,7 @@ function workingModel() {
     const k = String(r.ledger || '').trim().toLowerCase();
     const o = ledgers[k] || (ledgers[k] = { name: r.ledger, n: 0, itc: 0, b: {}, why: r.why || r.autoWhy || '', check: !!r.check, rcm: !!r.rcm });
     o.n++; if (r.in2B !== false) o.itc += (r.igst || 0) + (r.cgst || 0) + (r.sgst || 0); o.b[r.bucket] = 1;
+    { const rank = { ask: 3, presumed: 2, chosen: 1, proved: 0 }, t = Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0)), lv = (typeof flowRowNeedsCheck === 'function' && flowRowNeedsCheck(r)) ? 'ask' : (r.lvl || 'presumed'); if (t >= 0.005 && r.in2B !== false && (o.lvl === undefined || rank[lv] > rank[o.lvl])) o.lvl = lv; }
   });
   const BTXT = { T1: 'Bucket chosen by hand: used only for non-business purposes.', T2: 'Bucket chosen by hand: used only for exempt supplies.', T3: 'Bucket chosen by hand: blocked under section 17(5).', T4: 'Bucket chosen by hand: used only for taxable and zero-rated supplies.', C2: 'Bucket chosen by hand: common credit.', Tc: 'Bucket chosen by hand: capital goods used in common (Rule 43).' };
   Object.values(ledgers).forEach(o => { if (!o.why) o.why = BTXT[Object.keys(o.b)[0]] || ''; });
@@ -3379,7 +3469,7 @@ function workingModel() {
   return {
     name: $('meta_name').value || '', gstin: $('meta_gstin').value || '', period: $('meta_period').value || '', fyLabel: `${fy}-${String(fy + 1).slice(2)}`,
     type: $('meta_cat').selectedOptions[0] ? $('meta_cat').selectedOptions[0].textContent : '', prepared: fmtDate(new Date()),
-    c, tv, d2: $('D2on').checked, ledgers: L, bills: importedRows.slice(), notes, m: window._calc2 || { rows: [] }
+    c, tv, d2: $('D2on').checked, ledgers: L, bills: importedRows.slice(), notes, m: window._calc2 || { rows: [] }, basis: basisOfWorking(L)
   };
 }
 
@@ -3581,7 +3671,7 @@ function exportExcel() {
   views.Working = { tab: true, landscape: false };
 
   // ---------- Ledgers, from the bills ----------
-  const Lh = ['Ledger', 'Bills', 'ITC in GSTR-2B (₹)', 'Bucket', 'Check', 'Reason', 'ICAI reference'];
+  const Lh = ['Ledger', 'Bills', 'ITC in GSTR-2B (₹)', 'Bucket', 'Check', 'Reason', 'ICAI reference', 'Basis'];
   const Lw = XLSX.utils.aoa_to_sheet([Lh]);
   Lh.forEach((h, i) => { const col = String.fromCharCode(65 + i); Lw[col + '1'].s = i === 1 || i === 2 ? S.thR : i === 3 || i === 4 ? S.thC : S.th; });
   M.ledgers.forEach((o, j) => {
@@ -3590,7 +3680,7 @@ function exportExcel() {
     put(Lw, 'B' + n, M.bills.length ? { t: 'n', f: `SUMPRODUCT(--(${rng('C')}=A${n}))`, v: o.n, z: '0' } : { t: 'n', v: o.n, z: '0' }, S.num);
     put(Lw, 'C' + n, M.bills.length ? fv(`SUMPRODUCT((${rng('C')}=A${n})*(${rng('I')}="Yes")*${rng('H')})`, o.itc) : nv(o.itc), S.num);
     put(Lw, 'D' + n, sv(o.bucket), S.tdC); put(Lw, 'E' + n, sv(o.check ? 'Check' : ''), S.chk);
-    put(Lw, 'F' + n, sv(o.why), S.how); put(Lw, 'G' + n, sv(o.refs), S.how);
+    put(Lw, 'F' + n, sv(o.why), S.how); put(Lw, 'G' + n, sv(o.refs), S.how); put(Lw, 'H' + n, sv(o.lvl ? (o.lvl === 'ask' ? 'Open question' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''), S.tdC);
   });
   const nl = Math.max(2, M.ledgers.length + 1);
   if (M.ledgers.length) {
@@ -3598,13 +3688,23 @@ function exportExcel() {
     put(Lw, 'A' + tn, sv('Total'), S.totL);
     put(Lw, 'B' + tn, { t: 'n', f: `SUM(B2:B${nl})`, v: M.ledgers.reduce((a, o) => a + o.n, 0), z: '0' }, S.totN);
     put(Lw, 'C' + tn, fv(`SUM(C2:C${nl})`, M.ledgers.reduce((a, o) => a + o.itc, 0)), S.totN);
-    fill(Lw, 'DEFG', tn, S.totL);
-    Lw['!ref'] = 'A1:G' + tn;
-  } else Lw['!ref'] = 'A1:G2';
-  Lw['!cols'] = [{ wch: 34 }, { wch: 7 }, { wch: 17 }, { wch: 8 }, { wch: 8 }, { wch: 82 }, { wch: 34 }];
+    fill(Lw, 'DEFGH', tn, S.totL);
+    Lw['!ref'] = 'A1:H' + tn;
+  } else Lw['!ref'] = 'A1:H2';
+  Lw['!cols'] = [{ wch: 34 }, { wch: 7 }, { wch: 17 }, { wch: 8 }, { wch: 8 }, { wch: 82 }, { wch: 34 }, { wch: 13 }];
   Lw['!rows'] = [{ hpt: 24 }];
   if (M.ledgers.length) { XLSX.utils.book_append_sheet(wb, Lw, 'Ledgers'); views.Ledgers = { freezeRow: 1, landscape: true }; }
   if (M.bills.length) { XLSX.utils.book_append_sheet(wb, Bs, 'Bills'); views.Bills = { freezeRow: 1, landscape: true }; }
+  if (M.basis && M.basis.rows.length) {
+    const Bw = XLSX.utils.aoa_to_sheet([['Basis', 'What it means', 'Ledgers', 'ITC (₹)']]);
+    ['A1', 'B1'].forEach(a => Bw[a].s = S.th); ['C1', 'D1'].forEach(a => Bw[a].s = S.thR);
+    M.basis.rows.forEach((x, j) => { const n = j + 2; put(Bw, 'A' + n, sv(x[0]), S.tdB); put(Bw, 'B' + n, sv(x[1]), S.how); put(Bw, 'C' + n, { t: 'n', v: x[2][0], z: '0' }, S.num); put(Bw, 'D' + n, nv(x[2][1]), S.num); });
+    let n = M.basis.rows.length + 3;
+    M.basis.lines.forEach(t => { put(Bw, 'A' + n, sv(t), S.how); n++; });
+    Bw['!ref'] = 'A1:D' + Math.max(2, n);
+    Bw['!cols'] = [{ wch: 16 }, { wch: 90 }, { wch: 9 }, { wch: 16 }];
+    XLSX.utils.book_append_sheet(wb, Bw, 'Basis of working'); views['Basis of working'] = { freezeRow: 1, landscape: true };
+  }
 
   // ---------- Month-wise, with the annual true-up ----------
   const mr = M.m.rows || [];
@@ -3733,7 +3833,8 @@ function printReport() {
   ${c.headSplit && hr.length && !c.blocked ? `<h3>By tax head</h3><table class="rp-t rp-head-t"><thead><tr><th style="width:12%">Head</th><th class="n">Total ITC</th><th class="n">T1 + T2 + T3</th><th class="n">C2</th><th class="n">D1 + D2</th><th class="n">Te</th><th class="n">Reversal</th><th class="n">Net ITC</th></tr></thead><tbody>
   ${hr.filter(h => h.th).map(h => `<tr><td>${esc(h.label)}</td><td class="n">${money(h.th)}</td><td class="n">${money(h.hard)}</td><td class="n">${money(h.c2h)}</td><td class="n">${money(h.d1h + h.d2h)}</td><td class="n">${money(h.teh)}</td><td class="n"><b>${money(h.rev4b1_h)}</b></td><td class="n">${money(h.net_h)}</td></tr>`).join('')}</tbody></table>` : ''}
   ${M.ledgers.length ? `<h3>Ledgers and their buckets</h3><table class="rp-t rp-led"><thead><tr><th style="width:24%">Ledger</th><th class="n" style="width:6%">Bills</th><th class="n" style="width:14%">ITC (₹)</th><th style="width:8%">Bucket</th><th>Reason</th></tr></thead><tbody>
-  ${M.ledgers.map(o => `<tr><td>${esc(o.name)}${o.check ? '<div class="rp-chk">Check</div>' : ''}</td><td class="n">${o.n}</td><td class="n">${money(o.itc)}</td><td><b>${esc(o.bucket)}</b></td><td class="m">${esc(o.why)}${o.refs ? `<div class="rp-ref">${esc(o.refs)}</div>` : ''}</td></tr>`).join('')}</tbody></table>` : ''}
+  ${M.ledgers.map(o => `<tr><td>${esc(o.name)}${o.check ? '<div class="rp-chk">Check</div>' : ''}${o.lvl && o.lvl !== 'ask' ? `<div class="rp-ref">${o.lvl[0].toUpperCase() + o.lvl.slice(1)}</div>` : ''}</td><td class="n">${o.n}</td><td class="n">${money(o.itc)}</td><td><b>${esc(o.bucket)}</b></td><td class="m">${esc(o.why)}${o.refs ? `<div class="rp-ref">${esc(o.refs)}</div>` : ''}</td></tr>`).join('')}</tbody></table>` : ''}
+  ${M.basis && M.basis.rows.length ? `<h3>Basis of working</h3><table class="rp-t"><thead><tr><th style="width:16%">Basis</th><th>What it means</th><th class="n" style="width:8%">Ledgers</th><th class="n" style="width:14%">ITC (₹)</th></tr></thead><tbody>${M.basis.rows.map(x => `<tr><td><b>${esc(x[0])}</b></td><td class="m">${esc(x[1])}</td><td class="n">${x[2][0]}</td><td class="n">${money(x[2][1])}</td></tr>`).join('')}</tbody></table>${M.basis.lines.map(t => `<p class="rp-small">${esc(t)}</p>`).join('')}` : ''}
   ${M.notes.length ? `<h3>Notes</h3><ul class="rp-notes">${M.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
   ${months.length > 1 ? `<h3>Month by month, FY ${esc(M.fyLabel)}</h3><table class="rp-t rp-mon"><thead><tr><th style="width:8%">Month</th><th class="n">T</th><th class="n">C2</th><th class="n">E ÷ F</th><th class="n">Required</th><th class="n">Reversed</th><th class="n">Short (+) / excess (−)</th><th class="n">Interest</th></tr></thead><tbody>
   ${months.map(m => `<tr><td>${m.mon}</td><td class="n">${money(m.T)}</td><td class="n">${money(m.C2)}</td><td class="n">${m.blocked ? '—' : (m.r * 100).toFixed(2) + '%' + (m.borrowed ? ' *' : '')}</td><td class="n">${m.blocked ? '—' : money(m.RQ)}</td><td class="n">${money(m.fl)}</td><td class="n">${m.blocked ? '—' : money(m.SH)}</td><td class="n">${m.blocked ? '—' : money(m.IN)}</td></tr>`).join('')}
@@ -8097,7 +8198,7 @@ async function autoVoucherTypes(c) {
   all.forEach(v => { let n = v.n, k = 0; while (by[n] && by[n] !== n && k++ < 10) n = by[n]; base[v.n.toLowerCase()] = n; });
   return base;
 }
-const VCH_FETCH = 'Date, VoucherTypeName, VoucherNumber, Reference, ReferenceDate, PartyLedgerName, IsReverseChargeApplicable, TaxAdjustment, IsCancelled, IsOptional, AllLedgerEntries.LedgerName, AllLedgerEntries.Amount, LedgerEntries.LedgerName, LedgerEntries.Amount, AllInventoryEntries.AccountingAllocations.LedgerName, AllInventoryEntries.AccountingAllocations.Amount';
+const VCH_FETCH = 'Date, VoucherTypeName, VoucherNumber, Reference, ReferenceDate, PartyLedgerName, IsReverseChargeApplicable, TaxAdjustment, IsCancelled, IsOptional, AllLedgerEntries.LedgerName, AllLedgerEntries.Amount, LedgerEntries.LedgerName, LedgerEntries.Amount, AllInventoryEntries.AccountingAllocations.LedgerName, AllInventoryEntries.AccountingAllocations.Amount, Narration';
 // Tally answers one request at a time and its screen waits while it does. A whole month of vouchers in one request
 // (tens of MB for a busy company) froze Tally for many seconds, so the month is read a few days at a time, with a pause.
 const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -8214,7 +8315,7 @@ function autoParseVch(v) {
     else { kids(v, 'LEDGERENTRIES.LIST').forEach(addE); kids(v, 'ALLINVENTORYENTRIES.LIST').concat(kids(v, 'INVENTORYENTRIES.LIST')).forEach(ie => kids(ie, 'ACCOUNTINGALLOCATIONS.LIST').forEach(addE)); }
     const optional = /yes/i.test(kid(v, 'ISOPTIONAL')), cancelledOnly = /yes/i.test(kid(v, 'ISCANCELLED'));
     const rcmAny = /yes/i.test(kid(v, 'ISREVERSECHARGEAPPLICABLE')) || Array.from(v.getElementsByTagName('GSTOVRDNISREVCHARGEAPPL')).some(e => /^\s*(yes|applicable)\s*$/i.test(e.textContent));
-    return { tot, optional, cancelledOnly, inv, rcmAny, date: d.length === 8 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d, type: kid(v, 'VOUCHERTYPENAME') || v.getAttribute('VCHTYPE') || '', no: kid(v, 'VOUCHERNUMBER'), ref: kid(v, 'REFERENCE').trim(), party: kid(v, 'PARTYLEDGERNAME'),
+    return { narr: kid(v, 'NARRATION').replace(/\s+/g, ' ').trim(), tot, optional, cancelledOnly, inv, rcmAny, date: d.length === 8 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d, type: kid(v, 'VOUCHERTYPENAME') || v.getAttribute('VCHTYPE') || '', no: kid(v, 'VOUCHERNUMBER'), ref: kid(v, 'REFERENCE').trim(), party: kid(v, 'PARTYLEDGERNAME'),
       rcm: /yes/i.test(kid(v, 'ISREVERSECHARGEAPPLICABLE')), adj: kid(v, 'TAXADJUSTMENT'), pgstin: kid(v, 'PARTYGSTIN').trim().toUpperCase(), regtype: kid(v, 'GSTREGISTRATIONTYPE').trim(), pstate: kid(v, 'STATENAME').trim(), pos: kid(v, 'PLACEOFSUPPLY').trim(), cancelled: /yes/i.test(kid(v, 'ISCANCELLED')) || /yes/i.test(kid(v, 'ISOPTIONAL')), lines,
       bills: Array.from(v.getElementsByTagName('BILLALLOCATIONS.LIST')).map(b => ({ name: kid(b, 'NAME'), type: kid(b, 'BILLTYPE'), amt: parseFloat(kid(b, 'AMOUNT')) || 0 })) };
   }
@@ -8274,7 +8375,7 @@ function itemSimilar(a, b) {
 }
 function itemsMark(rows, sales) {
   const exN = Object.keys(sales.ex || {});
-  rows.forEach(r => (r.items || []).forEach(x => {
+  rows.forEach(r => (r.items || []).concat((r.ev && r.ev.load && r.ev.load.items) || []).forEach(x => {
     const e = (sales.ex || {})[x.n] || 0, t = (sales.tx || {})[x.n] || 0;
     x.ex = e > 0 ? true : t > 0 ? false : null; x.exV = e || undefined; x.txV = t || undefined;
     const sim = x.ex === true ? [] : exN.filter(m => m !== x.n && itemSimilar(x.n, m)).slice(0, 3);
@@ -8307,7 +8408,7 @@ function autoPurchaseRows(V, L, base) {
       // A purchase bill with no GST (exempt or nil-rated goods, or an unregistered supplier): no credit, nothing to reverse.
       // Kept as a zero-credit line so the ledger appears and the purchases agree with Tally's Purchase Register.
       if ((isPur || isDN) && !v.rcm) v.lines.filter(l => { const f = info(l.led); return !f.head && !f.party && l.led !== v.party && !l.rcm && (isDN ? l.amt > 0 : l.amt < 0) && !/round(ing)?\s*-?\s*off|rounding/i.test(l.led); })
-        .forEach(l => rows.push({ noTax: true, vno: v.no || undefined, inv: v.ref || undefined, pgstin: v.pgstin || undefined, date: v.date, party: v.party || '', ledger: l.led, taxable: sign * Math.abs(l.amt), igst: 0, cgst: 0, sgst: 0, in2B: true, bucket: 'T4', how: 'auto', src: 'tally' }));
+        .forEach(l => rows.push({ _vi: v._i, noTax: true, vno: v.no || undefined, inv: v.ref || undefined, pgstin: v.pgstin || undefined, date: v.date, party: v.party || '', ledger: l.led, taxable: sign * Math.abs(l.amt), igst: 0, cgst: 0, sgst: 0, in2B: true, bucket: 'T4', how: 'auto', src: 'tally' }));
       return;
     }
     if (isJ && !/input tax credit/i.test(v.adj)) { skippedJ++; return; }
@@ -8337,7 +8438,7 @@ function autoPurchaseRows(V, L, base) {
     exp.forEach((l, k) => {
       const f = info(l.led);
       const its = (v.inv || []).filter(x => x.item && (!x.led || x.led.toLowerCase() === l.led.toLowerCase())).map(x => x.item);
-      rows.push({ taxLed, inelig: l.inelig || undefined, dn: isDN || undefined, vno: v.no || undefined, inv: v.ref || undefined, pgstin: v.pgstin || undefined, itemNames: its.length ? [...new Set(its)] : undefined, date: v.date, party: v.party || '', ledger: l.led + (f.asset && !/capital|machine|asset|plant/i.test(l.led) ? ' (capital goods)' : ''), taxable: sign * Math.abs(l.amt), igst: sign * share.i[k], cgst: sign * share.c[k], sgst: sign * share.s[k], cess: sign * share.z[k] || undefined, in2B: true, bucket: 'C2', how: 'auto', rcm: v.rcm || (isJ && /liability/i.test(v.adj)), src: 'tally' });
+      rows.push({ _vi: v._i, taxLed, inelig: l.inelig || undefined, dn: isDN || undefined, vno: v.no || undefined, inv: v.ref || undefined, pgstin: v.pgstin || undefined, itemNames: its.length ? [...new Set(its)] : undefined, date: v.date, party: v.party || '', ledger: l.led + (f.asset && !/capital|machine|asset|plant/i.test(l.led) ? ' (capital goods)' : ''), taxable: sign * Math.abs(l.amt), igst: sign * share.i[k], cgst: sign * share.c[k], sgst: sign * share.s[k], cess: sign * share.z[k] || undefined, in2B: true, bucket: 'C2', how: 'auto', rcm: v.rcm || (isJ && /liability/i.test(v.adj)), src: 'tally' });
     });
   });
   rows.forEach(r => { r.bucket = autoClassifyLedger(r.ledger); if (r.noTax) r.check = false; if (r.inelig) { r.bucket = 'T3'; r.check = false; r.how = 'tally'; r.why = INELIG_WHY; } });
@@ -8388,7 +8489,7 @@ function autoRcmRows(V, L, base, myGstin) {
       const inter = rcmInterstate(v, l, myGstin);
       const ig = inter.v ? r2(t * rate / 100) : 0, cg = inter.v ? 0 : r2(t * rate / 200), sg = cg;
       if (noDetail) held.push({ date: v.date, no: v.no, ledger: l.led, value: t, tax: r2(t * rate / 100) });
-      rows.push({ nodetail: noDetail || undefined, vno: v.no || undefined, inv: v.ref || undefined, pgstin: v.pgstin || undefined, date: v.date, party: v.party || '', ledger: l.led, taxable: t, igst: ig, cgst: cg, sgst: sg, in2B: true, bucket: l.inelig ? 'T3' : 'C2', how: l.inelig ? 'tally' : 'auto', why: l.inelig ? INELIG_WHY : undefined, inelig: l.inelig || undefined, rcm: true, src: 'tally', rcmCalc: true, check: inter.guess || undefined, headWhy: inter.how });
+      rows.push({ _vi: v._i, nodetail: noDetail || undefined, vno: v.no || undefined, inv: v.ref || undefined, pgstin: v.pgstin || undefined, date: v.date, party: v.party || '', ledger: l.led, taxable: t, igst: ig, cgst: cg, sgst: sg, in2B: true, bucket: l.inelig ? 'T3' : 'C2', how: l.inelig ? 'tally' : 'auto', why: l.inelig ? INELIG_WHY : undefined, inelig: l.inelig || undefined, rcm: true, src: 'tally', rcmCalc: true, check: inter.guess || undefined, headWhy: inter.how });
     });
   });
   return { rows, skipped, held };
@@ -8414,11 +8515,121 @@ function autoRcmNamedRows(V, L, base) {
       const rate = /freight|transport|lorry|truck|cartage|\bgta\b/i.test(l.led) ? 5 : 18;
       const cg = r2(val * rate / 200);
       const o = sum[l.led] = sum[l.led] || { value: 0, tax: 0, rate, n: 0 }; o.value += val; o.tax += 2 * cg; o.n++;
-      rows.push({ vno: v.no || undefined, date: v.date, party: v.party || '', ledger: l.led, taxable: r2(val), igst: 0, cgst: cg, sgst: cg, in2B: true, bucket: 'C2', how: 'auto', rcm: true, src: 'tally', rcmCalc: true, rcmNamed: true, check: true,
+      rows.push({ _vi: v._i, vno: v.no || undefined, date: v.date, party: v.party || '', ledger: l.led, taxable: r2(val), igst: 0, cgst: cg, sgst: cg, in2B: true, bucket: 'C2', how: 'auto', rcm: true, src: 'tally', rcmCalc: true, rcmNamed: true, check: true,
         why: `Reverse charge worked out from the ledger name (paid through ${b.replace(/^\w/, c => c.toUpperCase())} vouchers, with no GST lines or reverse-charge setting in Tally), at ${rate}%${rate === 5 ? ' (transport by a goods transport agency)' : ''}. Compare the total with GSTR-3B Table 4(A)(3) and use the return's figure if it differs. Services used for the whole trade are common credit (C2).` });
     });
   });
   return { rows, sum };
+}
+/* ---------- EVIDENCE ENGINE: what Tally itself shows about each bill, for any client and any period ----------
+   Runs on its own whenever Tally is read (a month or a full year). It never guesses from a client's name:
+   - Loads: freight, loading, unloading and hamali follow the goods they carried. A bill is linked to its purchase by
+     the same voucher, the purchase bill number, the vehicle number in the narrations, or the same supplier within days.
+     The goods then decide: sold only with GST (T4), only without GST (T2), or both (stays common credit, C2).
+   - Narrations that point to personal use, gifts, building works, vehicles or food become a question, never a change.
+   - GST charged by a supplier Tally shows as unregistered or under composition becomes a question.
+   Works the same for item invoices (stock items) and accounting invoices (ledgers only). */
+const EV_LOAD = /freight|cartage|carriage|transport|lorry|truck|tempo|hamali|hamal|coolie|cooly|loading|unloading|handling\s*charge|\bgta\b/i;
+const EV_EXEMPT_LED = /exempt|nil[\s-]*rated|non[\s-]*gst|without\s*(gst|tax)|tax[\s-]*free|\bnil\b|@\s*0\s*%|\b0\s*%/i;
+const EV_VEH = /\b([A-Z]{2})[\s\-.]*(\d{1,2})[\s\-.]*([A-Z]{0,3})[\s\-.]*(\d{3,4})\b/i;
+const EV_NARR = [
+  [/\b(owner|proprietor|partner|director|md)'?s?\s+(house|home|residence|flat|car|personal)\b|\bresidence\b|\bpersonal\b|\b(son|daughter|wife|husband)'?s?\b|\bmarriage\b|\bwedding\b/i, 'T1', 'personal or family use, not business'],
+  [/\bgifts?\b|\bdiwali\b|\bdeepavali\b|\bsweets?\s*box/i, 'T3', 'gifts, blocked under section 17(5)(h)'],
+  [/\bconstruction\b|\bcivil\s*works?\b|\bslab\b|\bcompound\s*wall\b|\bflooring\b|\broofing\b|\bwater\s*-?\s*proof|\bbuilding\s*works?\b|\bshed\s*(work|construction)\b/i, 'T3', 'building works, blocked under section 17(5)(c) or (d) when capitalised'],
+  [/\b(car|scooter|motor\s*cycle|motorbike|bike|jeep)\b/i, 'T3', 'a motor vehicle, blocked under section 17(5)(a)'],
+  [/\b(meals?|lunch|dinner|breakfast|catering|snacks|refreshments?)\b/i, 'T3', 'food and drinks, blocked under section 17(5)(b)']
+];
+function evDay(d) { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5 : null; }
+function autoEvidence(V, L, base, rows) {
+  const info = n => L[String(n).toLowerCase()] || { prim: '', head: null, party: false };
+  const btype = v => (base[String(v.type).toLowerCase()] || v.type || '').toLowerCase();
+  const isMoney = n => /bank|cash/.test(info(n).prim) || /\bbank\b|\bcash\b|\bupi\b/i.test(n || '');
+  // The goods on a purchase voucher: their ledgers, stock items, and whether GST was charged on them
+  const goodsOf = v => {
+    if (v._g !== undefined) return v._g;
+    let g = null;
+    if (!v.cancelled && /purchase/.test(btype(v)) && !/debit note/.test(btype(v))) {
+      const gl = (v.lines || []).filter(l => { const f = info(l.led); return !f.head && !f.party && l.led !== v.party && l.amt < 0 && !EV_LOAD.test(l.led) && !/round(ing)?\s*-?\s*off|rounding/i.test(l.led) && (/purchase|stock/.test(f.prim) || isStockLedger(l.led)); });
+      const items = [...new Set((v.inv || []).filter(x => x.item && !EV_LOAD.test(x.item)).map(x => x.item))];
+      if (gl.length || items.length) {
+        const gst = (v.lines || []).reduce((a, l) => a + (info(l.led).head && l.amt < 0 ? -l.amt : 0), 0);
+        const exL = gl.filter(l => EV_EXEMPT_LED.test(l.led)), txL = gl.filter(l => !EV_EXEMPT_LED.test(l.led));
+        const side = gst < 0.01 ? 'ex' : exL.length && txL.length ? 'mix' : exL.length ? 'mix' : 'tx';
+        g = { side, items, led: [...new Set(gl.map(l => l.led))], no: v.no || '', ref: v.ref || '', date: v.date, party: v.party || '' };
+      }
+    }
+    return (v._g = g);
+  };
+  const purchases = V.filter(v => goodsOf(v));
+  const veh = s => { const m = EV_VEH.exec(String(s || '')); return m ? (m[1] + m[2] + m[3] + m[4]).toUpperCase() : null; };
+  const has = (txt, tok) => tok && String(tok).length >= 2 && new RegExp('(^|[^A-Za-z0-9])' + String(tok).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^A-Za-z0-9])', 'i').test(txt || '');
+  let nLoad = 0, nLinked = 0, nNarr = 0, nSup = 0;
+  rows.forEach(r => {
+    const v = V[r._vi]; if (!v) return;
+    const ev = {};
+    if (EV_LOAD.test(r.ledger || '')) {
+      nLoad++;
+      let m = null;
+      const own = goodsOf(v);
+      if (own) m = { p: v, via: 'the same bill' };
+      else {
+        const d = evDay(v.date), vno = veh(v.narr), txt = [v.ref, v.narr].join(' ');
+        const cand = purchases.map(p => {
+          const pd = evDay(p.date); if (d == null || pd == null || pd > d + 3 || pd < d - 10) return null;
+          const G = goodsOf(p);
+          let via = null, strong = true;
+          if (has(txt, G.ref) || (G.no && G.no.length >= 3 && has(v.narr, G.no))) via = 'the purchase bill number';
+          else if (vno && veh(p.narr) === vno) via = 'the vehicle number ' + vno;
+          else if (v.party && !isMoney(v.party) && v.party === p.party) { via = 'the same supplier'; strong = false; }
+          return via ? { p, via, strong, gap: Math.abs(pd - d) } : null;
+        }).filter(Boolean).sort((a, b) => (b.strong - a.strong) || (a.gap - b.gap));
+        // Two equally near purchases of different kinds: the load cannot be placed
+        if (cand.length && !(cand[1] && cand[1].strong === cand[0].strong && cand[1].gap === cand[0].gap && goodsOf(cand[1].p).side !== goodsOf(cand[0].p).side)) m = cand[0];
+      }
+      if (m) { const G = goodsOf(m.p); nLinked++; ev.load = { via: m.via, strong: m.strong !== false, side: G.side, items: G.items.slice(0, 12).map(n => ({ n })), led: G.led.slice(0, 3), pno: G.ref || G.no, pdate: G.date, pparty: G.party }; }
+      else ev.load = { via: null };
+    }
+    const tax = Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0));
+    if (tax >= 0.005 && v.narr) { const hit = EV_NARR.find(x => x[0].test(v.narr)); if (hit) { nNarr++; ev.narr = { b: hit[1], what: hit[2], text: v.narr.slice(0, 90) }; } }
+    if (tax >= 0.005 && !r.rcm && !r.rcmCalc) {
+      if (/unregistered|consumer/i.test(v.regtype || '')) { nSup++; ev.sup = 'GST charged, but Tally shows the supplier as unregistered'; }
+      else if (/composition/i.test(v.regtype || '')) { nSup++; ev.sup = 'GST charged by a supplier Tally shows under composition, who cannot charge GST'; }
+    }
+    if (Object.keys(ev).length) r.ev = ev;
+  });
+  const bits = [];
+  if (nLoad) bits.push(`${nLinked} of ${nLoad} freight, loading or hamali bill(s) linked to the purchase they carried`);
+  if (nNarr) bits.push(`${nNarr} bill(s) whose narration needs an answer`);
+  if (nSup) bits.push(`${nSup} bill(s) with a supplier registration to check`);
+  return { note: bits.length ? `<b>Evidence read from the vouchers:</b> ${bits.join('; ')}.` : '' };
+}
+// Uses the evidence on a ledger's bills, after the usual judgement (res). Returns the bills whose bucket the evidence decides.
+function evJudge(rs, res, ef) {
+  const out = new Map(), gst = r => Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0));
+  const lr = rs.filter(r => r.ev && r.ev.load && gst(r) >= 0.005);
+  if (lr.length && res.b === 'C2' && ef !== null && ef > 0 && ef < 1) {
+    const sum = { T4: [0, 0], T2: [0, 0], C2: [0, 0], un: [0, 0] };
+    lr.forEach(r => {
+      const E = r.ev.load; if (!E.via) { sum.un[0]++; sum.un[1] += gst(r); return; }
+      const it = E.items || [], nm = it.slice(0, 3).map(x => x.n).join(', ') + (it.length > 3 ? '…' : '');
+      let b = null, how = '';
+      if (it.length && it.every(x => x.ex === false)) { b = 'T4'; how = `every item on it (${nm}) was sold only with GST`; }
+      else if (it.length && it.every(x => x.ex === true && !x.txV)) { b = 'T2'; how = `every item on it (${nm}) was sold only without GST`; }
+      else if (!it.some(x => x.ex === true) && E.side === 'tx') { b = 'T4'; how = `the goods on it${E.led.length ? ' (' + E.led.join(', ') + ')' : ''} were bought with GST, so they are sold with GST`; }
+      else if (!it.some(x => x.ex === false) && E.side === 'ex') { b = 'T2'; how = `the goods on it${E.led.length ? ' (' + E.led.join(', ') + ')' : ''} were bought without GST (exempt goods), so they are sold without GST`; }
+      if (!b) { sum.C2[0]++; sum.C2[1] += gst(r); out.set(r, { b: 'C2', lvl: 'proved', why: `This bill: linked by ${E.via} to purchase ${E.pno ? 'no. ' + E.pno + ' ' : ''}of ${fmtDate(E.pdate)}${E.pparty ? ' from ' + E.pparty : ''}, which carried goods sold both with and without GST, so it stays common credit.` }); return; }
+      sum[b][0]++; sum[b][1] += gst(r);
+      out.set(r, { b, lvl: E.strong ? 'proved' : 'presumed', why: `This bill: linked by ${E.via} to purchase ${E.pno ? 'no. ' + E.pno + ' ' : ''}of ${fmtDate(E.pdate)}${E.pparty ? ' from ' + E.pparty : ''}; ${how}. So it is used only for ${b === 'T4' ? 'taxable supplies (T4)' : 'exempt supplies (T2)'}.` });
+    });
+    const p = (k, t) => sum[k][0] ? `${sum[k][0]} ${t} (credit ₹ ${fmt(sum[k][1])})` : '';
+    const parts = [p('T4', 'went with goods sold with GST, T4'), p('T2', 'went with goods sold without GST, T2'), p('C2', 'went with goods sold both ways, C2'), p('un', 'could not be linked to a purchase (no bill number, vehicle number or supplier on them), so they stay common credit')].filter(Boolean);
+    res.why += ` Freight and loading follow the goods they carried. Of ${lr.length} bill(s): ${parts.join('; ')}.`;
+  }
+  const nr = rs.filter(r => r.ev && r.ev.narr && r.ev.narr.b !== res.b && gst(r) >= 0.005);
+  if (nr.length) { const n0 = nr[0].ev.narr; res.check = true; res.ask = n0.b; const t = `The narration on ${nr.length} bill(s) ("${n0.text}") points to ${n0.what}. If so, this is ${n0.b}.`; res.why += ' ' + t; res.askTxt = (res.askTxt ? res.askTxt + ' ' : '') + t; }
+  const sr = rs.filter(r => r.ev && r.ev.sup && gst(r) >= 0.005);
+  if (sr.length) { res.check = true; const t = `${sr.length} bill(s): ${sr[0].ev.sup} (${[...new Set(sr.map(r => r.party).filter(Boolean))].slice(0, 2).join(', ')}). Credit needs a tax invoice from a registered supplier (section 16(2)); check GSTR-2B and the supplier's registration.`; res.why += ' ' + t; res.askTxt = (res.askTxt ? res.askTxt + ' ' : '') + t; }
+  return out;
 }
 // Turnover from the sales vouchers, used only when Tally's GSTR-3B report cannot be read
 function autoSalesSummary(V, L, base) {
@@ -8499,6 +8710,7 @@ async function autoRunOne(c) {
   if (yr) aliveLog('Whole year: Tally\'s GSTR-3B report is not asked for (it is the heaviest report in Tally); turnover from the sales vouchers');
   aliveLog('Turnover worked out item by item from the sales vouchers');
   astepSet(4);
+  V.forEach((v, i) => { v._i = i; });
   const pr = autoPurchaseRows(V, L, base);
   // How each stock item was sold this month: exempt (or nil) on any invoice, or only with GST
   const itemSales = { ex: {}, tx: {} };
@@ -8559,6 +8771,11 @@ async function autoRunOne(c) {
   const toCsv = rr => rr.map(r => r.map(x => { const v = String(x == null ? '' : x); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\n');
   const csv = rows3b ? toCsv(rows3b) : (top.map(r => r.join(',')).join('\n') + '\n' + g3b.text);
   const file = new File([csv], `Tally ${c.name} GSTR-3B.csv`, { type: 'text/csv' });
+  // Evidence from the vouchers themselves: which purchase each freight or loading bill belongs to, what the narration says,
+  // and who the supplier is. Kept on each bill, so a full year judges it again with the whole year's sales.
+  try { const ev = autoEvidence(V, L, base, pr.rows); if (ev.note) notes.push(ev.note); } catch (e) { autoLog('evidence-failed', { error: e.message }); }
+  pr.rows.forEach(r => { delete r._vi; });
+  itemsMark(pr.rows, itemSales);
   window._autoInject = { rows: JSON.parse(JSON.stringify(pr.rows)), notes: notes.slice() };
   await new Promise(res => { window._afterUpload = res; processUploadedFiles([file]); });
   if (!rows3b && ['imp_31a', 'imp_31b', 'imp_31c', 'imp_31e'].reduce((a, id) => a + (+$(id).value || 0), 0) < 1) {

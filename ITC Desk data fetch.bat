@@ -142,7 +142,7 @@ Write-Host " Reading $company, FY $fy-$(($fy + 1) % 100). Tally stays usable; th
 [void](Save 'voucher_types.xml' (Req 'ITCDeskVchTypes' $company '<COLLECTION NAME="ITCDeskVchTypes" ISMODIFY="No"><TYPE>VoucherType</TYPE><FETCH>Name, Parent</FETCH></COLLECTION>') 'voucher types')
 Write-Host '   Ledgers and voucher types read.'
 
-$fetch = 'Date, VoucherTypeName, VoucherNumber, Reference, ReferenceDate, PartyLedgerName, IsReverseChargeApplicable, TaxAdjustment, IsCancelled, IsOptional, AllLedgerEntries.LedgerName, AllLedgerEntries.Amount, LedgerEntries.LedgerName, LedgerEntries.Amount, AllInventoryEntries.AccountingAllocations.LedgerName, AllInventoryEntries.AccountingAllocations.Amount'
+$fetch = 'Date, VoucherTypeName, VoucherNumber, Reference, ReferenceDate, PartyLedgerName, IsReverseChargeApplicable, TaxAdjustment, IsCancelled, IsOptional, AllLedgerEntries.LedgerName, AllLedgerEntries.Amount, LedgerEntries.LedgerName, LedgerEntries.Amount, AllInventoryEntries.AccountingAllocations.LedgerName, AllInventoryEntries.AccountingAllocations.Amount, Narration'
 $mon = @('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')
 $failed = 0
 for ($k = 0; $k -lt 12; $k++) {
