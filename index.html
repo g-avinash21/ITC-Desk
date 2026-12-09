@@ -638,12 +638,11 @@ summary:hover { color: var(--acc); }
 .askbox{border:1px solid #E8A317;border-radius:8px;padding:10px 12px;margin:0 0 12px;background:color-mix(in srgb,#E8A317 5%,transparent)}
 .askbox.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 5%,transparent);font-size:13px}
 .askh{margin-bottom:6px}
-.askq{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
-.askt{min-width:0;flex:1 1 auto;font-size:13px}
-.askw{font-size:12.5px;margin-top:3px;font-weight:600}
-.askb{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;flex:0 1 600px}
+.askq{padding:9px 0;border-top:1px solid var(--line)}
+.askt{font-size:13px;max-width:110ch}
+.askw{font-size:12.5px;font-weight:600;margin-right:4px}
+.askb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
 .askb button.sm{padding:4px 9px;font-size:12px}
-@media (max-width:900px){.askq{flex-direction:column}.askb{justify-content:flex-start}}
 body.on-year #flowbar{display:none}
 </style>
 </head>
@@ -660,11 +659,11 @@ body.on-year #flowbar{display:none}
       <button class="tab" id="t1" role="tab" aria-controls="p1" aria-selected="false" tabindex="-1" onclick="showTab(1)"><span>Single period</span><small>Rule 42</small></button>
       <button class="tab" id="t3" role="tab" aria-controls="p3" aria-selected="false" tabindex="-1" onclick="showTab(3)"><span>Full year</span><small>Rule 42(2)</small></button>
       <button class="tab" id="t0" role="tab" aria-controls="p0" aria-selected="false" tabindex="-1" onclick="showTab(0)"><span id="t0lab">Import</span><small id="t0sub">Tally, portal, Excel</small></button>
+      <button class="tab" id="t2" role="tab" aria-controls="p2" aria-selected="false" tabindex="-1" onclick="showTab(2)"><span>Capital goods</span><small>Rule 43</small></button>
+      <button class="tab" id="t4" role="tab" aria-controls="p4" aria-selected="false" tabindex="-1" onclick="showTab(4)"><span>Vouchers, 180 days</span><small>Rule 37</small></button>
       <div class="tabmore" id="tabMore">
-        <button class="tab" id="tmore" aria-haspopup="true" aria-expanded="false" onclick="tabMoreToggle()" title="Capital goods, 180-day bills, guides, Ask Guru"><span id="tmorelab">More ▾</span><small id="tmoresub">Rules 43 and 37, guides</small></button>
+        <button class="tab" id="tmore" aria-haspopup="true" aria-expanded="false" onclick="tabMoreToggle()" title="RCM guide, Notes, Ask Guru"><span id="tmorelab">More ▾</span><small id="tmoresub">guides, Ask Guru</small></button>
         <div class="tabmore-pop hide" id="tabMorePop">
-          <button class="tab" id="t2" role="tab" aria-controls="p2" aria-selected="false" tabindex="-1" onclick="showTab(2)"><span>Capital goods</span><small>Rule 43</small></button>
-          <button class="tab" id="t4" role="tab" aria-controls="p4" aria-selected="false" tabindex="-1" onclick="showTab(4)"><span>Vouchers, 180 days</span><small>Rule 37</small></button>
           <button class="tab" id="t7" role="tab" aria-controls="p7" aria-selected="false" tabindex="-1" onclick="showTab(7)"><span>RCM guide</span><small>who pays GST</small></button>
           <button class="tab" id="t5" role="tab" aria-controls="p5" aria-selected="false" tabindex="-1" onclick="showTab(5)"><span>Notes</span><small>checklist</small></button>
           <button class="tab guru-link no-print" onclick="tabMoreToggle(false);guruOpen()" title="Ask Guru, the ITC Desk helper (Alt+G)"><span class="av">G</span><span>Ask Guru</span><small>questions</small></button>
@@ -1792,7 +1791,7 @@ function showTab(k) {
   });
   // On Auto the month is chosen in step 1 and the client comes from Tally: the top bar would only repeat it
   document.body.classList.toggle('on-auto', k === 6);
-  { const inMore = [2, 4, 5, 7].includes(k), tb = $('t' + k), mb = $('tmore');
+  { const inMore = [5, 7].includes(k), tb = $('t' + k), mb = $('tmore');
     if (mb) { mb.classList.toggle('on', inMore); $('tmorelab').textContent = inMore && tb ? tb.querySelector('span').textContent + ' ▾' : 'More ▾'; } }
   // Full year is for a notice, not the monthly path: the month step bar is hidden there and the tab has its own steps
   document.body.classList.toggle('on-year', k === 3);
@@ -1961,8 +1960,8 @@ function askPanelHtml(g, keys) {
   const total = list.reduce((a, [k]) => a + g[k].tax, 0);
   return `<div class="askbox" id="askBox"><div class="askh"><b>${list.length} question${list.length > 1 ? 's' : ''} for this client</b> <span class="hint">credit ₹ ${fmt(total)}. Tally cannot show these. Each answer is remembered for this client, monthly and full year.</span></div>
   ${list.map(([k, i]) => { const o = g[k], lead = String(o.askTxt || o.why || '').replace(/<[^>]+>/g, ''), cut = lead.length > 260 ? lead.slice(0, 257).replace(/\s+\S*$/, '') + '…' : lead;
-    const opts = o.askB ? ASK_OPTS.slice().sort((a, b) => (b[0] === o.askB) - (a[0] === o.askB)) : ASK_OPTS;
-    return `<div class="askq"><div class="askt"><b>${esc(o.name)}</b> <span class="hint">₹ ${fmt(o.tax)} on ${o.n} bill${o.n > 1 ? 's' : ''}</span><div class="hint">${esc(cut)}</div><div class="askw">What is it used for?</div></div><div class="askb">${opts.map(([b, t]) => `<button class="sm${o.askB === b ? ' p' : ''}" onclick="setLedgerBucket(${i}, '${b}')" title="${b}">${t}</button>`).join('')}</div></div>`; }).join('')}</div>`;
+    const opts = ASK_OPTS;
+    return `<div class="askq"><div class="askt"><b>${esc(o.name)}</b> <span class="hint">₹ ${fmt(o.tax)} on ${o.n} bill${o.n > 1 ? 's' : ''}</span><div class="hint">${esc(cut)}</div></div><div class="askb"><span class="askw">What is it used for?</span>${opts.map(([b, t]) => `<button class="sm${o.askB === b ? ' p' : ''}" onclick="setLedgerBucket(${i}, '${b}')" title="${b}">${t}</button>`).join('')}</div></div>`; }).join('')}</div>`;
 }
 function renderLedgerSummary() {
   const box = $('impLedgerSummary');
