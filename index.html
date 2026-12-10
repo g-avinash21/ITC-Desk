@@ -1626,7 +1626,7 @@ body.on-year #flowbar{display:none}
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.14 · Last updated 9 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.15 · Last updated 10 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <div id="guru" class="guru no-print">
   <div class="guru-pane" id="guru_pane" role="dialog" aria-label="Guru, the ITC Desk helper" hidden>
@@ -2271,6 +2271,10 @@ function judgeBuckets() {
         }
         return set('C2', `A small purchase at ${rate}% while every sale this month is at ${outRates.join('% or ')}%: probably something used up in the business (packing, consumables, an expense booked as a purchase), so common credit. Check the bill.`, true);
       }
+      // Goods bought at a rate the business also sells at are stock, however few the bills (accounting invoices show this
+      // only through the rates: "Gst Purchase @ 5%" and "Gst Sales @ 5%")
+      const soldAt = rate !== null && importedRows.some(r => Array.isArray(r.saleRates) && r.saleRates.includes(rate));
+      if (soldAt && k !== mainKey && rate !== mainRate) return set('T4', `Goods bought at ${rate}%, and the business also sells at ${rate}% (from its sales bills), so these are stock bought for taxable sales. If any are used up instead (packing, consumables), move them to C2.`, false);
       if (k !== mainKey && mainRate !== null && rate !== null && rate !== mainRate && share < 0.05) {
         const who = [...new Set(rs.map(r => r.party).filter(Boolean))].slice(0, 2).join(', ');
         return set('C2', `Only ${rs.length} bill(s) at ${rate}% while stock is bought at ${mainRate}%${who ? ' (' + who + ')' : ''}. Probably an expense booked as a purchase, so treated as common credit. Check the bill.`, true);
@@ -8538,6 +8542,25 @@ const EV_NARR = [
   [/\b(car|scooter|motor\s*cycle|motorbike|bike|jeep)\b/i, 'T3', 'a motor vehicle, blocked under section 17(5)(a)'],
   [/\b(meals?|lunch|dinner|breakfast|catering|snacks|refreshments?)\b/i, 'T3', 'food and drinks, blocked under section 17(5)(b)']
 ];
+// The GST rates the business sells at, from its sales bills: the rate on the line, the rate in the sales ledger's
+// name ("Gst Sales @ 5%"), or the GST charged on a bill with one goods line. A purchase at one of these rates is stock.
+const EV_STD = [0.1, 0.25, 1, 1.5, 3, 5, 6, 12, 18, 28, 40];
+function autoSaleRates(V, L, base) {
+  const info = n => L[String(n).toLowerCase()] || { prim: '', head: null, party: false };
+  const out = new Set();
+  V.forEach(v => {
+    if (v.cancelled || v.rcm || !/sales/.test((base[String(v.type).toLowerCase()] || v.type || '').toLowerCase()) || /credit note/.test((base[String(v.type).toLowerCase()] || '').toLowerCase())) return;
+    const gl = (v.lines || []).filter(l => { const f = info(l.led); return !f.head && !f.party && l.led !== v.party && l.amt > 0 && /sales|income/.test(f.prim); });
+    const g = (v.lines || []).reduce((a, l) => a + (info(l.led).head && l.amt > 0 ? l.amt : 0), 0);
+    gl.forEach(l => {
+      let r = l.rate ? (l.rate.i || ((l.rate.c || 0) + (l.rate.s || 0))) : null;
+      if (!r) { const m = String(l.led).match(/(\d+(?:\.\d+)?)\s*%/); if (m && !EV_EXEMPT_LED.test(l.led)) r = +m[1]; }
+      if (!r && gl.length === 1 && g > 0.01 && l.amt > 0) { const x = 100 * g / l.amt, near = EV_STD.find(t => Math.abs(t - x) <= 0.15); if (near) r = near; }
+      if (r && EV_STD.includes(r)) out.add(r);
+    });
+  });
+  return [...out].sort((a, b) => a - b);
+}
 function evDay(d) { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5 : null; }
 function autoEvidence(V, L, base, rows) {
   const info = n => L[String(n).toLowerCase()] || { prim: '', head: null, party: false };
@@ -8559,9 +8582,22 @@ function autoEvidence(V, L, base, rows) {
     }
     return (v._g = g);
   };
-  const purchases = V.filter(v => goodsOf(v));
   const veh = s => { const m = EV_VEH.exec(String(s || '')); return m ? (m[1] + m[2] + m[3] + m[4]).toUpperCase() : null; };
-  const has = (txt, tok) => tok && String(tok).length >= 2 && new RegExp('(^|[^A-Za-z0-9])' + String(tok).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^A-Za-z0-9])', 'i').test(txt || '');
+  // Purchases indexed once by bill number, voucher number, vehicle number and supplier, so each freight bill looks up
+  // only its own candidates: a month of 10,000 purchases and 3,000 freight bills takes well under a second
+  const byRef = new Map(), byNo = new Map(), byVeh = new Map(), byParty = new Map();
+  const put = (m, k, p) => { if (!k) return; k = String(k).toLowerCase(); (m.get(k) || m.set(k, []).get(k)).push(p); };
+  // The supplier's name written in a freight narration ("ravi bill no-14", "to shop from the flour mill"): the
+  // distinctive words of each supplier's name, so a payment to a transporter can be placed with that supplier's load
+  const EV_NAMEWORD = /^(sri|shri|sree|the|and|m\/s|ms|traders?|trading|enterprises?|industries|industry|agenc(y|ies)|stores?|mills?|foods?|products?|private|pvt|ltd|limited|company|corporation|co|sons|brothers|bros|suppl(y|ies)|sales|marketing|exports?|imports?|international|india|bangalore|bengaluru|rice|dall?|flour|oil|roller|roadways|transports?|logistics|carriers?|union|federation|milk|producers?|director|managing|general)$/i;
+  const byWord = new Map();
+  V.forEach(p => { const G = goodsOf(p); if (!G) return; if (G.ref.length >= 2) put(byRef, G.ref, p); if (G.no.length >= 3) put(byNo, G.no, p); put(byVeh, veh(p.narr), p); put(byParty, p.party, p);
+    String(p.party || '').split(/[^A-Za-z]+/).filter(w => w.length >= 5 && !EV_NAMEWORD.test(w)).forEach(w => put(byWord, w, p)); });
+  const words = [...byWord.keys()];
+  const near1 = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } return d + (a.length - i) + (b.length - j) <= 1; };
+  const nameHits = t => { const o = []; String(t || '').toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 5 && !EV_NAMEWORD.test(w)).forEach(w => { if (byWord.has(w)) o.push(w); else { const m = words.find(x => x[0] === w[0] && near1(x, w)); if (m) o.push(m); } }); return o; };
+  // The words of a reference or narration: whole ("INV-881") and in parts ("INV", "881"), as a bill number can be written either way
+  const toks = t => { const o = new Set(); String(t || '').split(/[\s,;:()\[\]"']+/).forEach(w => { w = w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '').toLowerCase(); if (!w) return; o.add(w); w.split(/[^a-z0-9]+/).forEach(x => x && o.add(x)); }); return o; };
   let nLoad = 0, nLinked = 0, nNarr = 0, nSup = 0;
   rows.forEach(r => {
     const v = V[r._vi]; if (!v) return;
@@ -8572,16 +8608,15 @@ function autoEvidence(V, L, base, rows) {
       const own = goodsOf(v);
       if (own) m = { p: v, via: 'the same bill' };
       else {
-        const d = evDay(v.date), vno = veh(v.narr), txt = [v.ref, v.narr].join(' ');
-        const cand = purchases.map(p => {
-          const pd = evDay(p.date); if (d == null || pd == null || pd > d + 3 || pd < d - 10) return null;
-          const G = goodsOf(p);
-          let via = null, strong = true;
-          if (has(txt, G.ref) || (G.no && G.no.length >= 3 && has(v.narr, G.no))) via = 'the purchase bill number';
-          else if (vno && veh(p.narr) === vno) via = 'the vehicle number ' + vno;
-          else if (v.party && !isMoney(v.party) && v.party === p.party) { via = 'the same supplier'; strong = false; }
-          return via ? { p, via, strong, gap: Math.abs(pd - d) } : null;
-        }).filter(Boolean).sort((a, b) => (b.strong - a.strong) || (a.gap - b.gap));
+        const d = evDay(v.date), vno = veh(v.narr), tt = toks([v.ref, v.narr].join(' ')), tn = toks(v.narr);
+        const found = new Map(), add = (p, via, strong) => { if (!found.has(p) || (strong && !found.get(p).strong)) found.set(p, { via, strong }); };
+        tt.forEach(w => (byRef.get(w) || []).forEach(p => add(p, 'the purchase bill number', true)));
+        tn.forEach(w => (byNo.get(w) || []).forEach(p => add(p, 'the purchase bill number', true)));
+        if (vno) (byVeh.get(vno.toLowerCase()) || []).forEach(p => add(p, 'the vehicle number ' + vno, true));
+        if (v.party && !isMoney(v.party)) (byParty.get(String(v.party).toLowerCase()) || []).forEach(p => add(p, 'the same supplier', false));
+        if (v.narr) nameHits(v.narr).forEach(w => (byWord.get(w) || []).forEach(p => add(p, 'the supplier named in the narration', false)));
+        const cand = [...found].map(([p, o]) => { const pd = evDay(p.date); return d == null || pd == null || pd > d + 3 || pd < d - 10 ? null : { p, via: o.via, strong: o.strong, gap: Math.abs(pd - d) }; })
+          .filter(Boolean).sort((a, b) => (b.strong - a.strong) || (a.gap - b.gap));
         // Two equally near purchases of different kinds: the load cannot be placed
         if (cand.length && !(cand[1] && cand[1].strong === cand[0].strong && cand[1].gap === cand[0].gap && goodsOf(cand[1].p).side !== goodsOf(cand[0].p).side)) m = cand[0];
       }
@@ -8773,6 +8808,7 @@ async function autoRunOne(c) {
   // Evidence from the vouchers themselves: which purchase each freight or loading bill belongs to, what the narration says,
   // and who the supplier is. Kept on each bill, so a full year judges it again with the whole year's sales.
   try { const ev = autoEvidence(V, L, base, pr.rows); if (ev.note) notes.push(ev.note); } catch (e) { autoLog('evidence-failed', { error: e.message }); }
+  try { const sr = autoSaleRates(V, L, base); if (sr.length) pr.rows.forEach(r => { r.saleRates = sr; }); } catch (e) { autoLog('sale-rates-failed', { error: e.message }); }
   pr.rows.forEach(r => { delete r._vi; });
   itemsMark(pr.rows, itemSales);
   window._autoInject = { rows: JSON.parse(JSON.stringify(pr.rows)), notes: notes.slice() };
