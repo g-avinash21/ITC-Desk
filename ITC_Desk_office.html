@@ -1626,7 +1626,7 @@ body.on-year #flowbar{display:none}
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.16 · Last updated 10 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.17 · Last updated 10 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <div id="guru" class="guru no-print">
   <div class="guru-pane" id="guru_pane" role="dialog" aria-label="Guru, the ITC Desk helper" hidden>
@@ -8639,20 +8639,20 @@ function autoEvidence(V, L, base, rows) {
 }
 // Uses the evidence on a ledger's bills, after the usual judgement (res). Returns the bills whose bucket the evidence decides.
 function evJudge(rs, res, ef) {
-  const out = new Map(), gst = r => Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0));
+  const out = new Map(), gst = r => Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0)), sg = r => r.in2B === false ? 0 : (r.igst || 0) + (r.cgst || 0) + (r.sgst || 0);
   const lr = rs.filter(r => r.ev && r.ev.load && gst(r) >= 0.005);
   if (lr.length && res.b === 'C2' && ef !== null && ef > 0 && ef < 1) {
     const sum = { T4: [0, 0], T2: [0, 0], C2: [0, 0], un: [0, 0] };
     lr.forEach(r => {
-      const E = r.ev.load; if (!E.via) { sum.un[0]++; sum.un[1] += gst(r); return; }
+      const E = r.ev.load; if (!E.via) { sum.un[0]++; sum.un[1] += sg(r); return; }
       const it = E.items || [], nm = it.slice(0, 3).map(x => x.n).join(', ') + (it.length > 3 ? '…' : '');
       let b = null, how = '';
       if (it.length && it.every(x => x.ex === false)) { b = 'T4'; how = `every item on it (${nm}) was sold only with GST`; }
       else if (it.length && it.every(x => x.ex === true && !x.txV)) { b = 'T2'; how = `every item on it (${nm}) was sold only without GST`; }
       else if (!it.some(x => x.ex === true) && E.side === 'tx') { b = 'T4'; how = `the goods on it${E.led.length ? ' (' + E.led.join(', ') + ')' : ''} were bought with GST, so they are sold with GST`; }
       else if (!it.some(x => x.ex === false) && E.side === 'ex') { b = 'T2'; how = `the goods on it${E.led.length ? ' (' + E.led.join(', ') + ')' : ''} were bought without GST (exempt goods), so they are sold without GST`; }
-      if (!b) { sum.C2[0]++; sum.C2[1] += gst(r); out.set(r, { b: 'C2', lvl: 'proved', why: `This bill: linked by ${E.via} to purchase ${E.pno ? 'no. ' + E.pno + ' ' : ''}of ${fmtDate(E.pdate)}${E.pparty ? ' from ' + E.pparty : ''}, which carried goods sold both with and without GST, so it stays common credit.` }); return; }
-      sum[b][0]++; sum[b][1] += gst(r);
+      if (!b) { sum.C2[0]++; sum.C2[1] += sg(r); out.set(r, { b: 'C2', lvl: 'proved', why: `This bill: linked by ${E.via} to purchase ${E.pno ? 'no. ' + E.pno + ' ' : ''}of ${fmtDate(E.pdate)}${E.pparty ? ' from ' + E.pparty : ''}, which carried goods sold both with and without GST, so it stays common credit.` }); return; }
+      sum[b][0]++; sum[b][1] += sg(r);
       out.set(r, { b, lvl: E.strong ? 'proved' : 'presumed', why: `This bill: linked by ${E.via} to purchase ${E.pno ? 'no. ' + E.pno + ' ' : ''}of ${fmtDate(E.pdate)}${E.pparty ? ' from ' + E.pparty : ''}; ${how}. So it is used only for ${b === 'T4' ? 'taxable supplies (T4)' : 'exempt supplies (T2)'}.` });
     });
     const p = (k, t) => sum[k][0] ? `${sum[k][0]} ${t} (credit ₹ ${fmt(sum[k][1])})` : '';
