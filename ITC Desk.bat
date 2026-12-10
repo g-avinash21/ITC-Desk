@@ -33,11 +33,12 @@ echo  ITC Desk launcher
 echo  Folder: %~dp0
 echo.
 
-rem 1. Find ITC Desk: the newest page here, or a newer ITC_Desk.html saved in Downloads (copied in here, so the
-rem    Desktop icon always opens the latest version)
+rem 1. Find ITC Desk: the highest version (the number in its footer, "ITC Desk v1.0.15") among the pages here and
+rem    any ITC_Desk*.html in Downloads (wherever Windows keeps it), OneDrive Downloads or the Desktop. A newer one is
+rem    copied in here, so the Desktop icon always opens the latest version, whatever the files' dates say.
 set "PAGE="
 set "LDIR=%~dp0"
-for /f "usebackq delims=" %%F in (`powershell -NoProfile -Command "$i = $env:LDIR; $dl = Join-Path $env:USERPROFILE 'Downloads'; $c = @(Get-ChildItem -LiteralPath $i -File | Where-Object { $_.Name -match '^(itc[ _-]?desk.*|index)\.html?$' }) + @(Get-ChildItem -LiteralPath $dl -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^itc[ _-]?desk.*\.html?$' }); $n = $c | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if (-not $n) { exit }; if ($n.DirectoryName.TrimEnd([char]92) -ne $i.TrimEnd([char]92)) { Copy-Item -LiteralPath $n.FullName (Join-Path $i 'ITC_Desk.html') -Force; 'ITC_Desk.html' } else { $n.Name }"`) do if not defined PAGE set "PAGE=%%F"
+for /f "usebackq delims=" %%F in (`powershell -NoProfile -Command "$i = $env:LDIR; $dl = @((Join-Path $env:USERPROFILE 'Downloads'), [Environment]::GetFolderPath('Desktop')); try { $dl += (New-Object -ComObject Shell.Application).Namespace('shell:Downloads').Self.Path } catch { }; if ($env:OneDrive) { $dl += (Join-Path $env:OneDrive 'Downloads') }; $c = @(Get-ChildItem -LiteralPath $i -File | Where-Object { $_.Name -match '^(itc[ _-]?desk.*|index)\.html?$' }) + @($dl | Select-Object -Unique | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | ForEach-Object { Get-ChildItem -LiteralPath $_ -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^itc[ _-]?desk.*\.html?$' } }); $ver = { param($f) try { $m = [regex]::Match([IO.File]::ReadAllText($f.FullName), 'ITC Desk v(\d+)\.(\d+)\.(\d+)'); if ($m.Success) { return [int]$m.Groups[1].Value * 1000000 + [int]$m.Groups[2].Value * 1000 + [int]$m.Groups[3].Value } } catch { }; return 0 }; $n = $c | Sort-Object @{ Expression = { & $ver $_ }; Descending = $true }, @{ Expression = { $_.LastWriteTime }; Descending = $true } | Select-Object -First 1; if (-not $n) { exit }; if ($n.DirectoryName.TrimEnd([char]92) -ne $i.TrimEnd([char]92)) { Copy-Item -LiteralPath $n.FullName (Join-Path $i 'ITC_Desk.html') -Force; (Get-Item (Join-Path $i 'ITC_Desk.html')).LastWriteTime = Get-Date; 'ITC_Desk.html' } else { $n.Name }"`) do if not defined PAGE set "PAGE=%%F"
 set "ONLINE=https://g-avinash21.github.io/ITC-Desk/"
 
 rem 2. Start the Tally link, unless it is already running
