@@ -1626,7 +1626,7 @@ body.on-year #flowbar{display:none}
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.17 · Last updated 10 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.18 · Last updated 10 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <div id="guru" class="guru no-print">
   <div class="guru-pane" id="guru_pane" role="dialog" aria-label="Guru, the ITC Desk helper" hidden>
@@ -5750,9 +5750,12 @@ function calc2() {
   $('res2').innerHTML = `
     <div class="hero">
       <div>
-        <div class="hero-label">Reversal required for the year (sum of the months)</div>
+        ${S.fl === 0 && S.RQ > 0 ? `<div class="hero-label">Reversal for the year, final under Rule 42(2)</div>
+        <div class="big">₹ ${fmt(S.RQ + tu)}</div>
+        <div class="hint">Nothing was reversed month by month, so the year's own working is the final figure: sum of the months ₹ ${fmt(S.RQ)} ${tu < 0 ? '−' : '+'} annual true-up ₹ ${fmt(Math.abs(tu))}.</div>
+        <div class="hint">Filed in 4(B)(1):` : `<div class="hero-label">Reversal required for the year (sum of the months)</div>
         <div class="big">₹ ${fmt(S.RQ)}</div>
-        <div class="hint">Filed in 4(B)(1): <b>₹ ${fmt(S.fl)}</b> | Monthly Shortfall: <b>₹ ${fmt(S.SH)}</b> | Monthly Delay Interest: <b>₹ ${fmt(S.IN)}</b> | Est. Penalty: <b>₹ ${fmt(penMonthly.penalty)}</b></div>
+        <div class="hint">Filed in 4(B)(1):`} <b>₹ ${fmt(S.fl)}</b> | Monthly Shortfall: <b>₹ ${fmt(S.SH)}</b> | Monthly Delay Interest: <b>₹ ${fmt(S.IN)}</b> | Est. Penalty: <b>₹ ${fmt(penMonthly.penalty)}</b></div>
       </div>
       <div class="row no-print">
         <button class="p" onclick="copyText('res2', false)">Copy working</button>
