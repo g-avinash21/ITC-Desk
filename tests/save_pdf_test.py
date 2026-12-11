@@ -14,10 +14,12 @@ async def main():
           let k=0;
           window.autoWaitTally=async()=>true; window.autoRunOne = async (c) => { k++; const d=parsePeriodDate(); const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-05`;
             importedRows=[{date:iso,party:'Lorry Owner',ledger:'Freight RCM',taxable:20000,igst:0,cgst:500,sgst:500,in2B:true,bucket:'C2',how:'auto',rcm:true,why:'Common credit.'},
-                          {date:iso,party:'Sugar Mill',ledger:'Purchase',taxable:100000,igst:0,cgst:2500,sgst:2500,in2B:true,bucket:'T4',how:'auto',inv:'SM-'+k,why:'Goods for resale.'}];
+                          {date:iso,party:'Sugar Mill',ledger:'Purchase',taxable:100000,igst:0,cgst:2500,sgst:2500,in2B:true,bucket:'T4',how:'auto',inv:'SM-'+k,why:'Goods for resale.'},
+                          {date:iso,party:'Gunny Co',ledger:'Packing for exempt goods',taxable:4000,igst:0,cgst:100,sgst:100,in2B:true,bucket:'T2',how:'auto',inv:'GC-'+k,why:'Used only for exempt supplies.'}].concat(k === 3 ? [{date:iso,party:'Late Filer',ledger:'Stationery',taxable:1000,igst:0,cgst:90,sgst:90,in2B:false,bucket:'C2',how:'auto',inv:'LF-1',why:'Not in GSTR-2B.'}] : []);
             impTurnoverAnnual=false; $('imp_31a').value=800000 + k*1000; $('imp_31c').value=200000 + (k%3)*50000; imp3B=null;
             pushImportToCalculator(false); return { name:c.name, port:c.port, vch:1, state: collectState(), checkNames:[], notes:[] }; };
           await yearFromTally();
+          cgAssets.push({ name: 'Weighbridge', invDate: '2022-06-10', mode: 'common', switchDate: '2022-06-10', gst: 60000 });
           window.print = () => {};
           printReport();
           const box = $('printReport'), txt = box.innerText;
@@ -49,9 +51,18 @@ async def main():
         pages = subprocess.run(['pdfinfo', path], capture_output=True, text=True).stdout
         checks['PDF has the final figure'] = 'final under Rule 42(2)' in pt and '₹' in pt
         checks['PDF has no interest or penalty'] = not re.search(r'interest|penalt', pt, re.I)
-        checks['PDF has month, ledger and bill pages'] = all(s in pt for s in ['Month by month', 'Ledgers (bills dated', 'Bills (bills dated', 'SM-12'])
+        checks['PDF has month, ledger and bill pages'] = all(s in pt for s in ['Month by month', 'Ledgers (bills dated', 'Bill register (bills dated', 'SM-12'])
         checks['PDF page numbers'] = re.search(r'Page 1 of \d+', pt) is not None
-        for k in list(checks)[-5:]: print(('PASS ' if checks[k] else 'FAIL ') + k)
+        checks['bill-wise: credit by bucket agrees each month'] = '1. Credit by bucket, month by month' in pt and pt.count('Agrees') == 12
+        checks['schedules A to D and the register'] = all(s in pt for s in ['Schedule A. Credit reversed in full', 'Schedule B. Common credit', 'Schedule C. Capital goods', 'Weighbridge', 'Schedule D. Bills not counted', 'LF-1', 'Bill register', 'Total Sep', 'GC-12'])
+        # A single month is not printed as a year
+        await pg.evaluate("$('meta_period').value = 'September 2022'")
+        async with pg.expect_download() as dl2:
+            await pg.evaluate("savePdfReport()")
+        d2 = await dl2.value; p2 = '/tmp/itcdesk_month.pdf'; await d2.save_as(p2)
+        pt2 = subprocess.run(['pdftotext', '-layout', p2, '-'], capture_output=True, text=True).stdout
+        checks['single month: working page, not the year'] = 'Reversal to report in GSTR-3B Table 4(B)(1)' in pt2 and 'final under Rule 42(2)' not in pt2 and 'Schedule A' not in pt2
+        for k in list(checks)[-8:]: print(('PASS ' if checks[k] else 'FAIL ') + k)
         print('errors', errs); print('PASS' if all(checks.values()) and not errs else 'FAIL')
         await b.close()
 asyncio.run(main())

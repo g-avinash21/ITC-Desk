@@ -1641,7 +1641,7 @@ body.on-year #flowbar{display:none}
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.20 · Last updated 10 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.21 · Last updated 10 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <div id="guru" class="guru no-print">
   <div class="guru-pane" id="guru_pane" role="dialog" aria-label="Guru, the ITC Desk helper" hidden>
@@ -3703,7 +3703,7 @@ function exportExcel() {
   views.Working = { tab: true, landscape: false };
 
   // ---------- Ledgers, from the bills ----------
-  const Lh = ['Ledger', 'Bills', 'ITC in GSTR-2B (₹)', 'Bucket', 'Check', 'Reason', 'ICAI reference', 'Basis'];
+  const Lh = ['Ledger', 'Bills', 'ITC in GSTR-2B (₹)', 'Bucket', 'Check', 'Reason', 'Basis'];
   const Lw = XLSX.utils.aoa_to_sheet([Lh]);
   Lh.forEach((h, i) => { const col = String.fromCharCode(65 + i); Lw[col + '1'].s = i === 1 || i === 2 ? S.thR : i === 3 || i === 4 ? S.thC : S.th; });
   M.ledgers.forEach((o, j) => {
@@ -3712,7 +3712,7 @@ function exportExcel() {
     put(Lw, 'B' + n, M.bills.length ? { t: 'n', f: `SUMPRODUCT(--(${rng('C')}=A${n}))`, v: o.n, z: '0' } : { t: 'n', v: o.n, z: '0' }, S.num);
     put(Lw, 'C' + n, M.bills.length ? fv(`SUMPRODUCT((${rng('C')}=A${n})*(${rng('I')}="Yes")*${rng('H')})`, o.itc) : nv(o.itc), S.num);
     put(Lw, 'D' + n, sv(o.bucket), S.tdC); put(Lw, 'E' + n, sv(o.check ? 'Check' : ''), S.chk);
-    put(Lw, 'F' + n, sv(o.why), S.how); put(Lw, 'G' + n, sv(o.refs), S.how); put(Lw, 'H' + n, sv(o.lvl ? (o.lvl === 'ask' ? 'Open question' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''), S.tdC);
+    put(Lw, 'F' + n, sv(o.why), S.how); put(Lw, 'G' + n, sv(o.lvl ? (o.lvl === 'ask' ? 'Open question' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''), S.tdC);
   });
   const nl = Math.max(2, M.ledgers.length + 1);
   if (M.ledgers.length) {
@@ -3720,10 +3720,10 @@ function exportExcel() {
     put(Lw, 'A' + tn, sv('Total'), S.totL);
     put(Lw, 'B' + tn, { t: 'n', f: `SUM(B2:B${nl})`, v: M.ledgers.reduce((a, o) => a + o.n, 0), z: '0' }, S.totN);
     put(Lw, 'C' + tn, fv(`SUM(C2:C${nl})`, M.ledgers.reduce((a, o) => a + o.itc, 0)), S.totN);
-    fill(Lw, 'DEFGH', tn, S.totL);
-    Lw['!ref'] = 'A1:H' + tn;
-  } else Lw['!ref'] = 'A1:H2';
-  Lw['!cols'] = [{ wch: 34 }, { wch: 7 }, { wch: 17 }, { wch: 8 }, { wch: 8 }, { wch: 82 }, { wch: 34 }, { wch: 13 }];
+    fill(Lw, 'DEFG', tn, S.totL);
+    Lw['!ref'] = 'A1:G' + tn;
+  } else Lw['!ref'] = 'A1:G2';
+  Lw['!cols'] = [{ wch: 34 }, { wch: 7 }, { wch: 17 }, { wch: 8 }, { wch: 8 }, { wch: 90 }, { wch: 13 }];
   Lw['!rows'] = [{ hpt: 24 }];
   if (M.ledgers.length) { XLSX.utils.book_append_sheet(wb, Lw, 'Ledgers'); views.Ledgers = { freezeRow: 1, landscape: true }; }
   if (M.bills.length) { XLSX.utils.book_append_sheet(wb, Bs, 'Bills'); views.Bills = { freezeRow: 1, landscape: true }; }
@@ -3842,7 +3842,7 @@ function savePdfReport() {
   const M = workingModel(), c = M.c;
   const money = v => fmt(Number(v) || 0), pc = v => ((Number(v) || 0) * 100).toFixed(2) + '%';
   const neg = v => (v < 0 ? '−' : '') + money(Math.abs(v));
-  const months = (M.m.rows || []), full = months.length > 1, m2 = M.m, S = m2.S || {};
+  const months = (M.m.rows || []), full = /full year/i.test(M.period) && months.length > 1, showMonths = months.length > 1, m2 = M.m, S = m2.S || {};
   const fy = parseInt($('FY').value) || 2026;
   const R = (t, o) => Object.assign({ text: t == null ? '' : String(t), alignment: 'right', noWrap: true }, o || {});
   const B = (t, o) => Object.assign({ text: t == null ? '' : String(t), bold: true }, o || {});
@@ -3889,7 +3889,7 @@ function savePdfReport() {
   content.push({ table: { widths: ['*', '*', '*'], body: [['Prepared by\n\n\n__________________________', 'Reviewed by\n\n\n__________________________', 'Date\n\n\n__________________________']] }, layout: 'noBorders', fontSize: 9, margin: [0, 18, 0, 0], unbreakable: true },
     { text: 'ITC Desk is a computation and working-paper aid, not a legal opinion. Confirm the buckets marked Check with the bills or the client before filing GSTR-3B, GSTR-9 or DRC-03.', fontSize: 7.5, margin: [0, 10, 0, 0] });
   const land = (first) => ({ text: '', pageBreak: 'before', pageOrientation: 'landscape' });
-  if (full) {
+  if (showMonths) {
     const mt = (title, cols, wFirst) => ({ unbreakable: true, stack: [h2(title), table([wFirst || 34].concat(cols.map(() => '*')), [B('Month')].concat(cols.map(k => R(k[0], { bold: true, noWrap: false }))),
       months.map(m => [m.mon].concat(cols.map(k => R(k[1] === 'r' ? (m.blocked ? '—' : pc(m.r) + (m.borrowed ? ' *' : '')) : money(m[k[1]])))))
         .concat([[B('Year')].concat(cols.map(k => R(k[1] === 'r' ? pc(m2.rY) : money(S[k[1]]), { bold: true })))]), { tot: true, fs: 7.8 })] });
@@ -3905,13 +3905,84 @@ function savePdfReport() {
   const bills = (M.bills || []).filter(r => r && (r.ledger || r.party));
   const ds = bills.map(r => String(normDate(r.date))).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
   const dmy = d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.slice(8, 10) + '-' + d.slice(5, 7) + '-' + d.slice(0, 4) : d;
-  const span = ds.length && full ? ` (bills dated ${dmy(ds[0])} to ${dmy(ds[ds.length - 1])})` : '';
+  const span = ds.length ? ` (bills dated ${dmy(ds[0])} to ${dmy(ds[ds.length - 1])})` : '';
   if (M.ledgers.length) content.push(land(), { text: 'Ledgers' + span, style: 'h1' }, small('Each purchase and expense ledger with its Rule 42 bucket and the reason for it.'),
     table([95, 28, 62, 40, 32, '*', 60], ['Ledger', R('Bills', { bold: true }), R('ITC (₹)', { bold: true }), 'Bucket', 'Check', 'Reason', 'Basis'],
       M.ledgers.map(o => [o.name, R(o.n), R(money(o.itc)), o.bucket, o.check ? 'Check' : '', { text: o.why || '', fontSize: 7.2 }, o.lvl ? (o.lvl === 'ask' ? 'Open question' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''])
         .concat([[B('Total'), R(M.ledgers.reduce((s, o) => s + o.n, 0), { bold: true }), R(money(M.ledgers.reduce((s, o) => s + o.itc, 0)), { bold: true }), '', '', '', '']]), { tot: true, fs: 7.6 }));
+  const itcOf = r => (Number(r.igst) || 0) + (Number(r.cgst) || 0) + (Number(r.sgst) || 0);
+  const FYM = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
+  const mIdx = r => { const d = String(normDate(r.date)); const mm = +d.slice(5, 7); return /^\d{4}-\d{2}/.test(d) ? (mm + 8) % 12 : -1; };
+  const BK = ['T1', 'T2', 'T3', 'T4', 'C2', 'Tc'];
+  if (full && bills.length) {
+    // 1. Credit by bucket, month by month, from the bills, tied to T of the month-wise table
+    const by = FYM.map(() => ({ n: 0, out: 0, T1: 0, T2: 0, T3: 0, T4: 0, C2: 0, Tc: 0 }));
+    bills.forEach(r => { const i = mIdx(r); if (i < 0) return; const o = by[i], v = itcOf(r); o.n++; if (r.in2B === false) { o.out += v; return; } const k = BK.includes(r.bucket) ? r.bucket : 'C2'; o[k] += v; });
+    const tOf = o => o.T1 + o.T2 + o.T3 + o.T4 + o.C2;
+    const rowsB = by.map((o, i) => { const mr = months.find(m => m.i === i), Tm = mr ? mr.T : 0, d = tOf(o) - Tm;
+      return [FYM[i], R(o.n)].concat(BK.map(k => R(money(o[k])))).concat([R(money(tOf(o))), R(money(Tm)), R(Math.abs(d) < 1 ? 'Agrees' : neg(d), { bold: Math.abs(d) >= 1 }), R(money(o.out))]); });
+    const Y = k => by.reduce((s, o) => s + o[k], 0);
+    rowsB.push([B('Year'), R(by.reduce((s, o) => s + o.n, 0), { bold: true })].concat(BK.map(k => R(money(Y(k)), { bold: true }))).concat([R(money(by.reduce((s, o) => s + tOf(o), 0)), { bold: true }), R(money(S.T), { bold: true }), R(''), R(money(Y('out')), { bold: true })]));
+    const nOff = by.filter((o, i) => { const mr = months.find(m => m.i === i); return Math.abs(tOf(o) - (mr ? mr.T : 0)) >= 1; }).length;
+    content.push(land(), { text: `Bill-wise detail, FY ${M.fyLabel}`, style: 'h1' },
+      small('Every bill read for the year, so each figure in the month-wise tables can be traced to the bills behind it. Capital goods (Tc) are outside T; their credit is reversed through Rule 43 (Schedule C).'),
+      { unbreakable: true, stack: [h2('1. Credit by bucket, month by month, from the bills (₹)'),
+        table([30, 28, '*', '*', '*', '*', '*', '*', '*', '*', 48, '*'], [B('Month'), R('Bills', { bold: true })].concat(BK.map(k => R(k, { bold: true }))).concat([R('T from bills', { bold: true }), R('T in working', { bold: true }), R('Check', { bold: true }), R('Not counted', { bold: true })]), rowsB, { tot: true, fs: 7.4 }),
+        small(nOff ? `${nOff} month(s) do not agree with the working: their figures were typed or imported as totals, or bills were changed after the working was made. Check those months before relying on the bills.` : 'Every month agrees with T in the month-wise working.')] });
+    // 2. Schedule A: credit reversed in full
+    const full3 = bills.filter(r => r.in2B !== false && ['T1', 'T2', 'T3'].includes(r.bucket)).sort((a, b) => (a.bucket + normDate(a.date)).localeCompare(b.bucket + normDate(b.date)));
+    const MEAN = { T1: 'T1: used only for non-business purposes (Rule 42(1)(b))', T2: 'T2: used only for exempt supplies (Rule 42(1)(c))', T3: 'T3: blocked under section 17(5) (Rule 42(1)(d))' };
+    if (full3.length) {
+      const body = [];
+      ['T1', 'T2', 'T3'].forEach(k => { const g = full3.filter(r => r.bucket === k); if (!g.length) return;
+        body.push([{ text: MEAN[k], bold: true, colSpan: 8 }, '', '', '', '', '', '', '']);
+        g.forEach(r => body.push([dmy(String(normDate(r.date))), r.party || '', r.ledger || '', String(r.inv || r.docNo || ''), R(money(r.taxable)), R(money(r.igst)), R(money((Number(r.cgst) || 0) + (Number(r.sgst) || 0))), R(money(itcOf(r)))]));
+        body.push([{ text: 'Total ' + k, bold: true, colSpan: 7 }, '', '', '', '', '', '', R(money(g.reduce((s, r) => s + itcOf(r), 0)), { bold: true })]); });
+      body.push([{ text: 'Total reversed in full (T1 + T2 + T3)', bold: true, colSpan: 7 }, '', '', '', '', '', '', R(money(full3.reduce((s, r) => s + itcOf(r), 0)), { bold: true })]);
+      content.push(land(), h2('Schedule A. Credit reversed in full: T1, T2 and T3 (₹)'), small('Credit on these bills is reversed whole, before the common credit is shared out.'),
+        table([46, 130, 120, 70, 66, 56, 64, '*'], ['Date', 'Supplier', 'Ledger', 'Invoice no.', R('Taxable value', { bold: true }), R('IGST', { bold: true }), R('CGST + SGST', { bold: true }), R('ITC', { bold: true })], body, { tot: true, fs: 7.2 }));
+    }
+    // 3. Schedule B: common credit, ledger by month
+    const c2 = bills.filter(r => r.in2B !== false && (r.bucket === 'C2' || !BK.includes(r.bucket)));
+    if (c2.length) {
+      const L2 = {}; c2.forEach(r => { const k = r.ledger || '?', i = mIdx(r); if (i < 0) return; (L2[k] = L2[k] || FYM.map(() => 0))[i] += itcOf(r); });
+      const names = Object.keys(L2).sort((a, b) => L2[b].reduce((s, x) => s + x, 0) - L2[a].reduce((s, x) => s + x, 0));
+      const body = names.map(n => [n].concat(L2[n].map(v => R(v ? money(v) : '–'))).concat([R(money(L2[n].reduce((s, x) => s + x, 0)), { bold: true })]));
+      body.push([B('Total C2')].concat(FYM.map((_, i) => R(money(names.reduce((s, n) => s + L2[n][i], 0)), { bold: true }))).concat([R(money(c2.reduce((s, r) => s + itcOf(r), 0)), { bold: true })]));
+      content.push(land(), h2('Schedule B. Common credit (C2), ledger by month (₹)'), small('Shared between taxable and exempt supplies each month by E ÷ F (Rule 42(1)(i)) and settled for the year by Rule 42(2).'),
+        table([120].concat(FYM.map(() => '*')).concat([56]), ['Ledger'].concat(FYM.map(m => R(m, { bold: true }))).concat([R('Year', { bold: true })]), body, { tot: true, fs: 6.6 }));
+    }
+    // 4. Schedule C: capital goods used in common (Rule 43)
+    const ref = new Date(fy + 1, 2, 31), cg = (typeof cgAssets !== 'undefined' ? cgAssets : []).filter(a => a && (Number(a.gst) || 0));
+    if (cg.length) {
+      const body = cg.map(a => { const k = computeSingleCG(a, ref); const inv = String(a.invDate || '');
+        return [a.name || '', dmy(inv), { common: 'Common', exempt_to_common: 'Exempt to common', taxable_to_common: 'Taxable to common' }[a.mode] || a.mode || '', R(money(a.gst)), R(money(k.tcAdded)), R(money(k.tm)), R(money(k.upfrontRev || 0)), k.elapsedNote || '']; });
+      body.push([B('Total'), '', '', R(money(cg.reduce((s, a) => s + (Number(a.gst) || 0), 0)), { bold: true }), R(money(cg.reduce((s, a) => s + computeSingleCG(a, ref).tcAdded, 0)), { bold: true }), R(money(cg.reduce((s, a) => s + computeSingleCG(a, ref).tm, 0)), { bold: true }), R(''), '']);
+      content.push({ unbreakable: true, stack: [h2('Schedule C. Capital goods used in common, Rule 43 (₹)'), small(`Tm is the credit of the month (Tc ÷ 60); Te = Tm × E ÷ F is reversed each month. Position as at 31-03-${fy + 1}.`),
+        table([170, 52, 70, 70, 70, 60, 60, '*'], ['Asset', 'Invoice date', 'Use', R('GST paid', { bold: true }), R('Tc', { bold: true }), R('Tm a month', { bold: true }), R('Tie, Rule 43(1)(c)', { bold: true }), 'Life used'], body, { tot: true, fs: 7.2 })] });
+    }
+    // 5. Schedule D: bills not counted
+    const outB = bills.filter(r => r.in2B === false);
+    if (outB.length) content.push({ unbreakable: outB.length < 25, stack: [h2('Schedule D. Bills not counted in T (₹)'), small('Not in GSTR-2B, or past the time limit of section 16(4): no credit is taken, so there is nothing to reverse.'),
+      table([46, 140, 130, 76, 70, '*'], ['Date', 'Supplier', 'Ledger', 'Invoice no.', R('ITC', { bold: true }), 'Reason'],
+        outB.map(r => [dmy(String(normDate(r.date))), r.party || '', r.ledger || '', String(r.inv || r.docNo || ''), R(money(itcOf(r))), { text: String(r.why || '').replace(/<[^>]+>/g, '').slice(0, 160) || 'Not in GSTR-2B', fontSize: 6.8 }])
+          .concat([[B('Total'), '', '', '', R(money(outB.reduce((s, r) => s + itcOf(r), 0)), { bold: true }), '']]), { tot: true, fs: 7.2 })] });
+  }
   if (bills.length) {
     const sum = k => bills.reduce((s, r) => s + (Number(r[k]) || 0), 0);
+    if (full) {
+      // 6. The bill register for the year, month by month with subtotals
+      const W = [46, 118, 92, 62, 46, 46, 46, 52, 30, 28, 34, '*'];
+      const body = [];
+      FYM.forEach((mn, i) => { const g = bills.filter(r => mIdx(r) === i).sort((a, b) => String(normDate(a.date)).localeCompare(String(normDate(b.date)))); if (!g.length) return;
+        body.push([{ text: `${mn} ${i < 9 ? fy : fy + 1}: ${g.length} bill(s)`, bold: true, colSpan: 12 }, '', '', '', '', '', '', '', '', '', '', '']);
+        g.forEach(r => body.push([dmy(String(normDate(r.date))), r.party || '', r.ledger || '', R(money(r.taxable)), R(money(r.igst)), R(money(r.cgst)), R(money(r.sgst)), R(money(itcOf(r))), r.in2B === false ? 'No' : 'Yes', r.bucket || '', r.rcm ? 'Yes' : '', String(r.inv || r.docNo || '')]));
+        const sm = k => g.reduce((s, r) => s + (Number(r[k]) || 0), 0);
+        body.push([{ text: `Total ${mn}`, bold: true, colSpan: 3 }, '', '', R(money(sm('taxable')), { bold: true }), R(money(sm('igst')), { bold: true }), R(money(sm('cgst')), { bold: true }), R(money(sm('sgst')), { bold: true }), R(money(g.reduce((s, r) => s + itcOf(r), 0)), { bold: true }), '', '', '', '']); });
+      body.push([{ text: 'Total for the year', bold: true, colSpan: 3 }, '', '', R(money(sum('taxable')), { bold: true }), R(money(sum('igst')), { bold: true }), R(money(sum('cgst')), { bold: true }), R(money(sum('sgst')), { bold: true }), R(money(sum('igst') + sum('cgst') + sum('sgst')), { bold: true }), '', '', '', '']);
+      content.push(land(), { text: 'Bill register' + span, style: 'h1' }, small('Every purchase and reverse-charge bill read for the year, month by month, with its input tax credit and bucket.'),
+        table(W, ['Date', 'Supplier', 'Ledger', R('Taxable value', { bold: true }), R('IGST', { bold: true }), R('CGST', { bold: true }), R('SGST', { bold: true }), R('Total ITC', { bold: true }), 'In GSTR-2B', 'Bucket', 'Reverse charge', 'Supplier invoice no.'], body, { tot: true, fs: 6.8 }));
+    } else
     content.push(land(), { text: 'Bills' + span, style: 'h1' }, small('Purchase and reverse-charge bills read, with their input tax credit and bucket.'),
       table([46, 120, 92, 62, 46, 46, 46, 52, 30, 28, 34, '*'], ['Date', 'Supplier', 'Ledger', R('Taxable value', { bold: true }), R('IGST', { bold: true }), R('CGST', { bold: true }), R('SGST', { bold: true }), R('Total ITC', { bold: true }), 'In GSTR-2B', 'Bucket', 'Reverse charge', 'Supplier invoice no.'],
         bills.map(r => [dmy(String(normDate(r.date))), r.party || '', r.ledger || '', R(money(r.taxable)), R(money(r.igst)), R(money(r.cgst)), R(money(r.sgst)), R(money((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0))), r.in2B === false ? 'No' : 'Yes', r.bucket || '', r.rcm ? 'Yes' : '', String(r.inv || r.docNo || '')])
