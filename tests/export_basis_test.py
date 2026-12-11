@@ -15,6 +15,7 @@ async def main():
         print([c.value for c in wb['Ledgers'][1]])
         await pg.evaluate("printReport()"); await pg.wait_for_timeout(300)
         html = await pg.evaluate("document.getElementById('printReport').innerText")
+        assert not any('ICAI' in str(c.value or '') for ws_ in wb for r_ in ws_.iter_rows() for c in r_), 'ICAI text in the Excel export'
         assert 'Basis of working' not in html and 'Basis of working' in wb.sheetnames and not errs, errs  # kept in Excel, left out of the PDF (v1.0.20)
         print('PASS'); await b.close()
 asyncio.run(main())
