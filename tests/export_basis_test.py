@@ -15,6 +15,6 @@ async def main():
         print([c.value for c in wb['Ledgers'][1]])
         await pg.evaluate("printReport()"); await pg.wait_for_timeout(300)
         html = await pg.evaluate("document.getElementById('printReport').innerText")
-        assert 'Basis of working' in html and 'Basis of working' in wb.sheetnames and not errs, errs
+        assert 'Basis of working' not in html and 'Basis of working' in wb.sheetnames and not errs, errs  # kept in Excel, left out of the PDF (v1.0.20)
         print('PASS'); await b.close()
 asyncio.run(main())

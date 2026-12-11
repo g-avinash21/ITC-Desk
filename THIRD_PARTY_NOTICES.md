@@ -51,3 +51,12 @@ The office copy, which carries the ICAI material, also carries wink-nlp 2.4.0 an
 ITC Desk reads a month's vouchers the way tally-database-loader does: it first asks Tally for the number of vouchers on each date, then reads the dates in batches of a bounded number of vouchers, and checks the vouchers received against Tally's count. The method and the form of the count request (a voucher collection summarised by date with a count) come from tally-database-loader by Dhananjay Gokhale, https://github.com/dhananjay1405/tally-database-loader. ITC Desk's code is its own; no file of that project is included.
 
 MIT License, Copyright (c) 2021 Dhananjay Gokhale. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+## pdfmake 0.3.16
+
+Client-side PDF generation, embedded in both HTML files and used only by **Save as PDF** to write the working paper.
+Copyright (c) 2014-2015 bpampuch, 2016- liborm85. MIT licence. https://github.com/bpampuch/pdfmake
+
+## Roboto (font, embedded through pdfmake's vfs_fonts.js)
+
+Copyright 2011 Google Inc. Apache License, Version 2.0. https://github.com/googlefonts/roboto
