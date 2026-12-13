@@ -1081,7 +1081,7 @@ body.on-year #flowbar{display:none}
           <div>
             <label for="adj_rcm"><b>Outward RCM Supplies</b> (Tax paid by recipient) (₹)</label>
             <input type="number" id="adj_rcm" oninput="calc1();saveState()">
-            <div class="hint">Sec 17(3): Added to E (and F if not already in F)</div>
+            <div class="hint">Sec 17(3): added to both E and F. If E or F above already includes them, take them out there, so they are not counted twice.</div>
           </div>
           <div>
             <label for="adj_sec"><b>Sale of Securities / Shares</b> (Total Sale Value) (₹)</label>
@@ -1096,17 +1096,17 @@ body.on-year #flowbar{display:none}
           <div>
             <label for="adj_dfs"><b>Arrival Terminal Duty-Free Shop</b> Sales (₹)</label>
             <input type="number" id="adj_dfs" oninput="calc1();saveState()">
-            <div class="hint">Expl. 1 (w.e.f. 01.10.2023): Included in E &amp; F</div>
+            <div class="hint">Explanation 3 to Rule 43 (Notification 38/2023-CT, from 01-10-2023): added to E and F</div>
           </div>
           <div>
             <label for="FD"><b>Bank FD / Loan Interest &amp; Discount</b> Earned (₹)</label>
             <input type="number" id="FD" oninput="calc1();saveState()">
-            <div class="hint">Expl. 1(b): Excluded from both E &amp; F (except for Banks/NBFCs)</div>
+            <div class="hint">Explanation 1(b) to Rule 43: not exempt turnover (except for banks and NBFCs). This box does not change E or F: leave the interest out of E and F above.</div>
           </div>
           <div>
             <label for="adj_scrip"><b>Sale of Duty Credit Scrips</b> (MEIS/RoDTEP) (₹)</label>
             <input type="number" id="adj_scrip" oninput="calc1();saveState()">
-            <div class="hint">Expl. 1(d): Excluded from Exempt Turnover E</div>
+            <div class="hint">Explanation 1(d) to Rule 43: not exempt turnover. This box does not change E: if 3.1(c) includes the scrip sales, take them out of E above.</div>
           </div>
         </div>
       </details>
@@ -1493,7 +1493,7 @@ body.on-year #flowbar{display:none}
       <div class="hint" style="margin:0 0 8px"><b>Common mix-ups:</b> CA / audit / accounting fees → never RCM · buying from an unregistered supplier → no RCM (except cases below) · legal fees to an advocate → RCM even if the advocate is registered · rent from a registered landlord → normal bill · rent from an unregistered landlord for a shop or godown → RCM · freight to a GTA charging GST on its bill → normal bill · watchmen from a security company (Pvt Ltd) → normal bill · cab, hotel, restaurant, housekeeping or local delivery booked through an app → the app (e-commerce operator) pays the GST, not you.</div>
       <div class="scroll"><table class="rcmref">
         <thead><tr><th>Type</th><th>What</th><th>From → to</th><th>Reverse charge when</th><th>Not reverse charge / notes</th></tr></thead>
-        <tbody><tr><td>Services</td><td><b>Freight by a goods transport agency (GTA): transporter who issues a lorry receipt / consignment note</b></td><td>GTA → factory, society, co-operative, registered person, company, firm or LLP, casual taxable person</td><td>GTA has not opted to charge GST itself. Rate 5%, credit allowed to you.</td><td>GTA charges GST on its bill (18% with ITC from 22-09-2025, or 5% forward charge) → not RCM. Truck hire without a consignment note is not GTA. Exempt (step 1): recipient an unregistered individual or HUF (not in the list); farm produce, milk, salt; freight up to ₹750 per consignee or ₹1,500 per vehicle. Local delivery through an e-commerce operator is not a GTA service.</td></tr><tr><td>Services</td><td><b>Legal fees: advocate, senior advocate or firm of advocates</b></td><td>Advocate → any business</td><td>Always RCM, even if the advocate is registered. 18%.</td><td>Not RCM for a person not in business. Fees to a CA, auditor, consultant or company secretary are normal (forward charge) bills.</td></tr>
+        <tbody><tr><td>Services</td><td><b>Freight by a goods transport agency (GTA): transporter who issues a lorry receipt / consignment note</b></td><td>GTA → factory, society, co-operative, registered person, company, firm or LLP, casual taxable person</td><td>GTA has not opted to charge GST itself. Rate 5%, credit allowed to you.</td><td>GTA charges GST on its bill (18% with ITC from 22-09-2025, or 5% forward charge) → not RCM. Truck hire without a consignment note is not GTA. Exempt (step 1): recipient an unregistered individual or HUF (not in the list); agricultural produce, food grains including flour, pulses and rice, milk, salt, organic manure (Notification 12/2017-CT(R) entry 21). The old exemption for freight up to ₹1,500 per carriage or ₹750 per consignee ended on 18-07-2022 (Notification 04/2022-CT(R)). Local delivery through an e-commerce operator is not a GTA service.</td></tr><tr><td>Services</td><td><b>Legal fees: advocate, senior advocate or firm of advocates</b></td><td>Advocate → any business</td><td>Always RCM, even if the advocate is registered. 18%.</td><td>Not RCM for a person not in business. Fees to a CA, auditor, consultant or company secretary are normal (forward charge) bills.</td></tr>
 <tr><td>Services</td><td><b>Professional fees: CA, audit, accounting, bookkeeping, ITR / GST return filing, tax consultant, company secretary, cost accountant, architect, engineer</b></td><td>Professional → business</td><td><b>Never RCM.</b></td><td>Registered: he charges 18% GST, you take credit. Unregistered: no GST. Only advocates' legal fees are RCM.</td></tr><tr><td>Services</td><td><b>Arbitral tribunal</b></td><td>Tribunal → any business</td><td>Always RCM.</td><td></td></tr><tr><td>Services</td><td><b>Sponsorship</b></td><td>Sponsor-seeker (not a company) → company or partnership firm</td><td>RCM only when the supplier is not a body corporate.</td><td>From 16-01-2025 a company (body corporate) supplier charges GST itself (forward charge).</td></tr><tr><td>Services</td><td><b>Services of the Central or State Government, a Union Territory or local authority (licence and permission fees, etc.)</b></td><td>Government → any business</td><td>RCM.</td><td>Not RCM: renting of property by government (see next row), postal services, railways, transport of goods or passengers, services for aircraft or vessels.</td></tr><tr><td>Services</td><td><b>Rent of property from the Central or State Government or local authority</b></td><td>Government → registered person</td><td>RCM.</td><td>To an unregistered person → the government charges GST (forward charge). Indian Railways excluded.</td></tr><tr><td>Services</td><td><b>Rent of a residential house / dwelling</b></td><td>Any person → registered person</td><td>RCM from 18-07-2022, whoever the landlord is. 18%.</td><td>Step 1 first. Used as a residence and rented by an unregistered person → exempt. Rented by a proprietor for his own residence in his personal capacity → exempt. Hostels and PGs: exempt up to ₹20,000 per person per month for at least 90 continuous days (from 15-07-2024). A house used for business (office, godown) is not exempt: RCM if the tenant is registered; if the tenant is not registered, a registered landlord charges GST.</td></tr><tr><td>Services</td><td><b>Rent of a shop, godown, office or other non-residential property</b></td><td>Unregistered landlord → registered tenant</td><td>RCM from 10-10-2024. 18%.</td><td>Landlord registered → he charges GST (forward charge). Tenant under composition scheme → no RCM, from 16-01-2025.</td></tr><tr><td>Services</td><td><b>Director's sitting fees and commission</b></td><td>Director → his company</td><td>Always RCM.</td><td>Salary of a whole-time director under employment is not GST.</td></tr><tr><td>Services</td><td><b>Insurance agent's commission</b></td><td>Insurance agent → insurance company</td><td>RCM.</td><td></td></tr><tr><td>Services</td><td><b>Recovery agent</b></td><td>Recovery agent → bank, financial institution, NBFC</td><td>RCM.</td><td></td></tr><tr><td>Services</td><td><b>Direct selling agent (individual), business facilitator, agent of a business correspondent</b></td><td>DSA → bank or NBFC; business facilitator → banking company; agent → business correspondent</td><td>RCM.</td><td>A DSA that is a company, firm or LLP charges GST itself. A business facilitator serving an insurance company or anyone other than a bank → forward charge.</td></tr><tr><td>Services</td><td><b>Copyright: music composer, photographer, artist; author</b></td><td>Owner → music company, producer, publisher</td><td>RCM.</td><td>A registered author who opts to charge GST (declaration on the bill) → forward charge.</td></tr><tr><td>Services</td><td><b>Security guards / watchmen</b></td><td>Agency that is not a company → registered person</td><td>RCM. 18%.</td><td>Agency is a company → it charges GST. Recipient under composition or a government office registered only for TDS → no RCM.</td></tr><tr><td>Services</td><td><b>Hire of a passenger vehicle with fuel (cab, bus)</b></td><td>Non-company owner → company (body corporate)</td><td>RCM when the supplier does not charge GST at the higher rate on the bill (CGST 9% from 01-11-2026; 6% before).</td><td>Credit on passenger vehicles may still be blocked by section 17(5).</td></tr><tr><td>Services</td><td><b>Lending of securities (SEBI scheme)</b></td><td>Lender → borrower</td><td>RCM.</td><td></td></tr><tr><td>Services</td><td><b>Members of RBI's overseeing committee</b></td><td>Member → RBI</td><td>RCM.</td><td></td></tr><tr><td>Services</td><td><b>Import of services: software, consultancy, online advertising from outside India</b></td><td>Supplier outside India → person in India</td><td>IGST under RCM. Credit in Table 4(A)(2), not 4(A)(3).</td><td></td></tr>
 <tr><td>Services</td><td><b>Ocean freight on imports (CIF): freight paid by the foreign seller to the shipping line</b></td><td>Foreign shipping line → importer</td><td><b>No RCM</b> on the importer.</td><td>Removed from 1-10-2023 (Supreme Court, Mohit Minerals).</td></tr>
 <tr><td>Services</td><td><b>Booked through an app (e-commerce operator, section 9(5)): cab or bus ride, hotel or guest house stay, restaurant food, housekeeping (plumber, carpenter), local delivery</b></td><td>Supplier → you, through the app</td><td>The <b>app</b> pays the GST, not you (local delivery: 5%, from 01-11-2026).</td><td>Not RCM for you. Credit as normal, where allowed (food and cab are often blocked).</td></tr><tr><td>Real estate</td><td><b>Transfer of development rights / FSI; long lease of land (30 years or more) for a project</b></td><td>Any person → promoter (builder)</td><td>RCM.</td><td>Promoters also pay RCM (section 9(4)) on goods and services bought from unregistered suppliers beyond the 80% rule, and on cement from unregistered suppliers.</td></tr>
@@ -1611,7 +1611,7 @@ body.on-year #flowbar{display:none}
           <li><b>Banks, capital goods.</b> Under the 50% option the bank takes 50% of each month's eligible ITC on inputs, input services <i>and capital goods</i>; the rest lapses (section 17(4), Rule 38). So capital goods ITC of the month goes into T, and no Rule 43 reversal (Te) is added on top. Non-business (T1) and blocked (T3) credit come out first (Rule 38(a) and (b)). Credit on supplies from the bank's own registrations with the same PAN is not cut (second proviso to section 17(4)): enter it as Tsp.</li>
           <li><b>D2, 5% for non-business use.</b> Rule 42(1)(j) deducts 5% of common credit only where common inputs or input services are used partly for non-business purposes. It is off by default: when the non-business part is already in T1, adding D2 would reverse the same credit twice. Tick it only when that partly non-business use is a fact.</li>
           <li><b>Capital goods, taxable to common use.</b> Proviso to Rule 43(1)(d): credit already taken on capital goods used only for taxable supplies is added to Tc when they start common use. No 5% per quarter (Tie) is charged at the switch; that applies only to goods moving from exempt or non-business use to common use (proviso to Rule 43(1)(c)). From the switch, Tm = A ÷ 60 for the months left of the 60, and Te = Tm × E ÷ F. ITC Desk shows only the unexpired part in Tc; Te is the same either way.</li>
-          <li><b>Rule 37, interest on unpaid bills.</b> If the supplier is not paid within 180 days of the invoice, the credit is paid back in the return for the period right after the 180 days, with interest under section 50 (second proviso to section 16(2), Rule 37). The law does not say from when the interest runs. Two views: from the date the credit was taken or used (the department's usual stand, section 50(3) read with Rule 88B), or from day 181. ITC Desk starts from day 181 by default; for the cautious figure, set Interest basis on the Vouchers, 180 days tab to "Conservative (from invoice or availment date)". The credit comes back when the supplier is paid.</li>
+          <li><b>Rule 37, interest on unpaid bills.</b> If the supplier is not paid within 180 days of the invoice, the credit is paid back in the return for the period right after the 180 days, with interest under section 50 (second proviso to section 16(2), Rule 37). Since 01-10-2022 the rule does not say from when the interest runs (before that, Rule 37(3) said from the date the credit was taken, at the section 50(1) rate; the tracker warns for such bills). Two views: from the date the credit was taken or used (the department's usual stand, section 50(3) read with Rule 88B), or from day 181. ITC Desk starts from day 181 by default; for the cautious figure, set Interest basis on the Vouchers, 180 days tab to "Conservative (from invoice or availment date)". The credit comes back when the supplier is paid.</li>
         </ol>
       </div>
 
@@ -1741,7 +1741,8 @@ function computeGSTPenalty(shortfallTax, mode, fy) {
     return { penalty: tax * 0.50, label: `50% of tax, paid within ${win} of order [${legacy ? 'Sec 74(11)' : 'Sec 74A(9)(iii)'}]` };
   }
   if (mode === '74A_fraud_ord' || mode === '74A_fraud_100') {
-    return { penalty: Math.max(tax, 20000), label: `100% of tax, fraud order [${legacy ? 'Sec 74(9)' : 'Sec 74A(5)(ii)'}]` };
+    // Section 74A(5)(ii): penalty equal to the tax, no minimum. Up to FY 2023-24, section 122(2)(b): the tax or ₹10,000 under each Act, whichever is higher
+    return { penalty: legacy ? Math.max(tax, 20000) : tax, label: legacy ? '100% of tax or ₹20,000 (CGST+SGST), whichever is higher, fraud order [Sec 74(9), 122(2)(b)]' : '100% of tax, fraud order [Sec 74A(5)(ii)]' };
   }
   return { penalty: 0, label: 'Nil' };
 }
@@ -1855,7 +1856,7 @@ let customLedgerMemory = (() => { try { return JSON.parse(localStorage.getItem('
 // Section 17(5) items, clause by clause (ICAI Handbook on Blocked Credit). Each has exceptions, so every match is marked Check.
 const BLOCKED = [
   [/\b(rent[\s-]?a[\s-]?cab|cab\s+(hire|charges?|rent)|taxi|car\s+(hire|rental|rent)|vehicle\s+(hire|rental|rent)|hiring\s+of\s+(car|vehicle)|leasing\s+of\s+(car|vehicle)|renting\s+of\s+(motor\s+)?vehicle|ola\b|uber\b)/, '17(5)(b)(i)', 'renting or hiring of motor vehicles', 'Allowed if the vehicle itself would qualify (for example a goods carrier), or if the employer must provide it by law.'],
-  [/^(?!.*\b(goods|truck|lorry|tempo|commercial|delivery|carrier|tractor)\b).*\b(motor\s*(car|vehicle)s?|cars?\b(?!go)|car\s+(repair|maintenance|insurance|purchase)|vehicle\s+(repair|maintenance|insurance|purchase|servicing)|two[\s-]?wheeler|bike|scooter)/, '17(5)(a) and (ab)', 'motor vehicles for passengers (13 seats or fewer), and their repair, maintenance and insurance', 'Allowed only if the vehicle is used to supply vehicles, to carry passengers for hire, to train drivers, or to carry goods.'],
+  [/^(?!.*\b(goods|truck|lorry|tempo|commercial|delivery|carrier|tractor)\b).*\b(motor\s*(car|vehicle)s?|cars?\b(?!go)|car\s+(repair|maintenance|insurance|purchase)|vehicle\s+(repair|maintenance|insurance|purchase|servicing)|two[\s-]?wheeler|bike|scooter)/, '17(5)(a) and (ab)', 'motor vehicles for passengers (13 seats or fewer), and their repair, maintenance and insurance', 'Allowed only if the vehicle is used to supply such vehicles, to carry passengers, or to train drivers; repair and insurance also by a maker of such vehicles or an insurer of them. Goods vehicles are not covered at all.'],
   [/\b(vessel|aircraft|yacht|boat)s?\b/, '17(5)(aa) and (ab)', 'vessels and aircraft, and their repair, maintenance and insurance', 'Allowed if used for further supply, passenger transport, training, or carrying goods.'],
   [/\b(food|beverages?|refreshments?|staff\s+tea|tea\s+(and|&)\s+coffee|office\s+tea|meals?|lunch|dinner|canteen|catering|caterers?|snacks|hotel\s+food|restaurant\s+bills?)\b/, '17(5)(b)(i)', 'food and beverages, outdoor catering', 'Allowed only when used to make the same kind of supply, or provided to staff because a law requires it.'],
   [/\b(beauty|salon|parlour|cosmetic|plastic\s+surgery|health\s+services?|medical\s+(expenses|treatment)|hospital\s+bills?)\b/, '17(5)(b)(i)', 'beauty treatment, health services, cosmetic and plastic surgery', 'Allowed only when used to make the same kind of supply, or required by law.'],
@@ -3199,6 +3200,9 @@ function rcmFreightNote(o) {
   return `<div class="dnwhy"><span class="pill T3" style="margin-right:6px">Check</span><b>Reverse charge on freight: ₹ ${fmt(o.frTax)} on ${o.frN} line${o.frN > 1 ? 's' : ''}. Was it payable at all?</b><ul style="margin:4px 0 0;padding-left:18px">${pts.map(x => '<li>' + x + '</li>').join('')}</ul>If none applies, it is correct as it is. If one applies, no GST was due: correct the entry in Tally (remove the reverse charge mark); the credit and its Rule 42 share then go too. Notification 12/2017-CT(Rate).</div>`;
 }
 function rcmDoubt(o) {
+  // Brokerage, commission and vehicle repair are not on the reverse charge list (Notification 13/2017-CT(R)) either
+  if (o.rcm && /broke?ra?ge|commission|\bdalali\b|\bdalal\b/i.test(o.name) && !/insurance|recovery|direct selling|business (facilitator|correspondent)|director/i.test(o.name)) return '<div class="dnwhy"><b>Check this entry:</b> brokerage and commission are <b>not</b> under reverse charge, except an insurance agent\'s, a recovery agent\'s, or a direct selling agent\'s or business facilitator\'s for a bank or NBFC (Notification 13/2017-CT(R)). A registered broker charges GST on his bill; an unregistered one charges none. A commission agent\'s service for sale or purchase of agricultural produce is exempt (Notification 12/2017-CT(R) entry 54(g)). If the reverse charge was not payable, its credit is doubtful too. See the RCM guide tab.</div>';
+  if (o.rcm && /repair|maintenance|servicing|spares|service charges?/i.test(o.name) && !/rent|hire|security|manpower/i.test(o.name)) return '<div class="dnwhy"><b>Check this entry:</b> repair and maintenance (of vehicles or anything else) is <b>not</b> under reverse charge (Notification 13/2017-CT(R)). A registered workshop charges GST on its bill; an unregistered one charges none. If the reverse charge was not payable, its credit is doubtful too; and credit on repair of a car or other passenger vehicle is blocked anyway (section 17(5)(ab)). See the RCM guide tab.</div>';
   if (!o.rcm || !/account|audit|chartered|\bca\b|consult|book ?keep|tax (filing|return)|professional/i.test(o.name) || /advocate|legal|lawyer|law firm/i.test(o.name)) return '';
   return '<div class="dnwhy"><b>Check this entry:</b> accounting, audit and consultancy fees are <b>not</b> under reverse charge. Only legal fees of an advocate are. A registered CA or consultant charges GST on his own bill (forward charge); an unregistered one charges none. If this ledger is marked reverse charge in Tally, the RCM tax paid on it is not payable and its credit is doubtful. See the RCM guide tab.</div>';
 }
@@ -3652,7 +3656,7 @@ function exportExcel() {
   // The headline, as on the screen
   put(ws, 'A' + HERO, sv('Reversal for GSTR-3B Table 4(B)(1)'), S.heroL);
   put(ws, 'B' + HERO, fv(R.REV, c.rev4B1), S.heroN);
-  put(ws, 'C' + HERO, sv(c.isBank ? 'T1 + T3 + 50% of the rest' : 'T1 + T2 + T3 + D1 + D2 + Te'), S.heroS);
+  put(ws, 'C' + HERO, sv(c.isBank ? 'T1 + T3 + 50% of the rest' : 'T1 + T2 + T3 + D1 + D2 + Te' + (c.Tie ? ' + Tie' : '')), S.heroS);
   put(ws, 'A' + LEG, sv('Blue figures are entered or imported. Black figures are formulas: click one to see how it is worked out.'), S.legend);
   put(ws, 'A' + HDR, sv('Item'), S.th); put(ws, 'B' + HDR, sv('Amount (₹)'), S.thR); put(ws, 'C' + HDR, sv('How it is worked out'), S.th);
   items.forEach((o, idx) => {
@@ -4862,6 +4866,8 @@ function returnDueDate() {
 function sec164Deadline(iso) {
   const d = new Date(iso); if (isNaN(d)) return null;
   const fyEnd = d.getMonth() >= 3 ? d.getFullYear() + 1 : d.getFullYear();
+  // Section 16(5) (Finance (No. 2) Act, 2024, from 01-07-2017): bills of FY 2017-18 to 2020-21 could be claimed in any return filed up to 30-11-2021
+  if (fyEnd <= 2021) return new Date(2021, 10, 30);
   return new Date(fyEnd, 10, 30);
 }
 function applySec164() {
@@ -4875,7 +4881,7 @@ function applySec164() {
     const itc = Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0));
     if (due > dl) {
       if (!r.barred) { r.barred = true; r.in2B = false; }
-      r.why = `Time-barred under section 16(4): credit on a bill dated ${fmtD(new Date(r.date))} had to be taken by ${fmtD(dl)} (or by the GSTR-9 filing date for that year, if earlier). This return is due on ${fmtD(due)}, so it is kept out of T. If it is credit reversed for non-payment and now re-taken under Rule 37(4), the time limit does not apply: set it back to "In GSTR-2B".`;
+      r.why = `Time-barred under section 16(4): credit on a bill dated ${fmtD(new Date(r.date))} had to be taken by ${fmtD(dl)}${new Date(r.date) < new Date(2021, 3, 1) ? ' (section 16(5), for bills of FY 2017-18 to 2020-21)' : ' (or by the GSTR-9 filing date for that year, if earlier)'}. This return is due on ${fmtD(due)}, so it is kept out of T. If it is credit reversed for non-payment and now re-taken under Rule 37(4), the time limit does not apply: set it back to "In GSTR-2B".`;
       r.check = true; barred++; barredAmt += itc;
     } else if (next > dl && r.in2B !== false) { last++; lastAmt += itc; lastDl = dl; }
   });
@@ -6582,7 +6588,7 @@ function renderR37Table() {
     return;
   }
 
-  let totGross = 0, totItc = 0, totPaid = 0, totUnpaid = 0, totRev = 0, totInt = 0, totReclaim = 0, overdueBills = 0;
+  let totGross = 0, totItc = 0, totPaid = 0, totUnpaid = 0, totRev = 0, totInt = 0, totReclaim = 0, overdueBills = 0, oldRule = 0;
   // ITC not in the export: filled from the rate typed above, or left at 0 and shown red
   const estRate = num('r37_defrate');
   r37Bills.forEach(b => { if (b.itcEst) b.itc = estRate > 0 ? +(b.gross * estRate / (100 + estRate)).toFixed(2) : 0; });
@@ -6598,6 +6604,7 @@ function renderR37Table() {
     totInt += m.interest;
     totReclaim += m.reclaimAmt;
     if (m.status === 'overdue') overdueBills++;
+    if (m.status === 'overdue' && m.due180 < new Date(Date.UTC(2022, 9, 1))) oldRule++;
 
     if (filter === 'overdue' && m.status !== 'overdue') return '';
     if (filter === 'reclaim' && m.status !== 'reclaim') return '';
@@ -6650,7 +6657,7 @@ function renderR37Table() {
     </tr>
   `;
 
-  sumBox.innerHTML = (nNoItc ? `<div class="banner warn" style="margin-bottom:10px">${nNoItc} bill(s) have no ITC yet (red cells), so their reversal shows ₹0. Type the ITC on each bill (0 for exempt goods), or a GST rate above, or use Auto mode, which reads it from the purchase vouchers.</div>` : '') + `
+  sumBox.innerHTML = (oldRule && utilMode === 'from181' ? `<div class="banner warn" style="margin-bottom:10px">${oldRule} bill(s) passed 180 days before 01-10-2022. For them the old Rule 37(3) applied: interest at the section 50(1) rate from the date the credit was taken, not from day 181 (omitted from 01-10-2022 by Notification 19/2022-CT). For their interest, set Interest basis to "Conservative (from invoice or availment date)".</div>` : '') + (nNoItc ? `<div class="banner warn" style="margin-bottom:10px">${nNoItc} bill(s) have no ITC yet (red cells), so their reversal shows ₹0. Type the ITC on each bill (0 for exempt goods), or a GST rate above, or use Auto mode, which reads it from the purchase vouchers.</div>` : '') + `
     <div class="tiles" style="margin:0">
       <div class="tile"><div class="l">Bills over 180 days</div><div class="v" style="color:var(--bad)">${overdueBills} of ${r37Bills.length}</div><div class="s">Unpaid Value: ₹ ${fmt(totUnpaid)}</div></div>
       <div class="tile"><div class="l">Reversal in Table 4(B)(2)</div><div class="v" style="color:var(--bad)">₹ ${fmt(totRev)}</div><div class="s">Proportionate Unpaid ITC</div></div>
@@ -8434,7 +8441,9 @@ function autoVerifyMaths() {
   const T = sum(r => r.bucket !== 'Tc'), T1 = sum(r => r.bucket === 'T1'), T2 = sum(r => r.bucket === 'T2'), T3 = sum(r => r.bucket === 'T3'), T4 = sum(r => r.bucket === 'T4');
   const a = +$('imp_31a').value || 0, b = +$('imp_31b').value || 0, c = +$('imp_31c').value || 0, e = +$('imp_31e').value || 0;
   if (window._proviso) return { ok: true, skipped: true }; // E and F from an earlier month: compared in the working itself
-  const X = $('X') ? (+$('X').value || 0) : 0, F = a + b + c + e + X, E = c + e + X;
+  // Zero-rated supplies are 3.1(b), already in F and never in E; section 17(3) items are added to both, as in the working
+  const v = id => $(id) ? (+$(id).value || 0) : 0, add = v('adj_rcm') + v('adj_sec') * 0.01 + v('adj_land') + v('adj_dfs');
+  const F = a + b + c + e + add, E = c + e + add;
   const C2 = T - T1 - T2 - T3 - T4, D1 = F ? C2 * E / F : 0;
   const mine = T1 + T2 + T3 + D1, theirs = (k.T1 || 0) + (k.T2 || 0) + (k.T3 || 0) + (k.D1 || 0);
   return { ok: Math.abs(mine - theirs) < 0.05 && Math.abs(T - (k.T || 0)) < 0.05, mine, theirs, T, kT: k.T || 0 };
