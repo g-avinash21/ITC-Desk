@@ -1295,7 +1295,7 @@ body.on-year #flowbar{display:none}
         <table id="mt"></table>
       </div>
       <p class="hint" style="margin-top:8px">
-        <b>GSTR-3B Mapping:</b> E = 3.1(c) Nil/Exempt + 3.1(e) Non-GST. F = 3.1(a) Taxable + 3.1(b) Zero-Rated + 3.1(c) + 3.1(e). Inward RCM in 3.1(d) is an inward supply and is excluded from outward turnover F. <b>Tc pool</b> = total ITC of all common capital goods still within their 60 months in that month (not only that month's purchases).
+        <b>GSTR-3B Mapping:</b> E = 3.1(c) Nil/Exempt + 3.1(e) Non-GST. F = 3.1(a) Taxable + 3.1(b) Zero-Rated + 3.1(c) + 3.1(e). Inward RCM in 3.1(d) is an inward supply and is excluded from outward turnover F. Leave out of E and F any excise duty or VAT in the value of alcohol or petroleum sales (Explanation to Rule 42(1)(i)), and, from 01-10-2023, Schedule III items other than sale of land or a completed building (Explanation to section 17(3), Finance Act 2023). <b>Tc pool</b> = total ITC of all common capital goods still within their 60 months in that month (not only that month's purchases).
       </p>
     </div>
 
@@ -7622,7 +7622,8 @@ async function autoRule37(c, M, L) {
       if (!/new ref/i.test(bl.type)) return;
       const k = (v.party + '|' + bl.name).toLowerCase(); if (found[k]) return;
       const info = n => LL[String(n).toLowerCase()] || {};
-      const itc = v.lines.filter(l => info(l.led).head && l.amt < 0).reduce((a, l) => a - l.amt, 0);
+      // Rule 37(1) does not apply to supplies on which tax is payable under reverse charge
+      const itc = v.rcm ? 0 : v.lines.filter(l => info(l.led).head && l.amt < 0).reduce((a, l) => a - l.amt, 0);
       found[k] = { itc, gross: Math.abs(bl.amt) };
     }));
     await pause(200);

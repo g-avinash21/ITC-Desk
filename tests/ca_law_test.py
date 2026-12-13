@@ -82,3 +82,31 @@ async def main():
     print('PASS' if not fails else 'FAILED')
 
 asyncio.run(main())
+
+# Rule 37(1): supplies under reverse charge are outside the 180-day rule (Auto mode reads bills from Tally)
+async def rcm37():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); pg = await b.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.goto('file://' + os.path.abspath(FILES[0])); await pg.wait_for_timeout(700)
+        r = await pg.evaluate("""async () => {
+          const P = s => new DOMParser().parseFromString(s, 'text/xml');
+          const vch = (no, party, bill, rcm) => `<VOUCHER><DATE>20250110</DATE><VOUCHERTYPENAME>Purchase</VOUCHERTYPENAME><VOUCHERNUMBER>${no}</VOUCHERNUMBER><PARTYLEDGERNAME>${party}</PARTYLEDGERNAME><ISREVERSECHARGEAPPLICABLE>${rcm ? 'Yes' : 'No'}</ISREVERSECHARGEAPPLICABLE>
+            <ALLLEDGERENTRIES.LIST><LEDGERNAME>${party}</LEDGERNAME><AMOUNT>11800</AMOUNT><BILLALLOCATIONS.LIST><NAME>${bill}</NAME><BILLTYPE>New Ref</BILLTYPE><AMOUNT>11800</AMOUNT></BILLALLOCATIONS.LIST></ALLLEDGERENTRIES.LIST>
+            <ALLLEDGERENTRIES.LIST><LEDGERNAME>Expense</LEDGERNAME><AMOUNT>-10000</AMOUNT></ALLLEDGERENTRIES.LIST>
+            <ALLLEDGERENTRIES.LIST><LEDGERNAME>Input CGST</LEDGERNAME><AMOUNT>-900</AMOUNT></ALLLEDGERENTRIES.LIST>
+            <ALLLEDGERENTRIES.LIST><LEDGERNAME>Input SGST</LEDGERNAME><AMOUNT>-900</AMOUNT></ALLLEDGERENTRIES.LIST></VOUCHER>`;
+          window.tallyAsk = async (port, req, label) => /bills payable/.test(label)
+            ? P(`<ENVELOPE><COLLECTION><BILL NAME="F1"><PARENT>Fwd Supplier</PARENT><BILLDATE>20250110</BILLDATE><CLOSINGBALANCE>11800</CLOSINGBALANCE></BILL><BILL NAME="R1"><PARENT>Rcm Supplier</PARENT><BILLDATE>20250110</BILLDATE><CLOSINGBALANCE>11800</CLOSINGBALANCE></BILL></COLLECTION></ENVELOPE>`)
+            : P(`<ENVELOPE>${vch('1', 'Fwd Supplier', 'F1', false)}${vch('2', 'Rcm Supplier', 'R1', true)}</ENVELOPE>`);
+          window.pause = async () => {};
+          AUTO.companies = [];
+          const L = { 'input cgst': { name: 'Input CGST', head: 'c' }, 'input sgst': { name: 'Input SGST', head: 's' }, 'fwd supplier': { party: true }, 'rcm supplier': { party: true }, 'expense': {} };
+          $('FY').value = '2025'; $('meta_period').value = 'September 2025';
+          const out = await autoRule37({ name: 'X', port: 1 }, autoMonth(), L);
+          return out.bills.map(x => x.party + ':' + x.itc);
+        }""")
+        print('rule 37 bills', r, errs)
+        await b.close()
+        return r == ['Fwd Supplier:1800'] and not errs
+print('rcm37 PASS' if asyncio.run(rcm37()) else 'rcm37 FAILED')
