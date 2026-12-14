@@ -416,35 +416,7 @@ tr.notax td { color: var(--mut); }
 .rcmsugg { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; min-height: 4px; }
 .rcmsugg button { font-size: 12.5px; padding: 4px 10px; box-shadow: none; border-radius: 14px; }
 .rcmsugg button.top { background: var(--acc-fill); border-color: var(--acc); color: #fff; }
-/* Guru: the helper dock on every tab */
-.guru { position: fixed; right: 18px; bottom: 18px; z-index: 900; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-.guru .av { width: 30px; height: 30px; border-radius: 50%; background: var(--acc-fill); color: #fff; font: 600 14px/30px Georgia, serif; text-align: center; flex: none; }
-.guru-pane { width: min(380px, calc(100vw - 36px)); height: min(520px, calc(100vh - 110px)); background: var(--card); border-radius: 14px; box-shadow: 0 0 0 1.5px var(--line), 0 16px 40px -14px #0007; display: flex; flex-direction: column; overflow: hidden; }
-.guru-pane[hidden] { display: none; }
-.guru-hd { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
-.sitefoot { text-align: center; font-size: 12px; color: var(--mut); padding: 22px 16px 28px; }
-.privacy { display: inline-block; margin-top: 6px; padding: 2px 8px; border: 1px solid var(--ok); border-radius: 999px; color: var(--ok); font-size: 11px; font-weight: 600; }
-.privacy.off { border-color: var(--bad); color: var(--bad); }
-.guru-link { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--mut); margin-right: 14px; }
-.guru-link:hover, .guru-link:focus-visible { color: var(--acc); }
-.guru-link:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 4px; }
-.guru-link .av { width: 18px; height: 18px; border-radius: 50%; background: var(--acc-fill); color: #fff; font: 600 10px/18px Georgia, serif; text-align: center; }
-.guru-link.has-note .av { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px #E8A317; }
-.guru-hd small { display: block; font-size: 11.5px; color: var(--mut); font-weight: 400; }
-.guru-x { margin-left: auto !important; box-shadow: none; border: 0; background: none; font-size: 20px; padding: 0 6px; }
-.guru-log { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 9px; font-size: 13.5px; line-height: 1.5; }
-.guru-log .g { align-self: flex-start; max-width: 92%; background: var(--bg, #f4f4f4); box-shadow: 0 0 0 1px var(--line); padding: 8px 11px; border-radius: 3px 13px 13px 13px; }
-.guru-log .g.live { box-shadow: 0 0 0 1.5px var(--acc); }
-.guru-log .g .tag { display: block; font-size: 11px; color: var(--acc); font-weight: 600; margin-bottom: 1px; }
-.guru-log .u { align-self: flex-end; max-width: 80%; background: var(--acc-fill); color: #fff; padding: 7px 11px; border-radius: 13px 13px 3px 13px; }
-.guru-log .g .src { display: block; margin-top: 5px; font-size: 11.5px; color: var(--mut); }
-.guru-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px; }
-.guru-chips button { font-size: 12px; padding: 3px 10px; border-radius: 13px; box-shadow: none; }
-.guru-ask { display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); }
-.guru-ask input { flex: 1; height: 38px; border: 0; border-radius: 10px; padding: 0 12px; box-shadow: 0 0 0 1.5px var(--line); background: var(--card); color: var(--ink); }
-.guru-ask input:focus { outline: none; box-shadow: 0 0 0 2px var(--acc); }
-.guru-ask button { width: 40px; border-radius: 10px; background: var(--acc-fill); color: #fff; border-color: var(--acc); box-shadow: none; }
-@media print { .guru { display: none !important; } }
+
 .rcmhow { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 6px; font-size: 12.5px; }
 .rcmhow summary { cursor: pointer; color: var(--acc); font-weight: 600; }
 .rcmhow .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
@@ -639,8 +611,6 @@ summary:hover { color: var(--acc); }
 .tabmore-pop.hide{display:none}
 .tabmore-pop .tab{width:100%;justify-content:space-between;border-bottom:0;border-radius:6px}
 .tabmore-pop .tab small{display:inline!important}
-.tabmore-pop .guru-link{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;padding:10px 14px 9px;border-radius:6px;cursor:pointer;color:var(--mut);font-size:13.5px}
-.tabmore-pop .guru-link:hover{background:var(--acc-bg);color:var(--ink)}
 .topmore{position:relative;display:flex;margin:0!important;padding:0!important;border:0!important}
 .topmore>summary{list-style:none;cursor:pointer}
 .topmore>summary::-webkit-details-marker{display:none}
@@ -700,16 +670,15 @@ table.dense input[type=date] { width: 124px; }
       <button class="tab" id="t2" role="tab" aria-controls="p2" aria-selected="false" tabindex="-1" onclick="showTab(2)"><span>Capital goods</span><small>Rule 43</small></button>
       <button class="tab" id="t4" role="tab" aria-controls="p4" aria-selected="false" tabindex="-1" onclick="showTab(4)"><span>Vouchers, 180 days</span><small>Rule 37</small></button>
       <div class="tabmore" id="tabMore">
-        <button class="tab" id="tmore" aria-haspopup="true" aria-expanded="false" onclick="tabMoreToggle()" title="RCM guide, Notes, Ask Guru"><span id="tmorelab">More ▾</span><small id="tmoresub">guides, Ask Guru</small></button>
+        <button class="tab" id="tmore" aria-haspopup="true" aria-expanded="false" onclick="tabMoreToggle()" title="RCM guide, Notes"><span id="tmorelab">More ▾</span><small id="tmoresub">guides, notes</small></button>
         <div class="tabmore-pop hide" id="tabMorePop">
           <button class="tab" id="t7" role="tab" aria-controls="p7" aria-selected="false" tabindex="-1" onclick="showTab(7)"><span>RCM guide</span><small>who pays GST</small></button>
           <button class="tab" id="t5" role="tab" aria-controls="p5" aria-selected="false" tabindex="-1" onclick="showTab(5)"><span>Notes</span><small>checklist</small></button>
-          <button class="tab guru-link no-print" onclick="tabMoreToggle(false);guruOpen()" title="Ask Guru, the ITC Desk helper (Alt+G)"><span class="av">G</span><span>Ask Guru</span><small>questions</small></button>
         </div>
       </div>
     </nav>
     <div class="side-foot">
-      <span class="privacy no-print" id="privBadge" role="status" title="ITC Desk works inside this browser. It talks only to the Tally link and Ask Guru's model on this PC; nothing is sent to the internet.">Offline private mode: on</span>
+      <span class="privacy no-print" id="privBadge" role="status" title="ITC Desk works inside this browser. It talks only to the Tally link and the assistant on this PC; nothing is sent to the internet.">Offline private mode: on</span>
     </div>
   </aside>
 
@@ -1375,8 +1344,8 @@ table.dense input[type=date] { width: 124px; }
           <div>
             <label for="r37_util"><b>Interest basis</b></label>
             <select id="r37_util" onchange="renderR37Table();saveState()">
+              <option value="fromAvail" selected>Utilised: conservative (from invoice or availment date)</option>
               <option value="from181">Utilised: interest from day 181 (after the 180 days)</option>
-              <option value="fromAvail">Utilised: conservative (from invoice or availment date)</option>
               <option value="no">Not utilised: enough balance in the credit ledger (no interest)</option>
             </select>
             <div class="hint">Rule 88B interest applies only to the extent the wrongly availed ITC is utilised</div>
@@ -1585,7 +1554,7 @@ table.dense input[type=date] { width: 124px; }
             <li><b>Capital goods</b>: the Rule 43 register over 60 months.</li>
             <li><b>Full year</b>: month by month, shortfall, interest at 18%, and the annual true-up.</li>
             <li><b>Vouchers, 180 days</b>: the journal entry, Tally XML, and Rule 37 for unpaid bills.</li>
-            <li><b>More</b>: the RCM guide (who pays GST on a bill), these Notes, and Ask Guru.</li>
+            <li><b>More</b>: the RCM guide (who pays GST on a bill) and these Notes.</li>
           </ul>
         </section>
         <section>
@@ -1636,7 +1605,7 @@ table.dense input[type=date] { width: 124px; }
           <li><b>Banks, capital goods.</b> Under the 50% option the bank takes 50% of each month's eligible ITC on inputs, input services <i>and capital goods</i>; the rest lapses (section 17(4), Rule 38). So capital goods ITC of the month goes into T, and no Rule 43 reversal (Te) is added on top. Non-business (T1) and blocked (T3) credit come out first (Rule 38(a) and (b)). Credit on supplies from the bank's own registrations with the same PAN is not cut (second proviso to section 17(4)): enter it as Tsp.</li>
           <li><b>D2, 5% for non-business use.</b> Rule 42(1)(j) deducts 5% of common credit only where common inputs or input services are used partly for non-business purposes. It is off by default: when the non-business part is already in T1, adding D2 would reverse the same credit twice. Tick it only when that partly non-business use is a fact.</li>
           <li><b>Capital goods, taxable to common use.</b> Proviso to Rule 43(1)(d): credit already taken on capital goods used only for taxable supplies is added to Tc when they start common use. No 5% per quarter (Tie) is charged at the switch; that applies only to goods moving from exempt or non-business use to common use (proviso to Rule 43(1)(c)). From the switch, Tm = A ÷ 60 for the months left of the 60, and Te = Tm × E ÷ F. ITC Desk shows only the unexpired part in Tc; Te is the same either way.</li>
-          <li><b>Rule 37, interest on unpaid bills.</b> If the supplier is not paid within 180 days of the invoice, the credit is paid back in the return for the period right after the 180 days, with interest under section 50 (second proviso to section 16(2), Rule 37). Since 01-10-2022 the rule does not say from when the interest runs (before that, Rule 37(3) said from the date the credit was taken, at the section 50(1) rate; the tracker warns for such bills). Two views: from the date the credit was taken or used (the department's usual stand, section 50(3) read with Rule 88B), or from day 181. ITC Desk starts from day 181 by default; for the cautious figure, set Interest basis on the Vouchers, 180 days tab to "Utilised: conservative (from invoice or availment date)". The credit comes back when the supplier is paid.</li>
+          <li><b>Rule 37, interest on unpaid bills.</b> If the supplier is not paid within 180 days of the invoice, the credit is paid back in the return for the period right after the 180 days, with interest under section 50 (second proviso to section 16(2), Rule 37). Since 01-10-2022 the rule does not say from when the interest runs (before that, Rule 37(3) said from the date the credit was taken, at the section 50(1) rate; the tracker warns for such bills). Two views: from the date the credit was taken or used (the department's usual stand, section 50(3) read with Rule 88B), or from day 181. ITC Desk takes the cautious view by default, from the date the credit was taken; if you hold that interest runs from day 181, set Interest basis on the Vouchers, 180 days tab to "Utilised: interest from day 181 (after the 180 days)". The credit comes back when the supplier is paid.</li>
         </ol>
       </div>
 
@@ -1666,17 +1635,8 @@ table.dense input[type=date] { width: 124px; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.23 · Last updated 10 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.24 · Last updated 10 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
-<div id="guru" class="guru no-print">
-  <div class="guru-pane" id="guru_pane" role="dialog" aria-label="Guru, the ITC Desk helper" hidden>
-    <div class="guru-hd"><div class="av">G</div><div><b>Guru</b><small id="guru_mode">Built-in rules · offline</small></div><button class="guru-x" onclick="guruOpen(false)" aria-label="Close">×</button></div>
-    <div class="guru-log" id="guru_log" aria-live="polite"></div>
-    <div class="guru-chips" id="guru_chips"></div>
-    <form class="guru-ask" onsubmit="guruAsk($('guru_q').value);return false"><input id="guru_q" autocomplete="off" placeholder="Ask Guru: what next? · why this difference? · is rent RCM?"><button type="submit" aria-label="Ask">➤</button></form>
-  </div>
-</div>
-
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
 /*! pdfmake v0.3.16, @license MIT, @link http://pdfmake.org */
@@ -1821,7 +1781,6 @@ function uxClear(what) {
   C[1](); notify(C[2]);
 }
 function notify(msg) {
-  try { if (typeof guruOnNote === 'function') guruOnNote(msg); } catch (e) {}
   const t = $('toastBox');
   if (!t) return;
   t.textContent = msg;
@@ -2799,7 +2758,7 @@ let aiAbort = null;
 function aiCfg() {
   return { url: ($('ai_url').value || 'http://127.0.0.1:8080').trim().replace(/\/+$/, '').replace(/\/v1$/, ''), model: ($('ai_model').value || '').trim() };
 }
-// Private mode: ITC Desk sends data only to this PC (the Tally link and Ask Guru's model). If Ask Guru's address is
+// Private mode: ITC Desk sends data only to this PC (the Tally link and the assistant that suggests buckets). If the assistant's address is
 // changed to another computer, the badge says so, and nothing is sent there until the user allows it once.
 function aiIsLocal(u) { try { const h = new URL(u).hostname; return h === '127.0.0.1' || h === 'localhost' || h === '::1' || h === '[::1]'; } catch (e) { return true; } }
 function privRender() {
@@ -2807,8 +2766,8 @@ function privRender() {
   const u = aiCfg().url, local = aiIsLocal(u);
   let host = ''; try { host = new URL(u).host; } catch (e) {}
   b.classList.toggle('off', !local);
-  b.textContent = local ? 'Offline private mode: on' : 'Private mode: off (Guru)';
-  b.title = local ? 'ITC Desk works inside this browser. It talks only to the Tally link and Ask Guru\'s model on this PC; nothing is sent to the internet.' : `Ask Guru is set to ${host}, another computer. Questions to Guru, with ledger names and figures, go there. Set the address back to http://127.0.0.1:8080 to keep everything on this PC.`;
+  b.textContent = local ? 'Offline private mode: on' : 'Private mode: off (assistant)';
+  b.title = local ? 'ITC Desk works inside this browser. It talks only to the Tally link and the assistant on this PC; nothing is sent to the internet.' : `The assistant is set to ${host}, another computer. Ledger names and figures sent for bucket suggestions go there. Set the address back to http://127.0.0.1:8080 to keep everything on this PC.`;
 }
 function aiSaveCfg() { try { localStorage.setItem('r42_ai', JSON.stringify(aiCfg())); localStorage.removeItem('r42_ai_remote_ok'); } catch (e) {} privRender(); }
 function aiLoadCfg() {
@@ -2846,7 +2805,7 @@ async function aiFetch(path, body, signal) {
   if (!aiIsLocal(c.url)) {
     let ok = false; try { ok = localStorage.getItem('r42_ai_remote_ok') === c.url; } catch (e) {}
     if (!ok) {
-      if (!confirm(`Ask Guru is set to ${c.url}, which is not this PC.\n\nYour question, with ledger names and figures, will be sent there.\n\nOK: allow this address.\nCancel: send nothing.`)) { const e = new Error('Not sent: Ask Guru\'s address is not this PC. Set it to http://127.0.0.1:8080 in Guru\'s settings.'); e.status = 0; throw e; }
+      if (!confirm(`The assistant is set to ${c.url}, which is not this PC.\n\nLedger names and figures will be sent there.\n\nOK: allow this address.\nCancel: send nothing.`)) { const e = new Error('Not sent: the assistant\'s address is not this PC. Set it to http://127.0.0.1:8080 under Set up the assistant.'); e.status = 0; throw e; }
       try { localStorage.setItem('r42_ai_remote_ok', c.url); } catch (e) {}
     }
   }
@@ -5186,7 +5145,7 @@ function resetClientGlobals() {
 }
 // Input boxes as a fresh page has them (taken once at start). The year, the period, the assistant and Tally settings stay.
 let FRESH = null;
-const FRESH_KEEP = /^(FY|meta_period|ai_scope|ai_url|ai_model|yr_fy|yr_co|auto_fy|auto_per|auto_ports|auto_month_lbl|rcm_.*|guru_q|tu_deadline)$/;
+const FRESH_KEEP = /^(FY|meta_period|ai_scope|ai_url|ai_model|yr_fy|yr_co|auto_fy|auto_per|auto_ports|auto_month_lbl|rcm_.*|tu_deadline)$/;
 function freshSnap() { FRESH = {}; document.querySelectorAll('input,select,textarea').forEach(e => { if (e.id && e.type !== 'file' && !FRESH_KEEP.test(e.id)) FRESH[e.id] = e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value; }); }
 function freshInputs() {
   if (!FRESH) return;
@@ -6654,7 +6613,7 @@ function computeR37Row(b, cutoffDate, utilMode) {
 
 function getR37Totals() {
   const cutoff = $('r37_cutoff') && $('r37_cutoff').value ? new Date($('r37_cutoff').value) : new Date(todayIso());
-  const utilMode = $('r37_util') ? $('r37_util').value : 'from181';
+  const utilMode = $('r37_util') ? $('r37_util').value : 'fromAvail';
   let revTotal = 0, intTotal = 0, reclaimTotal = 0, overdueCount = 0, unpaidSum = 0;
   r37Bills.forEach(b => {
     const m = computeR37Row(b, cutoff, utilMode);
@@ -6676,7 +6635,7 @@ function renderR37Table() {
   if (!tbody) return;
 
   const cutoff = $('r37_cutoff') && $('r37_cutoff').value ? new Date($('r37_cutoff').value) : new Date(todayIso());
-  const utilMode = $('r37_util') ? $('r37_util').value : 'from181';
+  const utilMode = $('r37_util') ? $('r37_util').value : 'fromAvail';
   const filter = $('r37_filter') ? $('r37_filter').value : 'all';
 
   if (!r37Bills.length) {
@@ -7966,7 +7925,6 @@ function flowRender() {
     if (x.id === 'get' && x.tab === tab) nb.disabled = true;
     nb.onclick = () => { if (x.id === 'post' && x.tab === tab) { exportTallyXMLVoucher(); flowRender(); return; } if (x.tab === tab && (x.id === 'review' || x.id === 'single' || x.id === 'cg')) {  FLOW.seen[x.id] = true; flowRender(); flowNext(); } else flowGo(nowI); };
     $('fsay').innerHTML = x.say;
-    try { guruOnStep(x); } catch (e) {}
   }
 }
 function flowGo(i) {
@@ -8147,15 +8105,15 @@ function rcmPick(id, text) {
 }
 const RCM_ANS = {};
 
-// Guru: the checker's answers, said in plain words. Built-in rules only, offline: it never guesses beyond them.
+// RCM guide: the checker's answers, said in plain words. Built-in rules only, offline: it never guesses beyond them.
 const rcmEsc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function rcmChat(text) {
   const box = $('rcm_chat'); if (!box) return;
   const t = String(text != null ? text : (($('rcm_ask') || {}).value || '')).trim();
   if (t.length < 3) { box.innerHTML = ''; return; }
   const me = `<div class="me">${rcmEsc(t)}</div>`;
-  const say = (h, extra) => `<div class="mu"><div class="av">G</div><div class="bub"><span class="nm">Guru</span>${h}${extra || ''}</div></div>`;
-  const foot = '<div class="ft">Guru answers from the reverse charge rules built into ITC Desk (works offline). If a bill is not covered, it says so instead of guessing.</div>';
+  const say = (h, extra) => `<div class="mu"><div class="av">R</div><div class="bub"><span class="nm">RCM guide</span>${h}${extra || ''}</div></div>`;
+  const foot = '<div class="ft">The RCM guide answers from the reverse charge rules built into ITC Desk (works offline). If a bill is not covered, it says so instead of guessing.</div>';
   const c = RCM_CASES.find(x => x.id === $('rcm_case').value);
   if (!c) { box.innerHTML = me + say("I don't have a reverse charge rule for that. If the bill is not one of the cases under <a href='#' onclick='rcmShowAll();return false'>All reverse charge cases</a>, it is a normal bill: a registered supplier charges GST on it, and you take the credit as usual. Try other words, such as <i>rent</i>, <i>freight</i>, <i>advocate</i> or <i>security</i>.") + foot; return; }
   const a = RCM_ANS;
@@ -8175,139 +8133,6 @@ function rcmChat(text) {
   box.innerHTML = me + say(`${h}${lead}<div style="margin-top:4px">${d.w || ''}</div>`, `<div class="tl"><b>${tally}</b><br><span class="hint">Rule: ${rcmEsc(c.src)}</span></div>${rcmHowHtml(d.v, true)}<div class="opts"><button onclick="rcmRestart()">Change an answer</button></div>`) + foot;
 }
 
-/* ---------- Guru: reacts to what happens on screen, and answers typed questions ----------
-   Text only. Answers come from (1) what ITC Desk itself knows about this month, (2) the built-in reverse charge rules,
-   (3) the ICAI notes built in, and (4) the assistant model on this computer when ITC assistant.bat is running.
-   Nothing is sent to the internet. */
-const GURU = { log: [], lastStep: '', lastNote: '', busy: false };
-const guruTxt = h => String(h).replace(/<div class="opts">[\s\S]*?<\/div>/g, '').replace(/<[^>]+>/g, ' ').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/\s+/g, ' ').replace(/ ([.,:;?!])/g, '$1').trim();
-function guruPush(html, kind, tag) {
-  const log = $('guru_log'); if (!log) return null;
-  const d = document.createElement('div'); d.className = kind || 'g';
-  d.innerHTML = (kind === 'u' ? '' : tag ? `<span class="tag">${rcmEsc(tag)}</span>` : '') + html;
-  log.appendChild(d); log.scrollTop = log.scrollHeight;
-  if ($('guru_pane').hidden && /live/.test(kind || '')) document.querySelectorAll('.guru-link').forEach(b => b.classList.add('has-note'));
-  return d;
-}
-document.addEventListener('keydown', e => { if (e.altKey && !e.ctrlKey && (e.key === 'g' || e.key === 'G')) { e.preventDefault(); guruOpen(); } else if (e.key === 'Escape' && $('guru_pane') && !$('guru_pane').hidden) guruOpen(false); });
-function guruOpen(v) {
-  const p = $('guru_pane'); const open = v != null ? v : p.hidden;
-  p.hidden = !open;
-  document.querySelectorAll('.guru-link').forEach(b => b.classList.remove('has-note'));
-  if (open) { if (!$('guru_log').children.length) guruHello(); guruChips(); setTimeout(() => $('guru_q').focus(), 50); }
-}
-function guruHello() {
-  guruPush('Namaskara! I\'m Guru. I keep an eye on this month\'s working and tell you what to do next. Ask me anything about the steps, a difference you can\'t trace, or whether a bill is reverse charge. I only answer from what ITC Desk has and the rules built in; if I don\'t know, I\'ll say so.');
-  guruAsk('what next', true);
-}
-function guruChips() {
-  const c = []; c.push(['What next?', 'what next']);
-  if (importedRows.length) c.push(['Explain the reversal', 'explain the reversal']);
-  if (importedRows.length && typeof flowLedgersToCheck === 'function' && flowLedgersToCheck()) c.push(['Ledgers to check', 'which ledgers to check']);
-  c.push(['Is it RCM?', 'rcm']);
-  $('guru_chips').innerHTML = c.map(([l, q]) => `<button onclick="guruAsk('${q}')">${l}</button>`).join('');
-}
-// Live reactions: a new step on the path, and warnings the tool shows
-function guruOnStep(st) {
-  if (!st || st.id + st.say === GURU.lastStep) return;
-  const first = !GURU.lastStep; GURU.lastStep = st.id + st.say;
-  if (first) return;
-  guruPush(guruTxt(st.say).replace(/^Step (\d), [^:]+:\s*(.)/, (m, n, c) => `On to step ${n}. ${c.toUpperCase()}`), 'g live', 'Next');
-}
-function guruOnNote(msg) {
-  if (!msg || msg === GURU.lastNote || !/not|refus|error|wrong|differ|missing|check|skipp|failed|cannot|can't/i.test(msg)) return;
-  GURU.lastNote = msg;
-  guruPush(rcmEsc(msg) + guruHint(msg), 'g live', 'I noticed');
-}
-function guruHint(m) {
-  if (/not xml|not.*xml|tally replied/i.test(m)) return '<br><b>Try:</b> check that TallyPrime is open with the company loaded, and that ITC Desk.bat is running. Then click Find Tally again.';
-  if (/month|period/i.test(m) && /wrong|match|refus/i.test(m)) return '<br><b>Try:</b> in Tally, change the period to the whole month (Alt+F2), export again and drop the new file.';
-  if (/company|gstin/i.test(m)) return '<br><b>Try:</b> this file is for another client. Clear all, or drop the right client\'s file.';
-  return '';
-}
-// What ITC Desk knows about the month on screen, in a few lines (also given to the assistant model)
-function guruFacts() {
-  const c = window._calc1 || {}, f = [];
-  const nm = ($('meta_name') || {}).value, per = $('meta_period') ? $('meta_period').selectedOptions[0]?.textContent : '';
-  if (!importedRows.length) return 'No month is loaded yet.';
-  f.push(`Client: ${nm || 'not named'}; month: ${per || 'not set'}; ${importedRows.length} bills.`);
-  if (c.T != null) f.push(`Total ITC (T) Rs ${fmt(c.T)}; non-business T1 Rs ${fmt(c.T1 || 0)}; exempt-only T2 Rs ${fmt(c.T2 || 0)}; blocked T3 Rs ${fmt(c.T3 || 0)}; taxable-only T4 Rs ${fmt(c.T4 || 0)}; common C2 Rs ${fmt(c.C2 || 0)}.`);
-  if (c.F != null) f.push(`Turnover: exempt E Rs ${fmt(c.E || 0)} out of total F Rs ${fmt(c.F || 0)}${c.F ? ' (' + ((c.E || 0) / c.F * 100).toFixed(2) + '% exempt)' : ''}.`);
-  if (c.rev4B1 != null) f.push(`Reversal for GSTR-3B 4(B)(1): Rs ${fmt(c.rev4B1)}.`);
-  const chk = typeof flowLedgersToCheck === 'function' ? flowLedgersToCheck() : 0; if (chk) f.push(`${chk} ledger(s) marked Check.`);
-  const dn = importedRows.filter(r => r.dn).length; if (dn) f.push(`${dn} debit note row(s) reduce the credit.`);
-  return f.join('\n');
-}
-// Answers ITC Desk can give by itself, without any model
-function guruBuiltIn(q) {
-  const t = q.toLowerCase();
-  if (/what next|next step|what (do|should) i do|where (do|should) i start|^next$|help me start/.test(t)) {
-    const st = flowSteps(), i = st.findIndex(x => x.need && !x.done);
-    if (i === -1) return importedRows.length ? 'Everything is done for this client and month. Click <b>Save backup</b> to keep the work, then <b>Clear all</b> before the next client.' : null;
-    return guruTxt(st[i].say).replace(/^Step (\d), ([^:]+):\s*(.)/, (m, n, l, c) => `<b>Step ${n} of 5, ${l}:</b> ${c.toUpperCase()}`) + ` <a href="#" onclick="flowGo(${i});return false">Take me there</a>`;
-  }
-  if (/explain (the )?(reversal|working|figure)|how (is|was) (the )?(reversal|figure)|why (this|the) reversal/.test(t)) {
-    const c = window._calc1; if (!importedRows.length || !c) return 'Load a month first (step 1); then I can walk you through the figure.';
-    return `Here is how this month works out.<br>All the GST on bills (T) is ₹ ${fmt(c.T)}. Out of that, ₹ ${fmt((c.T1 || 0) + (c.T2 || 0) + (c.T3 || 0))} can never be claimed (personal, exempt-only or blocked), and ₹ ${fmt(c.T4 || 0)} is fully yours (taxable-only).<br>The rest, ₹ ${fmt(c.C2 || 0)}, is common credit. It is shared in the ratio of exempt sales to total sales: ₹ ${fmt(c.E || 0)} ÷ ₹ ${fmt(c.F || 0)}${c.F ? ' = ' + ((c.E || 0) / c.F * 100).toFixed(2) + '%' : ''}.<br>So the reversal for GSTR-3B Table 4(B)(1) is <b>₹ ${fmt(c.rev4B1 || 0)}</b>.`;
-  }
-  if (/which ledger|ledgers? to check|marked check/.test(t)) {
-    const n = typeof flowLedgersToCheck === 'function' ? flowLedgersToCheck() : 0;
-    return n ? `${n} ledger${n > 1 ? 's are' : ' is'} marked <b>Check</b> in the ledger-wise summary on the Review tab. Read the reason beside each, then pick the bucket that matches how the purchase is used. Your choice is remembered for this client. <a href="#" onclick="flowGo(1);return false">Show me</a>` : (importedRows.length ? 'No ledger needs checking this month.' : 'Load a month first; then I\'ll list the doubtful ledgers.');
-  }
-  if (/debit note|difference|differ|doesn.?t match|not matching|mismatch|tally shows/.test(t)) {
-    const dn = importedRows.filter(r => r.dn);
-    return (dn.length ? `This month has ${dn.length} debit note row(s) (purchase returns). ITC Desk takes them off the credit, as GSTR-3B Table 4(A) does, but Tally's Purchase Register shows purchases only. That is the most common reason for a gap: see the yellow note under the ledger in the summary.<br>` : '') +
-      'Other usual reasons: a reverse charge mark on a payment without the party\'s GST details (Tally leaves it out of GSTR-3B; ITC Desk names it in the ledger summary), a bill dated in another month, a ledger not marked GST in Tally, or a credit already reversed in Tally (Table 4(B)(1)), which the Vouchers tab nets off. Compare ledger by ledger: the ledger-wise summary shows each total.';
-  }
-  if (/nature view|return view|export.*3b|3b.*export|how.*export/.test(t)) return 'In Tally, open GSTR-3B for the whole month. Keep <b>Return View</b> (if the screen says Nature View, press <b>Ctrl+H</b> and pick Return View), press <b>Alt+F5</b> for Detailed, then <b>Alt+E &gt; Export &gt; Excel</b>. Drop that file here.';
-  if (/how.*(forward charge|fcm)|(forward charge|fcm).*(tally|portal|how)/.test(t)) return RCM_HOW.fcm.t + '.<br><b>Tally:</b> ' + RCM_HOW.fcm.tally.join(' ') + '<br><b>Portal:</b> ' + RCM_HOW.fcm.portal.join(' ');
-  if (/how.*(reverse charge|rcm)|(reverse charge|rcm).*(in tally|portal|how|enter it|3b)/.test(t)) return RCM_HOW.rcm.t + '.<br><b>Tally:</b> ' + RCM_HOW.rcm.tally.join(' ') + '<br><b>Portal:</b> ' + RCM_HOW.rcm.portal.join(' ');
-  if (/^(rcm|reverse charge|is it rcm\??)$/.test(t)) return 'Tell me the bill in plain words, for example <i>rent paid to unregistered landlord for godown</i> or <i>lorry freight</i>, and I\'ll work it out.';
-  // a bill described in plain words: use the reverse charge rules
-  const words = t.split(/[^a-z0-9-]+/).filter(w => w.length > 1);
-  const hit = Object.entries(RCM_KEYS).map(([id, k]) => [id, words.filter(w => k.split(' ').includes(w)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1])[0];
-  if (hit && (/rcm|reverse|who pays|gst on|payable|bill|rent|fees|freight|charges|paid/.test(t) || hit[1] > 1)) {
-    showTab(7); $('rcm_ask').value = q; rcmAsk(q); rcmChat(q);
-    const out = guruTxt($('rcm_chat').innerHTML.split('<div class="ft">')[0]).replace(/^.*?Guru\s*/, '');
-    return rcmEsc(out) + ' <span class="src">Opened the RCM guide, where you can answer the questions.</span>';
-  }
-  return null;
-}
-function guruKbHtml(q) {
-  const hits = typeof kbSearch === 'function' ? kbSearch(q, 2) : [];
-  if (!hits.length) return '';
-  return hits.map(h => `${rcmEsc(h.text.slice(0, 420))}${h.text.length > 420 ? '…' : ''}<span class="src">ICAI ${rcmEsc(h.label)}</span>`).join('<br><br>');
-}
-const GURU_RULES = `You are Guru, the helper inside ITC Desk, a tool an Indian CA office uses for GST input tax credit reversal (Rules 42, 43, 37 of the CGST Rules) from TallyPrime.
-Who reads you: office staff, not CAs. Speak in simple, warm English, like a patient senior colleague. Short sentences. At most 120 words.
-Rules: answer only from the facts and passages given; never invent figures, dates or section numbers. If the answer is not in them, say plainly "I'm not sure" and suggest who to ask (the CA) or which tab to check. Use ₹ for amounts. Do not give legal opinions; point to the rule. No greetings, no sign-offs.`;
-async function guruModel(q, el) {
-  const c = aiCfg(); if (!aiUrlAllowed(c.url)) throw new Error('blocked');
-  const refs = typeof kbSearch === 'function' ? kbSearch(q, 3) : [];
-  const user = `This month in ITC Desk:\n${guruFacts()}\n\n${refs.length ? 'Reference passages (ICAI):\n' + refs.map(x => `[ICAI ${x.label}] ${x.text.slice(0, 900)}`).join('\n') + '\n\n' : ''}Question from staff: ${q}`;
-  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 90000);
-  try {
-    const out = await aiStream({ model: c.model || 'local', temperature: 0.2, stream: true, max_tokens: 320, messages: [{ role: 'system', content: GURU_RULES }, { role: 'user', content: user }] }, ctl.signal,
-      (n, txt) => { el.innerHTML = '<span class="tag">Guru</span>' + rcmEsc(txt.replace(/<think>[\s\S]*?(<\/think>|$)/g, '')).replace(/\n/g, '<br>'); $('guru_log').scrollTop = 1e9; });
-    const clean = out.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
-    el.innerHTML = '<span class="tag">Guru</span>' + rcmEsc(clean || "I'm not sure.").replace(/\n/g, '<br>') + (refs.length ? `<span class="src">From ITC Desk's figures${refs.length ? ' and ICAI ' + refs.map(r => rcmEsc(r.label)).join(', ') : ''}. The assistant model on this computer wrote this answer: check it before relying on it.</span>` : '<span class="src">The assistant model on this computer wrote this answer: check it before relying on it.</span>');
-  } finally { clearTimeout(to); }
-}
-async function guruAsk(q, quiet) {
-  q = String(q || '').trim(); if (!q || GURU.busy) return;
-  if (!quiet) { guruPush(rcmEsc(q), 'u'); $('guru_q').value = ''; }
-  const b = guruBuiltIn(q);
-  if (b) { guruPush(b, 'g', 'Guru'); guruChips(); return; }
-  GURU.busy = true; const el = guruPush('Thinking…', 'g', 'Guru');
-  try {
-    await guruModel(q, el); $('guru_mode').textContent = 'Assistant on this computer · offline';
-  } catch (e) {
-    const kb = guruKbHtml(q);
-    $('guru_mode').textContent = 'Built-in rules · offline';
-    el.innerHTML = '<span class="tag">Guru</span>' + (kb ? 'Here is what the ICAI notes built into ITC Desk say on that:<br>' + kb : "I don't have an answer for that in the rules built into ITC Desk. Ask your CA, or try other words.") +
-      '<span class="src">For answers in your own words, double-click <b>ITC assistant.bat</b> (a small model on this PC; nothing goes online) and ask again.</span>';
-  } finally { GURU.busy = false; guruChips(); }
-}
 function rcmRestart() { for (const k in RCM_ANS) delete RCM_ANS[k]; rcmRender(false); }
 
 // How to enter each answer, in Tally (TallyPrime 3.0 and later, which includes 6.x) and on the GST portal
