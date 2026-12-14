@@ -3904,7 +3904,7 @@ function savePdfReport() {
   } else {
     const rows = [['T', 'Total ITC on inputs and input services', c.T, ''], ['T1', 'Used only for non-business purposes', c.T1, ''], ['T2', 'Used only for exempt supplies', c.T2, ''], ['T3', 'Blocked under section 17(5)', c.T3, ''],
       ['C1', 'Credit before taxable-only', c.C1, 'T − (T1 + T2 + T3)'], ['T4', 'Used only for taxable and zero-rated supplies', c.T4, ''], ['C2', 'Common credit', c.C2, 'C1 − T4'],
-      ['E', 'Exempt turnover', c.E, '3.1(c) + 3.1(e) + section 17(3) items'], ['F', 'Total turnover in the State', c.F, '3.1(a) + (b) + (c) + (e)'], ['E ÷ F', 'Exempt share', null, c.F ? pc(c.ratio) : 'No turnover']]
+      ['E', 'Exempt turnover', c.E, '3.1(c) + 3.1(e) + section 17(3) items'], ['F', 'Total turnover in the State', c.F, '3.1(a) + (b) + (c) + (e) + section 17(3) items'], ['E ÷ F', 'Exempt share', null, c.F ? pc(c.ratio) : 'No turnover']]
       .concat(c.isBank ? [] : [['D1', 'Rule 42 reversal', c.D1, 'C2 × E ÷ F'], ['D2', '5% for non-business use', c.D2, M.d2 ? 'C2 × 5%' : 'Not applied'], ['Te', 'Rule 43 reversal', c.Te, 'Tm (₹ ' + money(c.Tm) + ') × E ÷ F']]);
     content.push(box([{ text: 'Reversal to report in GSTR-3B Table 4(B)(1)', fontSize: 9 }, { text: c.blocked ? 'Not worked out' : '₹ ' + money(c.rev4B1), fontSize: 20, bold: true, margin: [0, 2, 0, 2] },
       { text: c.blocked ? (M.notes[0] || '') : `T1 + T2 + T3 ₹ ${money(c.T1 + c.T2 + c.T3)} + D1 + D2 ₹ ${money(c.D1 + c.D2)} + Te ₹ ${money(c.Te)}. Net ITC, Table 4(C): ₹ ${money(c.net4C)}`, fontSize: 8.5 }]));
@@ -4068,7 +4068,7 @@ function printReport() {
     const lines = [
       ['T', 'Total ITC on inputs and input services', c.T, ''], ['T1', 'Used only for non-business purposes', c.T1, ''], ['T2', 'Used only for exempt supplies', c.T2, ''], ['T3', 'Blocked under section 17(5)', c.T3, ''],
       ['C1', 'Credit before taxable-only', c.C1, 'T − (T1 + T2 + T3)'], ['T4', 'Used only for taxable and zero-rated supplies', c.T4, ''], ['C2', 'Common credit', c.C2, 'C1 − T4'],
-      ['E', 'Exempt turnover', c.E, '3.1(c) + 3.1(e) + section 17(3) items'], ['F', 'Total turnover in the State', c.F, '3.1(a) + (b) + (c) + (e)'],
+      ['E', 'Exempt turnover', c.E, '3.1(c) + 3.1(e) + section 17(3) items'], ['F', 'Total turnover in the State', c.F, '3.1(a) + (b) + (c) + (e) + section 17(3) items'],
       ['E ÷ F', 'Exempt share', null, c.F ? (c.ratio * 100).toFixed(2) + '%' : 'No turnover']
     ].concat(c.isBank ? [] : [['D1', 'Rule 42 reversal', c.D1, 'C2 × E ÷ F'], ['D2', '5% for non-business use', c.D2, M.d2 ? 'C2 × 5%' : 'Not applied'], ['Te', 'Rule 43 reversal', c.Te, 'Tm (₹ ' + money(c.Tm) + ') × E ÷ F']].concat(c.Tie ? [['Tie', 'Rule 43 change of use', c.Tie, '5% per quarter or part (proviso to Rule 43(1)(c))']] : []));
     const hr = c.headRows || [];
