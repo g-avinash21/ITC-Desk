@@ -2829,15 +2829,6 @@ async function aiTest() {
     aiStatus('Connected: ' + (c.model || names[0] || 'model ready') + '.', 'ok');
   } catch (e) { aiStatus(aiErr(e, c.url), 'bad'); }
 }
-async function aiQuietCheck() {
-  const c = aiCfg();
-  if (!aiUrlAllowed(c.url)) return;
-  try {
-    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 2500);
-    await aiFetch('/v1/models', null, ctl.signal);
-    aiStatus('Connected. Import a month, then click Suggest buckets.', 'ok');
-  } catch (e) { aiStatus('Not running. Double-click "ITC assistant.bat", wait for "listening on", then click Test.'); }
-}
 function aiStop() { if (aiAbort) aiAbort.abort(); }
 
 function aiLedgerFacts(scope) {
@@ -4837,9 +4828,15 @@ function parseTallyXML(xmlText, fileName) {
     const doc = parser.parseFromString(xmlSafe(xmlText), 'text/xml');
     const vchs = Array.from(doc.getElementsByTagName('VOUCHER'));
     if (!vchs.length) return;
+    // Voucher types defined in the file (exported with the masters): a type's parent, e.g. "Purchase Return" under Debit Note
+    const vtParent = {};
+    Array.from(doc.getElementsByTagName('VOUCHERTYPE')).forEach(t => { const n = (t.getAttribute('NAME') || '').trim().toLowerCase(), p = (t.getElementsByTagName('PARENT')[0]?.textContent || '').trim().toLowerCase(); if (n && p) vtParent[n] = p; });
     vchs.forEach(v => {
-      const vType = (v.getAttribute('VCHTYPE') || v.getElementsByTagName('VOUCHERTYPENAME')[0]?.textContent || '').toLowerCase();
-      if (vType && !vType.includes('purchase') && !vType.includes('journal') && !vType.includes('payment')) return;
+      const vName = (v.getAttribute('VCHTYPE') || v.getElementsByTagName('VOUCHERTYPENAME')[0]?.textContent || '').trim().toLowerCase();
+      const vType = vtParent[vName] || vName;
+      // A debit note (purchase return, or a supplier's credit note entered as a debit note) reduces the credit
+      const isDN = /debit\s*note|purchase\s*return/.test(vType);
+      if (vType && !isDN && !vType.includes('purchase') && !vType.includes('journal') && !vType.includes('payment')) return;
       if (/yes/i.test(v.getElementsByTagName('ISCANCELLED')[0]?.textContent || '') || /yes/i.test(v.getElementsByTagName('ISOPTIONAL')[0]?.textContent || '')) return;
       const adj = v.getElementsByTagName('TAXADJUSTMENT')[0]?.textContent || '';
       if (/reversal of input tax/i.test(adj)) return;
@@ -4852,7 +4849,8 @@ function parseTallyXML(xmlText, fileName) {
       entries.forEach(en => {
         const lName = (en.getElementsByTagName('LEDGERNAME')[0]?.textContent || '').trim();
         const signed = cleanNum(en.getElementsByTagName('AMOUNT')[0]?.textContent || 0), amt = Math.abs(signed);
-        if (!lName || !amt || signed > 0) return; // input tax and the purchase are debits (negative in Tally's XML)
+        // input tax and the purchase are debits (negative in Tally's XML); on a debit note they are credits
+        if (!lName || !amt || (isDN ? signed < 0 : signed > 0)) return;
         const low = lName.toLowerCase();
         const tax = !/output|payable|liabilit/.test(low);
         if (!tax && /gst|integrated\s*tax|central\s*tax|state\s*(\/\s*ut\s*)?tax|\but\s*tax/.test(low)) return; // output tax: neither credit nor a purchase
@@ -4866,15 +4864,17 @@ function parseTallyXML(xmlText, fileName) {
       });
       if (vType.includes('payment') && !expLedger) return; // paying GST itself, not a purchase
       if (igst + cgst + sgst > 0) {
+        const sg = isDN ? -1 : 1;
         importedRows.push({
           date,
           party,
           ledger: expLedger || party,
-          taxable,
-          igst,
-          cgst,
-          sgst,
+          taxable: sg * taxable || 0,
+          igst: sg * igst || 0,
+          cgst: sg * cgst || 0,
+          sgst: sg * sgst || 0,
           in2B: true,
+          dn: isDN || undefined,
           bucket: autoClassifyLedger(expLedger || party)
         });
       }
@@ -4919,6 +4919,7 @@ function applySec164() {
   const next = new Date(due.getFullYear(), due.getMonth() + 1, 20);
   importedRows.forEach(r => {
     if (!r.date || r.src === '2B' && r.in2B === false) return;
+    if (r.dn || (r.igst || 0) + (r.cgst || 0) + (r.sgst || 0) < 0) return;
     const dl = sec164Deadline(r.date); if (!dl) return;
     const itc = Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0));
     if (due > dl) {
@@ -9822,7 +9823,8 @@ window.ITC_LINK_BAT = "@echo off\ntitle ITC Tally link\necho.\necho  ITC Tally l
   try { localStorage.removeItem('r42_master_v2'); } catch (e) {}
   aiLoadCfg(); privRender();
   try { const rt = localStorage.getItem("r42_route"); if (rt && $("rv_" + rt)) importRoute(rt); } catch (e) {}
-  aiQuietCheck();
+  // The assistant is not contacted when the page opens; Test or Suggest buckets checks it
+  aiStatus('Not checked yet. Click Test to check the assistant.');
   kbInit();
   renderImporterTable();
   renderCG();
