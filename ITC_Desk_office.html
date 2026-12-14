@@ -1769,8 +1769,14 @@ function parseCSVOfflineToRows(csvText) {
   });
 }
 
+// One CSV cell: quoted, and text that a spreadsheet would run as a formula (= + - @ at the start) is kept as text
+function csvCell(c) {
+  let s = String(c == null ? '' : c);
+  if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d[\d,]*(\.\d+)?%?$/.test(s)) s = "'" + s;
+  return `"${s.replace(/"/g, '""')}"`;
+}
 function downloadArrayAsCSV(rows, filename) {
-  const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const csv = '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1905,6 +1911,19 @@ function autoClassifyLedger(ledgerName) {
   return 'C2';
 }
 
+// After an edit in a table: re-draw it once the cursor has left the table (re-drawing at once replaced the cell
+// being typed in or clicked, so the next keys or the click were lost)
+function redrawWhenLeft(id, draw) {
+  setTimeout(() => {
+    const t = $(id);
+    if (!t || !t.contains(document.activeElement)) { draw(); return; }
+    if (t._redrawPending) return;
+    t._redrawPending = true;
+    t.addEventListener('focusout', function h() { setTimeout(() => { if (t.contains(document.activeElement)) return; t.removeEventListener('focusout', h); t._redrawPending = false; draw(); }, 0); });
+  }, 0);
+}
+function impEdited() { pushImportToCalculator(false); redrawWhenLeft('impBody', renderImporterTable); }
+function r37Edited() { redrawWhenLeft('r37Body', renderR37Table); }
 function renderImporterTable() {
   const tbody = $('impBody');
   const tfoot = $('impFoot');
@@ -1940,13 +1959,13 @@ function renderImporterTable() {
     shown++;
     return `
       <tr style="${r.in2B === false ? 'opacity:0.65' : ''}">
-        <td><input type="text" value="${fmtDate(r.date)}" placeholder="dd-mm-yyyy" style="min-width:112px" onchange="importedRows[${i}].date=normDate(this.value);this.value=fmtDate(importedRows[${i}].date);renderImporterTable();pushImportToCalculator(false)"></td>
-        <td><input type="text" value="${(r.party || '').replace(/"/g, '&quot;')}" style="min-width:150px" oninput="importedRows[${i}].party=this.value"></td>
-        <td><input type="text" value="${(r.ledger || '').replace(/"/g, '&quot;')}" style="min-width:190px;font-weight:600" oninput="importedRows[${i}].ledger=this.value;importedRows[${i}].bucket=autoClassifyLedger(this.value);renderImporterTable();pushImportToCalculator(false)"></td>
-        <td><input type="number" value="${r.taxable || 0}" style="min-width:95px" oninput="importedRows[${i}].taxable=parseFloat(this.value)||0;renderImporterTable();pushImportToCalculator(false)"></td>
-        <td><input type="number" value="${r.igst || 0}" style="min-width:82px" oninput="importedRows[${i}].igst=parseFloat(this.value)||0;renderImporterTable();pushImportToCalculator(false)"></td>
-        <td><input type="number" value="${r.cgst || 0}" style="min-width:82px" oninput="importedRows[${i}].cgst=parseFloat(this.value)||0;renderImporterTable();pushImportToCalculator(false)"></td>
-        <td><input type="number" value="${r.sgst || 0}" style="min-width:82px" oninput="importedRows[${i}].sgst=parseFloat(this.value)||0;renderImporterTable();pushImportToCalculator(false)"></td>
+        <td><input type="text" value="${escA(fmtDate(r.date))}" placeholder="dd-mm-yyyy" style="min-width:112px" onchange="importedRows[${i}].date=normDate(this.value);this.value=fmtDate(importedRows[${i}].date);impEdited()"></td>
+        <td><input type="text" value="${escA(r.party || '')}" style="min-width:150px" oninput="importedRows[${i}].party=this.value"></td>
+        <td><input type="text" value="${escA(r.ledger || '')}" style="min-width:190px;font-weight:600" oninput="importedRows[${i}].ledger=this.value" onchange="importedRows[${i}].bucket=autoClassifyLedger(this.value);impEdited()"></td>
+        <td><input type="number" value="${r.taxable || 0}" style="min-width:95px" oninput="importedRows[${i}].taxable=parseFloat(this.value)||0" onchange="impEdited()"></td>
+        <td><input type="number" value="${r.igst || 0}" style="min-width:82px" oninput="importedRows[${i}].igst=parseFloat(this.value)||0" onchange="impEdited()"></td>
+        <td><input type="number" value="${r.cgst || 0}" style="min-width:82px" oninput="importedRows[${i}].cgst=parseFloat(this.value)||0" onchange="impEdited()"></td>
+        <td><input type="number" value="${r.sgst || 0}" style="min-width:82px" oninput="importedRows[${i}].sgst=parseFloat(this.value)||0" onchange="impEdited()"></td>
         <td><b>${fmt(tot)}</b></td>
         <td>
           <select onchange="importedRows[${i}].in2B=(this.value==='yes');if(this.value==='yes')importedRows[${i}].barred=false;renderImporterTable();pushImportToCalculator(false)" style="min-width:136px">
@@ -2052,8 +2071,8 @@ function renderLedgerSummary() {
         const o = g[k], bs = Object.keys(o.buckets), cur = bs.length === 1 ? bs[0] : '';
         // Bills on which no GST was charged: shown for completeness, with nothing to decide
 const heldWhy = o => `<b>Not counted: ${o.heldN} reverse charge payment${o.heldN > 1 ? 's' : ''}, tax ₹ ${fmt(o.heldTax)}</b> (${[...new Set(o.heldDates)].slice(0, 4).join(', ')}${o.heldDates.length > 4 ? '…' : ''}). Tally's GSTR-3B leaves ${o.heldN > 1 ? 'them' : 'it'} out, so no credit. In Tally: if it is reverse charge, fill the party details on the payment; if not, remove the reverse charge mark.`;
-        if (/\u0001inelig$/.test(k) && importedRows.some(r => r.inelig && r.eligFix && String(r.ledger || '').trim().toLowerCase() + '\u0001inelig' === k)) return `<tr><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill ${Object.keys(o.buckets)[0]}">${Object.keys(o.buckets)[0]}</span> <span class="hint">counted as eligible</span></td><td class="why"><b>Counted as eligible: you confirmed Tally's "Ineligible ITC" mark is a mistake.</b> The reversal here is worked out as if Tally were correct. Until the ledger and these bills are fixed in Tally, Tally's own GSTR-3B still shows ₹ ${fmt(o.tax)} in 4(B)(1): fix Tally and read the month again, or file 4(B)(1) with ITC Desk's figure. <button class="sm" onclick="eligFixList(${JSON.stringify(String(o.name)).replace(/"/g, '&quot;')})">Download the bills to fix in Tally</button> <button class="sm" style="margin-left:4px" onclick="eligFixSet(${JSON.stringify(String(o.name)).replace(/"/g, '&quot;')}, false)">Undo</button></td>${aiHas ? '<td></td>' : ''}</tr>`;
-        if (/\u0001inelig$/.test(k) && looksTrading(o.name)) return `<tr class="setupbad"><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill T3">T3</span> <span class="hint">as Tally has it</span></td><td class="why"><div class="setupwarn"><b>Tally setup warning: ₹ ${fmt(o.tax)} of credit may be lost.</b> This looks like a purchase ledger for goods you trade, but its bills are marked "Ineligible ITC", so Tally reverses the whole credit in GSTR-3B 4(B)(1). If these goods are sold with GST, the credit is eligible. Fix in Tally:<br>1. Alter this ledger (and its stock items, if GST is set there). In the GST rate details, set <b>Eligible for Input Tax Credit</b> to Yes, in every "Applicable From" row.<br>2. Bills already entered keep their own setting. Open GSTR-3B, drill into these vouchers, select them all and use <b>Set Effective Date</b> (bottom right of that screen) so Tally applies the corrected ledger setting to them. The downloaded list helps you tick them off.<br>Then read the month again. If the goods really are for exempt sales or personal use, leave it as it is.<div style="margin-top:8px"><button class="sm p" onclick="eligFixSet(${JSON.stringify(String(o.name)).replace(/"/g, '&quot;')}, true)">Tally's mark is wrong: count as eligible</button> <span class="hint">Remembered for this client; Undo any time.</span> <button class="sm" onclick="eligFixList(${JSON.stringify(String(o.name)).replace(/"/g, '&quot;')})">Download the bills to fix in Tally</button></div></div></td>${aiHas ? '<td></td>' : ''}</tr>`;
+        if (/\u0001inelig$/.test(k) && importedRows.some(r => r.inelig && r.eligFix && String(r.ledger || '').trim().toLowerCase() + '\u0001inelig' === k)) return `<tr><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill ${Object.keys(o.buckets)[0]}">${Object.keys(o.buckets)[0]}</span> <span class="hint">counted as eligible</span></td><td class="why"><b>Counted as eligible: you confirmed Tally's "Ineligible ITC" mark is a mistake.</b> The reversal here is worked out as if Tally were correct. Until the ledger and these bills are fixed in Tally, Tally's own GSTR-3B still shows ₹ ${fmt(o.tax)} in 4(B)(1): fix Tally and read the month again, or file 4(B)(1) with ITC Desk's figure. <button class="sm" onclick="eligFixList(${escA(JSON.stringify(String(o.name)))})">Download the bills to fix in Tally</button> <button class="sm" style="margin-left:4px" onclick="eligFixSet(${escA(JSON.stringify(String(o.name)))}, false)">Undo</button></td>${aiHas ? '<td></td>' : ''}</tr>`;
+        if (/\u0001inelig$/.test(k) && looksTrading(o.name)) return `<tr class="setupbad"><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill T3">T3</span> <span class="hint">as Tally has it</span></td><td class="why"><div class="setupwarn"><b>Tally setup warning: ₹ ${fmt(o.tax)} of credit may be lost.</b> This looks like a purchase ledger for goods you trade, but its bills are marked "Ineligible ITC", so Tally reverses the whole credit in GSTR-3B 4(B)(1). If these goods are sold with GST, the credit is eligible. Fix in Tally:<br>1. Alter this ledger (and its stock items, if GST is set there). In the GST rate details, set <b>Eligible for Input Tax Credit</b> to Yes, in every "Applicable From" row.<br>2. Bills already entered keep their own setting. Open GSTR-3B, drill into these vouchers, select them all and use <b>Set Effective Date</b> (bottom right of that screen) so Tally applies the corrected ledger setting to them. The downloaded list helps you tick them off.<br>Then read the month again. If the goods really are for exempt sales or personal use, leave it as it is.<div style="margin-top:8px"><button class="sm p" onclick="eligFixSet(${escA(JSON.stringify(String(o.name)))}, true)">Tally's mark is wrong: count as eligible</button> <span class="hint">Remembered for this client; Undo any time.</span> <button class="sm" onclick="eligFixList(${escA(JSON.stringify(String(o.name)))})">Download the bills to fix in Tally</button></div></div></td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (/\u0001inelig$/.test(k)) return `<tr class="notax"><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill T3">T3</span> <span class="hint">fixed</span></td><td class="why">Marked "Ineligible ITC" on the bill in Tally. Tally reverses it itself in GSTR-3B 4(B)(1), so it stays T3 and is left out of ITC Desk's journal. Nothing to do.</td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (o.allNoTax && o.heldN === o.n) return `<tr class="notax"><td>${esc(o.name)}</td><td>${o.n}</td><td>0.00</td><td><span class="pill T3">Check</span> <span class="hint">Not counted</span></td><td class="why">${heldWhy(o)}</td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (o.allNoTax) return `<tr class="notax"><td>${esc(o.name)}</td><td>${o.n}</td><td>0.00</td><td><span class="hint">No GST on these bills</span></td><td class="why"><b>No input tax credit, so nothing to reverse.</b> These purchases (₹ ${fmt(o.val)}) carry no GST: exempt or nil-rated goods, or goods bought from a supplier who does not charge GST. They are listed only so the purchases agree with Tally's Purchase Register. Rule 42 is worked out on credit taken, so they do not change the reversal. If GST was in fact charged on any of these bills, the tax ledger is missing from the voucher in Tally: correct the voucher there.</td>${aiHas ? '<td></td>' : ''}</tr>`;
@@ -2397,6 +2416,8 @@ function resetAllLedgers() {
 const SHORT_MONTHS = ['apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec', 'jan', 'feb', 'mar'];
 const CAL_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 // Dates are shown as dd-mm-yyyy everywhere; inside the tool they are kept as yyyy-mm-dd
+// Today's date on this PC as yyyy-mm-dd (toISOString gives the UTC date, a day behind in India before 5:30 a.m.)
+function todayIso() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function fmtDate(v) {
   if (v === null || v === undefined || v === '') return '';
   let d = v;
@@ -2646,8 +2667,13 @@ function cleanNum(val) {
   if (typeof val === 'number') return isFinite(val) ? val : 0;
   if (!val) return 0;
   const raw = String(val).trim();
-  const n = parseFloat(raw.replace(/[₹,\s]/g, '').replace(/Cr|Dr/gi, ''));
+  let s = raw.replace(/[₹,\s]/g, '').replace(/^(rs\.?|inr)/i, '').replace(/(rs\.?|inr)$/i, '');
+  let neg = false;
+  if (/^\(-\)/.test(s)) { neg = true; s = s.slice(3); }
+  else if (/^\([\d.]+\)(cr|dr)?\.?$/i.test(s)) { neg = true; s = s.replace(/[()]/g, ''); }
+  let n = parseFloat(s.replace(/Cr|Dr/gi, ''));
   if (!isFinite(n)) return 0;
+  if (neg) n = -Math.abs(n);
   // Tally "Cr"/"Dr" balances are magnitudes; a plain negative (credit note / purchase return) keeps its sign
   return /(cr|dr)\.?$/i.test(raw) ? Math.abs(n) : n;
 }
@@ -2695,15 +2721,18 @@ function processUploadedFiles(fileList) {
     if (ext === 'json') {
       const r = new FileReader();
       r.onload = e => { parseGSTJson(e.target.result, file.name); done(); };
+      r.onerror = () => { impNotes.push(`${file.name}: could not be read.`); done(); };
       r.readAsText(file);
     } else if (ext === 'xml') {
       const r = new FileReader();
       r.onload = e => { parseTallyXML(e.target.result, file.name); done(); };
+      r.onerror = () => { impNotes.push(`${file.name}: could not be read.`); done(); };
       r.readAsText(file);
     } else if (ext === 'csv' || ext === 'txt') {
       // CSV / Tally ASCII: own reader, so Indian day-month dates are never read as month-day
       const r = new FileReader();
-      r.onload = e => { parseTallySheetRows(parseCSVOfflineToRows(e.target.result), file.name); done(); };
+      r.onload = e => { try { parseTallySheetRows(parseCSVOfflineToRows(e.target.result), file.name); } catch (err) { impNotes.push(`${file.name}: could not be read (${err.message}).`); } done(); };
+      r.onerror = () => { impNotes.push(`${file.name}: could not be read.`); done(); };
       r.readAsText(file);
     } else {
       if (typeof XLSX === 'undefined') {
@@ -2721,6 +2750,7 @@ function processUploadedFiles(fileList) {
         }
         done();
       };
+      r.onerror = () => { impNotes.push(`${file.name}: could not be read.`); done(); };
       r.readAsArrayBuffer(file);
     }
   });
@@ -3596,7 +3626,7 @@ function exportExcel() {
     const n = k + 2, out = r.in2B === false;
     const tx = out ? S.grey : S.td, nx = out ? S.greyN : S.inp;
     const dm = String(normDate(r.date)).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    put(Bs, 'A' + n, dm ? { t: 'n', v: (Date.UTC(+dm[1], +dm[2] - 1, +dm[3]) - Date.UTC(1899, 11, 30)) / 864e5, z: 'dd-mm-yyyy' } : sv(r.date), out ? S.grey : Object.assign({}, S.td, { alignment: { vertical: 'top', horizontal: 'left' } })); put(Bs, 'B' + n, sv(r.party), tx); put(Bs, 'C' + n, sv(r.ledger), tx);
+    put(Bs, 'A' + n, dm ? { t: 'n', v: (Date.UTC(+dm[1], +dm[2] - 1, +dm[3]) - Date.UTC(1899, 11, 30)) / 864e5, z: 'dd-mm-yyyy' } : sv(r.date), out ? S.grey : Object.assign({}, S.td, { alignment: { vertical: 'top', horizontal: 'left' } })); put(Bs, 'B' + n, sv(r.party), tx); put(Bs, 'C' + n, sv(String(r.ledger == null ? '' : r.ledger).trim()), tx);
     put(Bs, 'D' + n, nv(r.taxable), nx); put(Bs, 'E' + n, nv(r.igst), nx); put(Bs, 'F' + n, nv(r.cgst), nx); put(Bs, 'G' + n, nv(r.sgst), nx);
     put(Bs, 'H' + n, fv(`E${n}+F${n}+G${n}`, (r.igst || 0) + (r.cgst || 0) + (r.sgst || 0)), out ? S.greyN : S.num);
     put(Bs, 'I' + n, sv(out ? 'No' : 'Yes'), out ? S.chk : S.tdC); put(Bs, 'J' + n, sv(r.bucket), out ? S.grey : S.tdC); put(Bs, 'K' + n, sv(r.rcm ? 'Yes' : ''), S.tdC); put(Bs, 'L' + n, sv(String(r.inv || r.docNo || '')), out ? S.grey : S.td);
@@ -3638,14 +3668,14 @@ function exportExcel() {
   add('F', 'F     Total turnover in the State', () => fv(`${R.Fb}+${R.Ad}`, c.F), 'All sales + section 17(3) items', 'f');
   add('R', 'E ÷ F  Exempt share', () => fv(`IF(${R.F}=0,0,${R.E}/${R.F})`, c.ratio, PCT), 'E ÷ F', 'k');
   if (c.isBank) {
-    add('Tsp', 'Tsp  From own registrations, same PAN', () => nv(c.Tsp || 0), 'Not cut by 50% (second proviso to section 17(4))', 'i');
+    add('Tsp', 'Tsp  From own registrations, same PAN', () => Object.assign(nv(c.Tsp || 0), { v: Number(c.Tsp) || 0 }), 'Not cut by 50% (second proviso to section 17(4))', 'i');
     add('REV', 'Reversal for GSTR-3B Table 4(B)(1)', () => fv(`${R.T1}+${R.T3}+MAX(0,${R.T}-${R.T1}-${R.T3}-${R.Tsp})*50%`, c.rev4B1), 'T1 + T3 + 50% of the rest, after Tsp (section 17(4), Rule 38)', 'rev');
   } else {
     add('D1', 'D1   Rule 42 reversal', () => fv(`${R.C2}*${R.R}`, c.D1), 'C2 × E ÷ F', 'f');
     add('D2', 'D2   5% for non-business use', () => fv(M.d2 ? `${R.C2}*5%` : '0', c.D2), M.d2 ? 'C2 × 5%' : 'Not applied', 'f');
-    add('Tm', 'Tm   Monthly credit on common capital goods', () => nv(c.Tm), 'Tc ÷ 60, from the capital goods register', 'i');
+    add('Tm', 'Tm   Monthly credit on common capital goods', () => Object.assign(nv(c.Tm), { v: Number(c.Tm) || 0 }), 'Tc ÷ 60, from the capital goods register', 'i');
     add('Te', 'Te    Rule 43 reversal', () => fv(`${R.Tm}*${R.R}`, c.Te), 'Tm × E ÷ F', 'f');
-    add('Tie', 'Tie   Rule 43 change of use, this period', () => nv(c.Tie || 0), '5% per quarter or part, month of the switch (proviso to Rule 43(1)(c))', 'i');
+    add('Tie', 'Tie   Rule 43 change of use, this period', () => Object.assign(nv(c.Tie || 0), { v: Number(c.Tie) || 0 }), '5% per quarter or part, month of the switch (proviso to Rule 43(1)(c))', 'i');
     add('REV', 'Reversal for GSTR-3B Table 4(B)(1)', () => fv(`${R.T1}+${R.T2}+${R.T3}+${R.D1}+${R.D2}+${R.Te}+${R.Tie}`, c.rev4B1), 'T1 + T2 + T3 + D1 + D2 + Te + Tie', 'rev');
   }
   add('NET', 'Net ITC for Table 4(C)', () => fv(`${R.T}-${R.REV}`, c.net4C), 'T − reversal', 'tot');
@@ -3680,9 +3710,12 @@ function exportExcel() {
     const n = hs + 1 + j; HR[key] = n;
     const role = key === 'REV' ? 'rev' : key === 'NET' ? 'tot' : key === 'C2' ? 'k' : '';
     put(ws, 'A' + n, sv(lab), role === 'rev' ? S.revL : role === 'tot' ? S.totL : role === 'k' ? S.tdB : S.td);
+    let rowEx = 0;
     HC.forEach((col, i) => {
       const h = hr[i] || {};
       let cell, st = role === 'rev' ? S.revN : role === 'tot' ? S.totN : role === 'k' ? S.key : S.num;
+      rowEx += ['T', 'T1', 'T2', 'T3', 'T4'].includes(key) ? (linked && HB[i] ? jsSum(key === 'T' ? '' : key, HK[i]) : c.headSplit ? headVal(key, i) : 0)
+        : ({ C2: h.c2h, D1: h.d1h, D2: h.d2h, Te: h.teh, Tsp: h.tsph, REV: h.rev4b1_h, NET: h.net_h })[key] || 0;
       if (['T', 'T1', 'T2', 'T3', 'T4'].includes(key)) {
         if (linked && HB[i]) cell = fv(billsSum(HB[i], key === 'T' ? '' : key), jsSum(key === 'T' ? '' : key, HK[i]));
         else { cell = nv(c.headSplit ? headVal(key, i) : 0); st = S.inp; }
@@ -3690,13 +3723,13 @@ function exportExcel() {
       else if (key === 'C2') cell = fv(`${col}${HR.T}-${col}${HR.T1}-${col}${HR.T2}-${col}${HR.T3}-${col}${HR.T4}`, h.c2h);
       else if (key === 'D1') cell = fv(`${col}${HR.C2}*${R.R}`, h.d1h);
       else if (key === 'D2') cell = fv(M.d2 ? `${col}${HR.C2}*5%` : '0', h.d2h);
-      else if (key === 'Te') { cell = nv(h.teh); st = S.inp; }
-      else if (key === 'Tsp') { cell = nv(h.tsph || 0); st = S.inp; }
+      else if (key === 'Te') { cell = Object.assign(nv(h.teh), { v: Number(h.teh) || 0 }); st = S.inp; }
+      else if (key === 'Tsp') { cell = Object.assign(nv(h.tsph || 0), { v: Number(h.tsph) || 0 }); st = S.inp; }
       else if (key === 'REV') cell = c.isBank ? fv(`${col}${HR.T1}+${col}${HR.T3}+MAX(0,${col}${HR.T}-${col}${HR.T1}-${col}${HR.T3}-${col}${HR.Tsp})*50%`, h.rev4b1_h) : fv(`${col}${HR.T1}+${col}${HR.T2}+${col}${HR.T3}+${col}${HR.D1}+${col}${HR.D2}+${col}${HR.Te}`, h.rev4b1_h);
       else if (key === 'NET') cell = fv(`${col}${HR.T}-${col}${HR.REV}`, h.net_h);
       put(ws, col + n, cell, st);
     });
-    const rowTot = HC.reduce((a, col) => a + (ws[col + n].v || 0), 0);
+    const rowTot = rowEx;
     put(ws, 'F' + n, fv(`SUM(B${n}:E${n})`, rowTot), role === 'rev' ? S.revN : role === 'tot' ? S.totN : S.key);
   });
   last = hs + lines.length;
@@ -3731,7 +3764,7 @@ function exportExcel() {
   Lh.forEach((h, i) => { const col = String.fromCharCode(65 + i); Lw[col + '1'].s = i === 1 || i === 2 ? S.thR : i === 3 || i === 4 ? S.thC : S.th; });
   M.ledgers.forEach((o, j) => {
     const n = j + 2;
-    put(Lw, 'A' + n, sv(o.name), S.tdB);
+    put(Lw, 'A' + n, sv(String(o.name == null ? '' : o.name).trim()), S.tdB);
     put(Lw, 'B' + n, M.bills.length ? { t: 'n', f: `SUMPRODUCT(--(${rng('C')}=A${n}))`, v: o.n, z: '0' } : { t: 'n', v: o.n, z: '0' }, S.num);
     put(Lw, 'C' + n, M.bills.length ? fv(`SUMPRODUCT((${rng('C')}=A${n})*(${rng('I')}="Yes")*${rng('H')})`, o.itc) : nv(o.itc), S.num);
     put(Lw, 'D' + n, sv(o.bucket), S.tdC); put(Lw, 'E' + n, sv(o.check ? 'Check' : ''), S.chk);
@@ -4019,8 +4052,11 @@ function savePdfReport() {
     info: { title: `ITC reversal working paper – ${M.name} – ${M.period}`, author: 'Prepared with ITC Desk', subject: 'GSTR-3B Table 4(B)(1)' } };
   const name = (['ITC Desk', M.name, /full year/i.test(M.period) ? 'FY ' + M.fyLabel : M.period].filter(Boolean).join(' ').replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim()) + '.pdf';
   window._lastPdfDef = dd;
-  try { pdfMake.createPdf(dd).download(name); notify(`Saved ${name}`); }
-  catch (e) { notify('Could not write the PDF here (' + e.message + '); opening the print window instead: choose Save as PDF.'); printReport(); }
+  const fail = e => { notify('Could not write the PDF here (' + ((e && e.message) || e) + '); opening the print window instead: choose Save as PDF.'); printReport(); };
+  try {
+    notify(bills.length > 2000 ? `Writing the PDF (${bills.length} bills); this can take a few seconds…` : 'Writing the PDF…');
+    Promise.resolve(pdfMake.createPdf(dd).download(name)).then(() => notify(`Saved ${name}`), fail);
+  } catch (e) { fail(e); }
 }
 
 function printReport() {
@@ -4769,7 +4805,7 @@ function parseGSTJson(rawText, fileName) {
     const obj = JSON.parse(rawText);
     // Check if it's our own client state backup first
     if (obj.cgAssets || obj.meta_gstin) {
-      applyState(obj);
+      applyState(obj, true);
       return;
     }
     if (obj.sup_details) imp3BJson = true;
@@ -4801,24 +4837,33 @@ function parseTallyXML(xmlText, fileName) {
     const vchs = Array.from(doc.getElementsByTagName('VOUCHER'));
     if (!vchs.length) return;
     vchs.forEach(v => {
-      const vType = (v.getAttribute('VCHTYPE') || '').toLowerCase();
+      const vType = (v.getAttribute('VCHTYPE') || v.getElementsByTagName('VOUCHERTYPENAME')[0]?.textContent || '').toLowerCase();
       if (vType && !vType.includes('purchase') && !vType.includes('journal') && !vType.includes('payment')) return;
+      if (/yes/i.test(v.getElementsByTagName('ISCANCELLED')[0]?.textContent || '') || /yes/i.test(v.getElementsByTagName('ISOPTIONAL')[0]?.textContent || '')) return;
+      const adj = v.getElementsByTagName('TAXADJUSTMENT')[0]?.textContent || '';
+      if (/reversal of input tax/i.test(adj)) return;
+      if (vType.includes('journal') && !/input tax credit/i.test(adj)) return;
       const party = (v.getElementsByTagName('PARTYLEDGERNAME')[0]?.textContent || 'Tally Party').trim();
       const date = normDate((v.getElementsByTagName('DATE')[0]?.textContent || '').trim());
-      const entries = Array.from(v.getElementsByTagName('ALLLEDGERENTRIES.LIST'));
+      let entries = Array.from(v.getElementsByTagName('ALLLEDGERENTRIES.LIST'));
+      if (!entries.length) entries = Array.from(v.getElementsByTagName('LEDGERENTRIES.LIST')).concat(Array.from(v.getElementsByTagName('ACCOUNTINGALLOCATIONS.LIST')));
       let expLedger = '', taxable = 0, igst = 0, cgst = 0, sgst = 0;
       entries.forEach(en => {
         const lName = (en.getElementsByTagName('LEDGERNAME')[0]?.textContent || '').trim();
-        const amt = Math.abs(cleanNum(en.getElementsByTagName('AMOUNT')[0]?.textContent || 0));
+        const signed = cleanNum(en.getElementsByTagName('AMOUNT')[0]?.textContent || 0), amt = Math.abs(signed);
+        if (!lName || !amt || signed > 0) return; // input tax and the purchase are debits (negative in Tally's XML)
         const low = lName.toLowerCase();
-        if (low.includes('igst') || low.includes('integrated')) igst += amt;
-        else if (low.includes('cgst') || low.includes('central')) cgst += amt;
-        else if (low.includes('sgst') || low.includes('state')) sgst += amt;
-        else if (lName !== party && amt > 0 && !expLedger) {
+        const tax = !/output|payable|liabilit/.test(low);
+        if (!tax && /gst|integrated\s*tax|central\s*tax|state\s*(\/\s*ut\s*)?tax|\but\s*tax/.test(low)) return; // output tax: neither credit nor a purchase
+        if (tax && /igst|integrated\s*tax/.test(low)) igst += amt;
+        else if (tax && /cgst|central\s*tax/.test(low)) cgst += amt;
+        else if (tax && /sgst|utgst|state\s*(\/\s*ut\s*)?tax|\but\s*tax/.test(low)) sgst += amt;
+        else if (lName !== party && !expLedger && !/round(ing)?\s*-?\s*off/.test(low)) {
           expLedger = lName;
           taxable += amt;
         }
       });
+      if (vType.includes('payment') && !expLedger) return; // paying GST itself, not a purchase
       if (igst + cgst + sgst > 0) {
         importedRows.push({
           date,
@@ -5090,7 +5135,25 @@ function downloadSampleTallyExcel() {
   notify('Template downloaded. Open the sheet "How to fill" first.');
 }
 
+// Everything that belongs to one client's working and is not an input box: reset between clients
+function resetClientGlobals() {
+  importedRows = []; impNotes = []; imp3B = null; impTurnoverMissing = false; impTurnoverAnnual = false; demoActive = false;
+  cgAssets = []; r37Bills = []; lastTallyData = null;
+  ['_proviso', '_provisoErr', '_t31Return', '_t31Nature', '_t31Condensed', '_tlVouchers'].forEach(k => { window[k] = null; });
+  window._headAssumed = false; window._aiSug = {}; window._src2B = 0; window._cgKeep = {};
+  SEAL.seal = null; SEAL.history = []; SEAL.cur = '';
+}
+// Input boxes as a fresh page has them (taken once at start). The year, the period, the assistant and Tally settings stay.
+let FRESH = null;
+const FRESH_KEEP = /^(FY|meta_period|ai_scope|ai_url|ai_model|yr_fy|yr_co|auto_fy|auto_per|auto_ports|auto_month_lbl|rcm_.*|guru_q|tu_deadline)$/;
+function freshSnap() { FRESH = {}; document.querySelectorAll('input,select,textarea').forEach(e => { if (e.id && e.type !== 'file' && !FRESH_KEEP.test(e.id)) FRESH[e.id] = e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value; }); }
+function freshInputs() {
+  if (!FRESH) return;
+  document.querySelectorAll('input,select,textarea').forEach(e => { if (!e.id || e.type === 'file' || FRESH_KEEP.test(e.id)) return; const v = FRESH[e.id]; if (e.type === 'checkbox' || e.type === 'radio') e.checked = !!v; else e.value = v === undefined ? '' : v; });
+  if ($('UPTO')) $('UPTO').value = todayIso();
+}
 function clearAllSheets() {
+  resetClientGlobals(); freshInputs(); toggleHeadMode(); sealApplyLock(); sealRender();
   // 1. Clear Tab 0 Auto-Importer
   importedRows = [];
   demoActive = false;
@@ -5316,6 +5379,7 @@ function computeSingleCG(a, refDate) {
     tm = remAtSwitch > 0 ? (tcAdded / remAtSwitch) : 0; // Equals gst / 60
     elapsedNote = `${mTax}m taxable (${remAtSwitch}m rem)`;
   }
+  if (a.mode !== 'common' && refDate < new Date(sw.getFullYear(), sw.getMonth(), 1)) { tm = 0; elapsedNote += ', not yet in common use'; }
   return { elapsedNote, remLife, tcAdded, upfrontRev, tm, active: true };
 }
 
@@ -5346,7 +5410,7 @@ function renderCGCatchup() {
   const curFy = fyOf2(parsePeriodDate());
   const defR = fy => fy === curFy && window._calc1 && window._calc1.F ? (window._calc1.ratio * 100).toFixed(2) : '';
   const vals = {}; fys.forEach(fy => { const v = keep('cgfy_' + fy); vals[fy] = v === undefined || v === null ? defR(fy) : v; });
-  const done = keep('cg_done') || '', upto = keep('cg_upto') || new Date().toISOString().slice(0, 10), rate = parseFloat(keep('cg_rate') || '18') || 18;
+  const done = keep('cg_done') || '', upto = keep('cg_upto') || todayIso(), rate = parseFloat(keep('cg_rate') || '18') || 18;
   window._cgKeep = Object.assign({}, window._cgKeep || {}, ...fys.map(fy => ({ ['cgfy_' + fy]: vals[fy] })), { cg_done: done, cg_upto: upto, cg_rate: String(rate) });
   // Te month by month, oldest first; amounts already reversed are set against the oldest months
   let left = parseFloat(done) || 0;
@@ -5698,7 +5762,7 @@ function calc1() {
     if ($('annBox')) $('annBox').open = true;
     const filed = num('ann_filed'), demand = num('ann_demand');
     const fyS = parseInt($('FY').value) || 2026;
-    const from = new Date(fyS + 1, 3, 1), upto = hasVal('ann_upto') ? new Date($('ann_upto').value) : new Date();
+    const from = new Date(fyS + 1, 3, 1), upto = new Date(hasVal('ann_upto') ? $('ann_upto').value : todayIso());
     const short = rev4B1 - filed, days = Math.max(0, Math.round((upto - from) / 864e5) + 1);
     // Rule 42(2)(a) interest from 1 April applies to the D1 + D2 true-up only. What was reversed is taken first against
     // T1, T2, T3 and Rule 43 (fixed amounts each month); a shortfall there carries interest from each month's return instead.
@@ -6460,9 +6524,9 @@ function exportTallyXMLVoucher() {
       <PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW>
       <ALLLEDGERENTRIES.LIST>
        <LEDGERNAME>${escX(v.drName)}</LEDGERNAME>
-       <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
-       <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
-       <AMOUNT>-${v.total.toFixed(2)}</AMOUNT>
+       <ISDEEMEDPOSITIVE>${v.total >= 0 ? 'Yes' : 'No'}</ISDEEMEDPOSITIVE>
+       <ISLASTDEEMEDPOSITIVE>${v.total >= 0 ? 'Yes' : 'No'}</ISLASTDEEMEDPOSITIVE>
+       <AMOUNT>${(-v.total).toFixed(2)}</AMOUNT>
       </ALLLEDGERENTRIES.LIST>${v.lines.map(l => l.roundoff ? `
       <ALLLEDGERENTRIES.LIST>
        <LEDGERNAME>${escX(l.name)}</LEDGERNAME>
@@ -6472,8 +6536,8 @@ function exportTallyXMLVoucher() {
       </ALLLEDGERENTRIES.LIST>` : `
       <ALLLEDGERENTRIES.LIST>
        <LEDGERNAME>${escX(l.name)}</LEDGERNAME>
-       <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
-       <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
+       <ISDEEMEDPOSITIVE>${l.amt < 0 ? 'Yes' : 'No'}</ISDEEMEDPOSITIVE>
+       <ISLASTDEEMEDPOSITIVE>${l.amt < 0 ? 'Yes' : 'No'}</ISLASTDEEMEDPOSITIVE>
        <GSTTAXRATE>${(+l.ledRate).toFixed(2)}</GSTTAXRATE>
        <AMOUNT>${l.amt.toFixed(2)}</AMOUNT>
        <GSTASSESSABLEVALUE>${l.taxable.toFixed(2)}</GSTASSESSABLEVALUE>
@@ -6548,7 +6612,7 @@ function computeR37Row(b, cutoffDate, utilMode) {
 }
 
 function getR37Totals() {
-  const cutoff = $('r37_cutoff') && $('r37_cutoff').value ? new Date($('r37_cutoff').value) : new Date(new Date().toISOString().slice(0, 10));
+  const cutoff = $('r37_cutoff') && $('r37_cutoff').value ? new Date($('r37_cutoff').value) : new Date(todayIso());
   const utilMode = $('r37_util') ? $('r37_util').value : 'from181';
   let revTotal = 0, intTotal = 0, reclaimTotal = 0, overdueCount = 0, unpaidSum = 0;
   r37Bills.forEach(b => {
@@ -6570,7 +6634,7 @@ function renderR37Table() {
   const sumBox = $('resRule37Summary');
   if (!tbody) return;
 
-  const cutoff = $('r37_cutoff') && $('r37_cutoff').value ? new Date($('r37_cutoff').value) : new Date(new Date().toISOString().slice(0, 10));
+  const cutoff = $('r37_cutoff') && $('r37_cutoff').value ? new Date($('r37_cutoff').value) : new Date(todayIso());
   const utilMode = $('r37_util') ? $('r37_util').value : 'from181';
   const filter = $('r37_filter') ? $('r37_filter').value : 'all';
 
@@ -6610,13 +6674,13 @@ function renderR37Table() {
 
     return `
       <tr>
-        <td><input type="text" value="${(b.party || '').replace(/"/g, '&quot;')}" style="min-width:135px" oninput="r37Bills[${i}].party=this.value;saveState()"></td>
-        <td><input type="text" value="${(b.billNo || '').replace(/"/g, '&quot;')}" style="min-width:90px" oninput="r37Bills[${i}].billNo=this.value;saveState()"></td>
-        <td><input type="date" value="${b.invDate}" oninput="r37Bills[${i}].invDate=this.value;renderR37Table();saveState()"></td>
+        <td><input type="text" value="${escA(b.party || '')}" style="min-width:135px" oninput="r37Bills[${i}].party=this.value;saveState()"></td>
+        <td><input type="text" value="${escA(b.billNo || '')}" style="min-width:90px" oninput="r37Bills[${i}].billNo=this.value;saveState()"></td>
+        <td><input type="date" value="${escA(b.invDate)}" oninput="r37Bills[${i}].invDate=this.value;saveState()" onblur="if (this.value !== this.defaultValue) r37Edited()"></td>
         <td style="white-space:nowrap">${fmtDate(m.due180)}</td>
-        <td><input type="number" value="${b.gross}" style="min-width:95px" oninput="r37Bills[${i}].gross=parseFloat(this.value)||0;renderR37Table();saveState()"></td>
-        <td><input type="number" value="${b.itcEst && !(estRate > 0) ? '' : b.itc}" placeholder="${b.itcEst && !(estRate > 0) ? 'ITC?' : ''}" title="${b.itcEst ? (estRate > 0 ? 'Worked out at ' + estRate + '% — type the actual ITC to replace it' : 'Not in the export — type the ITC on this bill (0 for exempt goods)') : ''}" style="min-width:85px${b.itcEst ? (estRate > 0 ? ';background:#fff8e6' : ';background:#fdecec;border-color:var(--bad)') : ''}" onchange="r37Bills[${i}].itc=parseFloat(this.value)||0;r37Bills[${i}].itcEst=false;renderR37Table();saveState()"></td>
-        <td><input type="number" value="${b.paid180}" style="min-width:95px" oninput="r37Bills[${i}].paid180=parseFloat(this.value)||0;renderR37Table();saveState()"></td>
+        <td><input type="number" value="${b.gross}" style="min-width:95px" oninput="r37Bills[${i}].gross=parseFloat(this.value)||0;saveState()" onchange="r37Edited()"></td>
+        <td><input type="number" value="${b.itcEst && !(estRate > 0) ? '' : b.itc}" placeholder="${b.itcEst && !(estRate > 0) ? 'ITC?' : ''}" title="${b.itcEst ? (estRate > 0 ? 'Worked out at ' + estRate + '% — type the actual ITC to replace it' : 'Not in the export — type the ITC on this bill (0 for exempt goods)') : ''}" style="min-width:85px${b.itcEst ? (estRate > 0 ? ';background:#fff8e6' : ';background:#fdecec;border-color:var(--bad)') : ''}" onchange="r37Bills[${i}].itc=parseFloat(this.value)||0;r37Bills[${i}].itcEst=false;saveState();r37Edited()"></td>
+        <td><input type="number" value="${b.paid180}" style="min-width:95px" oninput="r37Bills[${i}].paid180=parseFloat(this.value)||0;saveState()" onchange="r37Edited()"></td>
         <td><b>${fmt(m.unpaid)}</b></td>
         <td style="color:${m.isOver180 && m.unpaid > 0 ? 'var(--bad)' : 'var(--ink)'};font-weight:700">${m.ageDays}d ${m.isOver180 ? `<span class="hint">(+${m.overdueDays}d &gt;180)</span>` : ''}</td>
         <td>
@@ -6922,7 +6986,7 @@ function exportCSV() {
       txt('m' + i + '_E'), txt('m' + i + '_F'), txt('m' + i + '_C2'), txt('m' + i + '_D1'), txt('m' + i + '_D2'), txt('m' + i + '_TE'), txt('m' + i + '_RQ'), r2(num('m' + i + '_fl')), txt('m' + i + '_SH'), txt('m' + i + '_IN')]);
   }
   rows.push([], ['ITC Desk is a working aid. Have the buckets marked for checking confirmed before filing.']);
-  const csv = '﻿' + rows.map(r => r.map(x => `"${String(x == null ? '' : x).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const csv = '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -6935,7 +6999,9 @@ function exportCSV() {
 function collectState() {
   const pre = clientId() + '|';
   const mem = {}; Object.keys(customLedgerMemory).forEach(k => { if (k.startsWith(pre)) mem[k] = customLedgerMemory[k]; });
-  const o = { cgAssets, r37Bills, importedRows, _demoActive: demoActive, _impTurnoverAnnual: impTurnoverAnnual, _ledgerMemory: mem, _seal: SEAL.seal, _sealHistory: SEAL.history };
+  // The month's GSTR-3B Table 4 (what Tally already reverses), notes and the borrowed E and F go with the working,
+  // so a restored or reopened working gives the same figures and the same journal
+  const o = { cgAssets, r37Bills, importedRows, _demoActive: demoActive, _impTurnoverAnnual: impTurnoverAnnual, _impTurnoverMissing: impTurnoverMissing, _imp3B: imp3B, _impNotes: impNotes, _proviso: window._proviso || null, _ledgerMemory: mem, _seal: SEAL.seal, _sealHistory: SEAL.history };
   document.querySelectorAll('input,select').forEach(e => {
     if (e.id && e.type !== 'file') o[e.id] = e.type === 'checkbox' ? e.checked : e.value;
   });
@@ -6963,29 +7029,47 @@ function importJSON(ev) {
   const file = ev.target.files[0];
   if (!file) return;
   const reader = new FileReader();
+  ev.target.value = ''; // the same file can be loaded again
   reader.onload = e => {
-    try {
-      const sv = JSON.parse(e.target.result);
-      applyState(sv);
-      unsavedWork = false;
-      notify('Client JSON state restored.');
-    } catch (err) { notify('Invalid JSON file.'); }
+    let sv;
+    try { sv = JSON.parse(e.target.result); } catch (err) { notify('This file is not a backup: it could not be read as JSON.'); return; }
+    if (!isBackup(sv)) { notify('This file is not an ITC Desk backup. Nothing was changed. (GSTR-2B or GSTR-3B JSON goes in the Import area.)'); return; }
+    try { applyState(sv, true); unsavedWork = false; notify('Backup loaded.'); }
+    catch (err) { notify('The backup could not be loaded fully (' + err.message + '). Check the figures, or load it again.'); }
   };
+  reader.onerror = () => notify('The file could not be read.');
   reader.readAsText(file);
 }
 
-function applyState(sv) {
+const isBackup = sv => !!sv && typeof sv === 'object' && !Array.isArray(sv) && ('meta_gstin' in sv || 'importedRows' in sv || 'cgAssets' in sv);
+// A backup is data from a file: keep only well-formed rows, amounts as numbers, plain keys
+const SAFE_KEY = k => k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+function cleanRows(a, numKeys) {
+  return (Array.isArray(a) ? a : []).filter(r => r && typeof r === 'object' && !Array.isArray(r)).map(r => {
+    const o = {}; Object.keys(r).forEach(k => { if (SAFE_KEY(k)) o[k] = r[k]; });
+    numKeys.forEach(k => { if (o[k] !== undefined && o[k] !== null && typeof o[k] !== 'number') o[k] = cleanNum(o[k]); });
+    return o;
+  });
+}
+const SEAL_OK = s => !!s && typeof s === 'object' && /^[0-9a-f]{64}$/.test(String(s.hash || ''));
+// fresh: a backup opened by the user. The page is first reset, so nothing of the client on screen stays behind.
+function applyState(sv, fresh) {
+  if (fresh) { resetClientGlobals(); freshInputs(); }
   if (sv.FY) $('FY').value = sv.FY;
   buildPeriodDropdown(sv.meta_period);
   buildMonths();
-  if (Array.isArray(sv.cgAssets)) cgAssets = sv.cgAssets;
-  if (Array.isArray(sv.r37Bills)) r37Bills = sv.r37Bills;
-  if (Array.isArray(sv.importedRows)) importedRows = sv.importedRows;
-  if (sv._ledgerMemory && typeof sv._ledgerMemory === 'object') { Object.assign(customLedgerMemory, sv._ledgerMemory); try { localStorage.setItem('r42_ledger_memory', JSON.stringify(customLedgerMemory)); } catch (e) {} }
+  if (Array.isArray(sv.cgAssets)) cgAssets = fresh ? cleanRows(sv.cgAssets, ['gst']) : sv.cgAssets;
+  if (Array.isArray(sv.r37Bills)) r37Bills = fresh ? cleanRows(sv.r37Bills, ['gross', 'itc', 'paid180']) : sv.r37Bills;
+  if (Array.isArray(sv.importedRows)) importedRows = fresh ? cleanRows(sv.importedRows, ['taxable', 'igst', 'cgst', 'sgst', 'cess']) : sv.importedRows;
+  if ('_imp3B' in sv) imp3B = sv._imp3B && typeof sv._imp3B === 'object' ? sv._imp3B : null;
+  if ('_impNotes' in sv) impNotes = Array.isArray(sv._impNotes) ? sv._impNotes.map(String) : [];
+  if ('_impTurnoverMissing' in sv) impTurnoverMissing = !!sv._impTurnoverMissing;
+  if ('_proviso' in sv) window._proviso = sv._proviso && typeof sv._proviso === 'object' ? sv._proviso : null;
+  if (sv._ledgerMemory && typeof sv._ledgerMemory === 'object') { Object.keys(sv._ledgerMemory).forEach(k => { if (SAFE_KEY(k)) customLedgerMemory[k] = sv._ledgerMemory[k]; }); try { localStorage.setItem('r42_ledger_memory', JSON.stringify(customLedgerMemory)); } catch (e) {} }
   demoActive = !!sv._demoActive || sv.meta_name === 'Apex Precision Manufacturing Pvt. Ltd.';
   impTurnoverAnnual = !!sv._impTurnoverAnnual;
   for (const k in sv) {
-    if (k === 'cgAssets' || k === 'r37Bills' || k === 'importedRows' || k === '_ledgerMemory' || k === '_seal' || k === '_sealHistory') continue;
+    if (k === 'cgAssets' || k === 'r37Bills' || k === 'importedRows' || k === '_ledgerMemory' || k === '_seal' || k === '_sealHistory' || !SAFE_KEY(k)) continue;
     const e = $(k);
     if (e && e.type !== 'file') {
       if (e.type === 'checkbox') e.checked = sv[k];
@@ -6999,8 +7083,8 @@ function applyState(sv) {
   renderImporterTable();
   renderCG();
   calcAll();
-  SEAL.history = Array.isArray(sv._sealHistory) ? sv._sealHistory : [];
-  SEAL.seal = sv._seal && sv._seal.hash ? sv._seal : null;
+  SEAL.history = Array.isArray(sv._sealHistory) ? sv._sealHistory.filter(SEAL_OK) : [];
+  SEAL.seal = SEAL_OK(sv._seal) ? sv._seal : null;
   sealApplyLock();
   sealCheck();
 }
@@ -9856,7 +9940,7 @@ window.ITC_LINK_BAT = "@echo off\ntitle ITC Tally link\necho.\necho  ITC Tally l
       badge.textContent = 'Excel reader missing: use ASCII exports';
     }
   }
-  $('UPTO').value = new Date().toISOString().slice(0, 10);
+  $('UPTO').value = todayIso();
   buildPeriodDropdown('September 2026');
   buildMonths();
   // Every opening starts empty. Figures saved by earlier versions of this file are removed from the browser.
@@ -9868,6 +9952,7 @@ window.ITC_LINK_BAT = "@echo off\ntitle ITC Tally link\necho.\necho  ITC Tally l
   renderImporterTable();
   renderCG();
   calcAll();
+  freshSnap();
   unsavedWork = false;
 })();
 </script>
