@@ -2230,6 +2230,9 @@ function rcmSuspect(r) {
   const n = ledBase(r.ledger);
   // Renting of commercial property by an unregistered person to a registered person is notified (Notification 09/2024-CT(R), from 10-10-2024)
   if (/\brent|renting|\blease/i.test(n)) return false;
+  // Other services notified under section 9(3) (Notification 13/2017-CT(R)), where an unregistered supplier with no GSTIN is normal:
+  // goods transport (GTA), legal services, security, director's fees, sponsorship, insurance and recovery agents
+  if (/freight|transport|\bgta\b|lorry|truck|carriage|cartage|advocate|legal|lawyer|security|director|sitting fee|sponsor|insurance agent|recovery agent|commission agent/i.test(n)) return false;
   return /\blabou?rs?\b|\bwages?\b|loading|hamali|coolie/i.test(n) || (r.src === 'tally' && (!r.pgstin || !!r.cashPaid));
 }
 function ledDatedText(name, h, dates) {
