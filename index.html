@@ -1665,7 +1665,7 @@ table.dense input[type=date] { width: 124px; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.29 · Last updated 14 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.30 · Last updated 14 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -2261,6 +2261,41 @@ function ledDatedText(name, h, dates) {
   if (X.g) t += ` If the ${dmyOf(X.f)} change was a mistake: the setting comes from the company or group, so correct it in the company's or the group's GST details, and Read from Tally again.`;
   else t += ` If the ${dmyOf(X.f)} change was a mistake: in Tally, alter the ledger, open More Details and open GST Rate & Related Details (History); on the row dated ${dmyOf(X.f)}, set Eligible for Input Tax Credit to Yes; Ctrl+A to save. Bills already saved keep the mark they were saved with: alter each bill dated on or after ${dmyOf(X.f)} on this ledger, select the ledger again on that line and save (Ctrl+A), or enter the bill again; then Read from Tally again.`;
   return t;
+}
+// GST 2.0: from 22-09-2025 the 12% and 28% rates were removed for almost all goods and services (Notification 9/2025-CT(R)
+// dated 17-09-2025). A bill or sales line dated on or after that day still at 12% or 28% usually means an old ledger rate.
+const GST2_FROM = '2025-09-22';
+const OLD_RATE_WARN = 'From 22-09-2025 the 12% and 28% GST rates were removed for almost all goods and services (Notification 9/2025-CT(R) dated 17-09-2025): most moved to 5% or 18%, and some 28% goods to 40%. Check the rate on the invoice and the ledger\'s GST rate in Tally (alter the ledger, More Details, GST Rate & Related Details (History): add a row from 22-09-2025 with the new rate). The old rate is still right only for a credit or debit note on a supply made before 22-09-2025, or for goods that kept it by notification (for example tobacco and pan masala stay at 28% until the compensation cess ends).';
+function oldRateOf(rate) { const r = Math.round(rate * 10) / 10; return Math.abs(r - 12) <= 0.3 ? 12 : Math.abs(r - 28) <= 0.3 ? 28 : 0; }
+// The combined rate a tax ledger's name shows: "Cgst @ 6%" or "SGST 14%" (half rate), "Igst @ 12%" (full rate)
+function taxLedOldRate(name) {
+  const n = String(name || ''), m = n.match(/(\d+(?:\.\d+)?)\s*%/); if (!m) return 0;
+  const p = parseFloat(m[1]);
+  if (/\b(cgst|sgst|utgst|central tax|state tax)\b/i.test(n)) return oldRateOf(p * 2);
+  if (/\b(igst|integrated tax)\b/i.test(n)) return oldRateOf(p);
+  return 0;
+}
+// Ledgers on vouchers dated on or after 22-09-2025 that still carry 12% or 28% (from the line's GST rate, the tax ledger's
+// name, or a "@ 12%" in the ledger name). One line per ledger for the Tally setup note.
+function oldRateLedgers(V) {
+  const g = {};
+  (V || []).forEach(v => {
+    if (!v || v.cancelled || !v.date || String(v.date) < GST2_FROM) return;
+    const lines = v.lines || [], taxOld = lines.map(l => taxLedOldRate(l.led)).find(x => x) || 0;
+    lines.forEach(l => {
+      const n = String(l.led || ''); if (!n || /\b(cgst|sgst|igst|utgst|cess|central tax|state tax|integrated tax)\b/i.test(n)) return;
+      const rt = l.rate || {}, own = oldRateOf((rt.i || 0) || ((rt.c || 0) + (rt.s || 0))), named = /\b(gst|sale|sales|purchase|pur)\b/i.test(n) ? oldRateOf(parseFloat((n.match(/(\d+(?:\.\d+)?)\s*%/) || [])[1] || 0)) : 0;
+      const old = own || named || (taxOld && /purchase|\bpur\b|sale|sales|expense|charges|rent|freight|service|job|labour|repair/i.test(n) ? taxOld : 0);
+      if (!old) return;
+      const o = g[n.toLowerCase()] || (g[n.toLowerCase()] = { name: n, rate: old, n: 0, first: v.date, sale: /sale/i.test(v.type || '') });
+      o.n++; if (v.date < o.first) o.first = v.date;
+    });
+  });
+  return Object.values(g);
+}
+function oldRateNote(V) {
+  const L = oldRateLedgers(V); if (!L.length) return '';
+  return `<b>12% or 28% GST after 21-09-2025</b>: ${L.map(o => `${escA(o.name)} at ${o.rate}% (${o.n} ${o.sale ? 'sales ' : ''}voucher${o.n > 1 ? 's' : ''}, from ${dmyOf(o.first.replace(/-/g, ''))})`).join('; ')}. ${OLD_RATE_WARN}`;
 }
 function setupNotes(rows) {
   const g = {};
@@ -9596,6 +9631,7 @@ async function autoRunOne(c) {
     if ((r.rcm || r.rcmCalc) && v && (v.lines || []).some(l => l.amt > 0 && (/cash/.test((L[String(l.led).toLowerCase()] || {}).prim || '') || /^\s*cash\s*$/i.test(l.led)))) r.cashPaid = true;
   });
   { const sl = setupLines(setupNotes(pr.rows)); if (sl.length) notes.push(`<b>Tally setup</b>: ${sl.map(escA).join(' ')}`); }
+  try { const orn = oldRateNote(V); if (orn) notes.push(orn); } catch (e) { autoLog('old-rate-failed', { error: e.message }); }
   // The bill each line came from (voucher read this period), so a line ignored as not a supply passes its GST to its own bill
   pr.rows.forEach(r => { if (r._vi !== undefined) r.bid = String(r.date || '') + '#' + r._vi; delete r._vi; });
   itemsMark(pr.rows, itemSales);
