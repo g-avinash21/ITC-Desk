@@ -1665,7 +1665,7 @@ table.dense input[type=date] { width: 124px; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.26 · Last updated 14 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.27 · Last updated 14 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -2081,6 +2081,7 @@ function renderLedgerSummary() {
   const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const aiSug = window._aiSug || {};
   const aiHas = keys.some(k => aiSug[k]);
+  const SN = setupNotes(), SNshown = new Set();
   const aiDiff = keys.filter((k) => aiSug[k] && !(Object.keys(g[k].buckets).length === 1 && g[k].buckets[aiSug[k].bucket])).length;
   box.innerHTML = `
     <div class="card-title" style="margin-top:6px"><span>Ledger-wise summary</span><span class="row"><label class="hint" style="display:inline-flex;align-items:center;gap:6px;margin-right:8px;font-weight:normal" title="Coach: a Coach button on each ledger with guided questions for the bucket and reverse charge. Optional; off by default."><input type="checkbox" ${coachOn() ? 'checked' : ''} onchange="coachToggle(this.checked)"> Coach</label>${coachOn() ? `<label class="hint" style="display:inline-flex;align-items:center;gap:6px;margin-right:8px;font-weight:normal" title="When a month is read from Tally, ledgers with saved coach answers get the bucket from those answers. Off by default."><input type="checkbox" ${coachAutoOn() ? 'checked' : ''} onchange="coachAutoToggle(this.checked)"> Apply saved coach answers automatically</label>` : ''}${memKeysOfClient().length ? '<button class="sm" onclick="resetAllLedgers()">Forget remembered choices</button>' : ''}${aiDiff ? `<button class="sm" onclick="aiUseAll()">Use all ${aiDiff} assistant suggestion(s)</button>` : ''}</span></div>
@@ -2093,7 +2094,7 @@ function renderLedgerSummary() {
     ${askPanelHtml(g, keys)}
     <div class="scroll" style="margin-bottom:12px"><table>
       <thead><tr><th>Ledger</th><th>Rows</th><th>ITC (₹)</th><th>Bucket for every row of this ledger</th><th style="text-align:left;min-width:300px">Why</th>${aiHas ? '<th style="text-align:left;min-width:260px">Assistant</th>' : ''}</tr></thead>
-      <tbody>${keys.slice(0, 80).map((k, i) => {
+      <tbody>${keys.slice(0, 80).map((k, i) => setupInject(SN, SNshown, k, ((k, i) => {
         const o = g[k], bs = Object.keys(o.buckets), cur = bs.length === 1 ? bs[0] : '';
         // Bills on which no GST was charged: shown for completeness, with nothing to decide
 const heldWhy = o => `<b>Not counted: ${o.heldN} reverse charge payment${o.heldN > 1 ? 's' : ''}, tax ₹ ${fmt(o.heldTax)}</b> (${[...new Set(o.heldDates)].slice(0, 4).join(', ')}${o.heldDates.length > 4 ? '…' : ''}). Tally's GSTR-3B leaves ${o.heldN > 1 ? 'them' : 'it'} out, so no credit. In Tally: if it is reverse charge, fill the party details on the payment; if not, remove the reverse charge mark.`;
@@ -2106,7 +2107,7 @@ const heldWhy = o => `<b>Not counted: ${o.heldN} reverse charge payment${o.heldN
   return tl && Object.keys(o.bt).length === 2 && o.bt.T3 && o.bt.T3.tally === o.bt.T3.n
     ? `<b>Mixed is correct here. Nothing to do.</b> ${o.bt.T3.n} bill${o.bt.T3.n > 1 ? 's are' : ' is'} marked "Ineligible ITC" in Tally (₹ ${fmt(tlT)}): Tally reverses ${o.bt.T3.n > 1 ? 'them' : 'it'} itself, so ${o.bt.T3.n > 1 ? 'they stay' : 'it stays'} in T3. The other ${other.map(([b, v]) => `${v.n} bill${v.n > 1 ? 's' : ''} (₹ ${fmt(v.t)}) ${v.n > 1 ? 'are' : 'is'} in ${b}`).join(', ')}. Changing the bucket here moves only those.`
     : `<b>Mixed: this ledger's bills are in more than one bucket.</b> ${Object.entries(o.bt).map(([b, v]) => `${b} ₹ ${fmt(v.t)} on ${v.n} bill${v.n > 1 ? 's' : ''}${v.tally ? (v.tally === v.n ? ' (marked Ineligible ITC in Tally, stays T3)' : ` (${v.tally} marked Ineligible ITC in Tally, stay T3)`) : ''}`).join(' · ')}. Choosing a bucket here moves all the other bills.`; })()}</div>` : ''}${o.sus ? susNote(o.sus) : ''}${o.check ? '<span class="pill T3" style="margin-right:6px">Check</span>' : ''}${o.differs ? '<span class="pill Tc" style="margin-right:6px">Changed</span>' : ''}${esc(o.why)}${rcmDoubt(o)}${rcmFreightNote(o)}${coachFlags(k)}${/^(memory|user)$/.test(o.how) ? ` <button class="sm" style="margin-left:4px;padding:1px 8px;box-shadow:none" onclick="resetLedger(${i})">Use automatic${o.bt ? '' : ''}</button>` : ''}${kbRefHtml(o.name, cur || Object.keys(o.buckets)[0], o.rcm, o.why)}${o.heldN ? `<div class="dnwhy">${heldWhy(o)}</div>` : ''}${o.dnN ? `<div class="dnwhy"><b>Includes ${o.dnN} debit note${o.dnN > 1 ? 's' : ''}</b> (purchase return${o.dnN > 1 ? 's' : ''}, voucher no. ${esc([...new Set(o.dnNos)].slice(0, 5).join(', '))}${o.dnNos.length > 5 ? '…' : ''}): credit reduced by ₹ ${fmt(-o.dnTax)}. Tally's Purchase Register lists purchases only and shows ₹ ${fmt(o.tax - o.dnTax)}; GSTR-3B Table 4(A) is net of the return, as here.</div>` : ''}</td>${aiHas ? `<td class="why">${aiCell(k, cur, i)}</td>` : ''}</tr>`;
-      }).join('')}</tbody>
+      })(k, i))).join('')}</tbody>
     </table></div>`;
 }
 
@@ -2200,6 +2201,80 @@ function eligFixList(ledger) {
   XLSX.writeFile(wb, ('Ineligible_ITC_to_fix_' + ledger + '_' + ((($('meta_period') || {}).value) || '')).replace(/[^\w@%.-]+/g, '_') + '.xlsx');
 }
 function eligFixSum() { return importedRows.filter(r => r.eligFix && r.in2B !== false).reduce((a, r) => a + (r.igst || 0) + (r.cgst || 0) + (r.sgst || 0), 0); }
+
+// What the 4(B)(1) headline is made of, in one line: the exempt share (Rule 42/43) against blocked or non-business
+// credit, and how much of that Tally already reverses itself (bills marked Ineligible ITC). With no exempt or non-GST
+// sales the Rule 42/43 part is nil, and the line says so.
+function revSplit(c) {
+  c = c || window._calc1 || {};
+  if (c.isBank || c.blocked || !(c.T > 0)) return null;
+  const x = (c.D1 || 0) + (c.Te || 0) + (c.Tie || 0), y = (c.T1 || 0) + (c.T3 || 0);
+  const z = importedRows.filter(r => r.inelig && !r.eligFix && r.in2B !== false).reduce((a, r) => a + (r.igst || 0) + (r.cgst || 0) + (r.sgst || 0) + (r.cess || 0), 0);
+  const extra = [];
+  if (Math.abs(c.T2 || 0) >= 0.005) extra.push(`used only for exempt supplies (T2): ₹ ${fmt(c.T2)}`);
+  if (Math.abs(c.D2 || 0) >= 0.005) extra.push(`5% non-business share (D2): ₹ ${fmt(c.D2)}`);
+  const line = `Rule 42/43 (exempt share): ₹ ${fmt(x)} · Blocked or non-business (T1 + T3): ₹ ${fmt(y)}, of which marked Ineligible in Tally (Tally reverses it itself, no journal): ₹ ${fmt(z)}` + (extra.length ? ' · ' + extra.map(s => s[0].toUpperCase() + s.slice(1)).join(' · ') : '');
+  const e0 = (c.E || 0) < 0.005 && (c.F || 0) > 0 && x < 0.005 && Math.abs(c.T2 || 0) < 0.005;
+  return { x, y, z, line, e0, e0Text: e0 ? 'No exempt or non-GST sales this period, so the Rule 42 and Rule 43 reversal is ₹0 (Rule 42(1)(i), Rule 43(1)(g)). Credit is still reversed only where the law requires it, whatever the sales: blocked credit under section 17(5) (T3); credit used for non-business purposes (T1, section 17(1)); goods lost, stolen, destroyed, written off or given as free samples (section 17(5)(h)); supplier not paid within 180 days (Rule 37); supplier has not filed GSTR-3B for that period by 30 September of the next year (Rule 37A). Any amount shown here comes from these, not from Rule 42.' : '' };
+}
+
+// ---------- Tally setup notes, per ledger (text only; no figure changes) ----------
+// 1. A ledger's GST details are kept by "Applicable From" date and a bill follows the entry in force on its date. When the
+//    entries differ on "Ineligible ITC", say from which date: Tally's Alter Ledger screen shows only the latest entry.
+// 2. Reverse charge on a bill that may not be notified for it (no supplier GSTIN, paid in cash, or labour-like ledger).
+const dmyOf = s => { const d = String(s || '').replace(/\D/g, ''); return d.length === 8 ? `${d.slice(6)}-${d.slice(4, 6)}-${d.slice(0, 4)}` : String(s || ''); };
+const ledBase = n => String(n || '').replace(/\s*\(capital goods\)$/i, '').trim();
+const RCM_WARN = 'Check that this service is notified for reverse charge under section 9(3) (Notification 13/2017-CT(R)) or section 9(4). Labour or loading charges paid to unregistered workers are generally not; wages to your own employees are not a supply (Schedule III, para 1). If reverse charge does not apply, no tax is payable in Table 3.1(d) and no credit arises.';
+function rcmSuspect(r) {
+  if (!(r.rcm || r.rcmCalc)) return false;
+  const n = ledBase(r.ledger);
+  // Renting of commercial property by an unregistered person to a registered person is notified (Notification 09/2024-CT(R), from 10-10-2024)
+  if (/\brent|renting|\blease/i.test(n)) return false;
+  // Other services notified under section 9(3) (Notification 13/2017-CT(R)), where an unregistered supplier with no GSTIN is normal:
+  // goods transport (GTA), legal services, security, director's fees, sponsorship, insurance and recovery agents
+  if (/freight|transport|\bgta\b|lorry|truck|carriage|cartage|advocate|legal|lawyer|security|director|sitting fee|sponsor|insurance agent|recovery agent|commission agent/i.test(n)) return false;
+  return /\blabou?rs?\b|\bwages?\b|loading|hamali|coolie/i.test(n) || (r.src === 'tally' && (!r.pgstin || !!r.cashPaid));
+}
+function ledDatedText(name, h, dates) {
+  const seg = []; h.forEach(x => { const last = seg[seg.length - 1]; if (!last || last.i !== x.i) seg.push(Object.assign({}, x)); });
+  const head = `${name}: ` + seg.map(s => `${s.i ? 'marked Ineligible ITC' : 'eligible'} from ${dmyOf(s.f)}${s.i && s.g ? ' (the setting comes from the company or group: Source of GST details is "As per Company/Group")' : ''}`).join('; ') + '.';
+  const segOn = d => { let k = -1; seg.forEach((s, j) => { if (s.f <= d) k = j; }); return k; };
+  const used = [...new Set(dates.map(d => segOn(String(d).replace(/\D/g, ''))))].filter(k => k >= 0).sort((a, b) => a - b);
+  const bad = used.filter(k => seg[k].i);
+  if (!bad.length) return head + (used.length ? ` This period's bills fall under the ${dmyOf(seg[used[used.length - 1]].f)} entry, so Tally counts them as eligible.` : '');
+  const X = seg[bad[bad.length - 1]], nx = seg[bad[bad.length - 1] + 1];
+  const dayBefore = f => { const t = new Date(Date.UTC(+f.slice(0, 4), +f.slice(4, 6) - 1, +f.slice(6, 8)) - 864e5); return t.toISOString().slice(0, 10); };
+  let t = head + ` Bills from ${dmyOf(X.f)}${nx ? ' to ' + dmyOf(dayBefore(nx.f)) : ''} are reversed by Tally in 4(B)(1).`;
+  // TallyPrime 6.2: the ledger's More Details list > GST Rate & Related Details (History) shows every dated row, with the
+  // column "Eligible for Input Tax Credit"
+  if (X.g) t += ` If the ${dmyOf(X.f)} change was a mistake: the setting comes from the company or group, so correct it in the company's or the group's GST details, and Read from Tally again.`;
+  else t += ` If the ${dmyOf(X.f)} change was a mistake: in Tally, alter the ledger, open More Details and open GST Rate & Related Details (History); on the row dated ${dmyOf(X.f)}, set Eligible for Input Tax Credit to Yes; Ctrl+A to save. Saved bills follow the ledger; Read from Tally again.`;
+  return t;
+}
+function setupNotes(rows) {
+  const g = {};
+  (rows || importedRows).forEach(r => {
+    if (r.in2B === false) return;
+    const name = ledBase(r.ledger), k = name.toLowerCase(); if (!k) return;
+    const o = g[k] || (g[k] = { name, dates: [], rcm: false });
+    if (r.gstH && !o.h) o.h = r.gstH;
+    if (r.date) o.dates.push(String(normDate(r.date)));
+    if (!o.rcm && Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0)) >= 0.005 && rcmSuspect(r)) o.rcm = true;
+  });
+  const out = {};
+  Object.entries(g).forEach(([k, o]) => { const dated = o.h && o.h.length > 1 ? ledDatedText(o.name, o.h, o.dates) : '', rcm = o.rcm ? RCM_WARN : ''; if (dated || rcm) out[k] = { name: o.name, dated, rcm }; });
+  return out;
+}
+function setupLines(sn) { return Object.values(sn || setupNotes()).map(s => [s.dated, s.rcm ? `${s.name}: reverse charge. ${s.rcm}` : ''].filter(Boolean).join(' ')); }
+// The Review row's note, once per ledger (on the first of its rows)
+function setupInject(sn, shown, k, html) {
+  const lk = ledBase(String(k).replace(/\u0001inelig$/, '')).toLowerCase(), s = sn[lk];
+  if (!s || shown.has(lk)) return html;
+  shown.add(lk);
+  const e = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const b = (s.dated ? `<div class="dnwhy setupnote"><span class="pill T3" style="margin-right:6px">Tally setup</span>${e(s.dated)}</div>` : '') + (s.rcm ? `<div class="dnwhy rcmwarn"><span class="pill T3" style="margin-right:6px">Check</span><b>Reverse charge:</b> ${e(s.rcm)}</div>` : '');
+  return html.replace('<td class="why">', '<td class="why">' + b);
+}
 
 // A ledger that buys goods for resale: purchase, trading, goods, or a GST rate in its name
 function looksTrading(name) { return /\b(purchases?|trading|goods)\b|\b(5|12|18|28|40)\s*%/i.test(String(name || '')) && !/\b(capital|fixed asset|assets?|machinery|vehicle|car)\b/i.test(String(name || '')); }
@@ -3554,6 +3629,7 @@ function workingModel() {
   });
   const BTXT = { T1: 'Bucket chosen by hand: used only for non-business purposes.', T2: 'Bucket chosen by hand: used only for exempt supplies.', T3: 'Bucket chosen by hand: blocked under section 17(5).', T4: 'Bucket chosen by hand: used only for taxable and zero-rated supplies.', C2: 'Bucket chosen by hand: common credit.', Tc: 'Bucket chosen by hand: capital goods used in common (Rule 43).' };
   Object.values(ledgers).forEach(o => { if (!o.why) o.why = BTXT[Object.keys(o.b)[0]] || ''; });
+  { const sn = setupNotes(), shown = new Set(); Object.values(ledgers).forEach(o => { const lk = ledBase(o.name).toLowerCase(), s = sn[lk]; if (s && !shown.has(lk)) { shown.add(lk); o.setup = [s.dated, s.rcm ? 'Reverse charge: ' + s.rcm : ''].filter(Boolean).join(' '); } }); }
   const L = Object.values(ledgers).sort((a, b) => b.itc - a.itc).map(o => ({ ...o, bucket: Object.keys(o.b).join(' + '), refs: (typeof kbRefsFor === 'function' ? kbRefsFor(o.name, Object.keys(o.b)[0], o.rcm) : []).map(x => kbSrcName(x.ch)).filter((x, i, a) => a.indexOf(x) === i).join('; ') }));
   const notes = [];
   if (c.blocked) notes.push(impTurnoverMissing ? 'Turnover missing: the Rule 42 reversal is not worked out. ' + (window._src2B ? 'Type the 3.1 figures of GSTR-3B on the Review tab.' : 'Export GSTR-3B in Nature View.') : 'No sales this period: the Rule 42 reversal is not worked out. Import the last month with sales.');
@@ -3561,6 +3637,7 @@ function workingModel() {
   if (window._proviso) notes.push(`E and F are those of ${window._proviso.label}, the last month with sales (second proviso to Rule 42(1)(i)).`);
   const nCheck = L.filter(o => o.check).length;
   if (nCheck) notes.push(`${nCheck} ledger(s) need checking with the bills or the client before filing.`);
+  setupLines().forEach(t => notes.push('Tally setup: ' + t));
   // A full year whose bills cover only some months (for example one month read again after the year): the Working,
   // Ledgers and Bills then describe those months only, while the month-wise table holds the whole year. Say so.
   if (/full year/i.test($('meta_period').value || '') && importedRows.length) {
@@ -3703,6 +3780,7 @@ function exportExcel() {
   put(ws, 'A' + HERO, sv('Reversal for GSTR-3B Table 4(B)(1)'), S.heroL);
   put(ws, 'B' + HERO, fv(R.REV, c.rev4B1), S.heroN);
   put(ws, 'C' + HERO, sv(c.isBank ? 'T1 + T3 + 50% of the rest' : 'T1 + T2 + T3 + D1 + D2 + Te' + (c.Tie ? ' + Tie' : '')), S.heroS);
+  { const sp = revSplit(c); if (sp) put(ws, 'A' + (HERO + 1), sv(sp.line + (sp.e0 ? ' ' + sp.e0Text : '')), Object.assign({}, S.legend, { alignment: { wrapText: true, vertical: 'top' } })); }
   put(ws, 'A' + LEG, sv('Blue figures are entered or imported. Black figures are formulas: click one to see how it is worked out.'), S.legend);
   put(ws, 'A' + HDR, sv('Item'), S.th); put(ws, 'B' + HDR, sv('Amount (₹)'), S.thR); put(ws, 'C' + HDR, sv('How it is worked out'), S.th);
   items.forEach((o, idx) => {
@@ -3753,13 +3831,13 @@ function exportExcel() {
     put(ws, 'F' + n, fv(`SUM(B${n}:E${n})`, rowTot), role === 'rev' ? S.revN : role === 'tot' ? S.totN : S.key);
   });
   last = hs + lines.length;
-  const merges = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }, { s: { r: HERO - 1, c: 2 }, e: { r: HERO - 1, c: 5 } }, { s: { r: LEG - 1, c: 0 }, e: { r: LEG - 1, c: 5 } }];
+  const merges = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }, { s: { r: HERO - 1, c: 2 }, e: { r: HERO - 1, c: 5 } }, { s: { r: HERO, c: 0 }, e: { r: HERO, c: 5 } }, { s: { r: LEG - 1, c: 0 }, e: { r: LEG - 1, c: 5 } }];
   meta.forEach((_, i) => merges.push({ s: { r: 3 + i, c: 1 }, e: { r: 3 + i, c: 3 } }));
   merges.push(...itemMerges);
   const rowsH = [];
   items.forEach((o, idx) => { rowsH[start + idx - 1] = { hpt: o.role === 'rev' ? 24 : 18 }; });
   lines.forEach((_, j) => { rowsH[hs + j] = { hpt: 17 }; });
-  rowsH[HERO - 1] = { hpt: 34 }; rowsH[HDR - 1] = { hpt: 22 }; rowsH[hs - 1] = { hpt: 22 }; rowsH[0] = { hpt: 28 };
+  rowsH[HERO - 1] = { hpt: 34 }; rowsH[HDR - 1] = { hpt: 22 }; if (revSplit(c)) rowsH[HERO] = { hpt: 38 }; rowsH[hs - 1] = { hpt: 22 }; rowsH[0] = { hpt: 28 };
   if (M.notes.length) {
     last += 2; put(ws, 'A' + last, sv('Notes'), S.sec); fill(ws, 'BCDEF', last, S.secLine);
     M.notes.forEach(t => {
@@ -3787,7 +3865,7 @@ function exportExcel() {
     put(Lw, 'A' + n, sv(String(o.name == null ? '' : o.name).trim()), S.tdB);
     put(Lw, 'B' + n, M.bills.length ? { t: 'n', f: `SUMPRODUCT(--(${rng('C')}=A${n}))`, v: o.n, z: '0' } : { t: 'n', v: o.n, z: '0' }, S.num);
     put(Lw, 'C' + n, M.bills.length ? fv(`SUMPRODUCT((${rng('C')}=A${n})*(${rng('I')}="Yes")*${rng('H')})`, o.itc) : nv(o.itc), S.num);
-    put(Lw, 'D' + n, sv(o.bucket), S.tdC); put(Lw, 'E' + n, sv(o.check ? 'Check' : ''), S.chk);
+    put(Lw, 'D' + n, sv(o.bucket), S.tdC); put(Lw, 'E' + n, sv(o.setup ? 'Check: ' + o.setup : o.check ? 'Check' : ''), o.setup ? S.how : S.chk);
     put(Lw, 'F' + n, sv(o.why), S.how); put(Lw, 'G' + n, sv(o.lvl ? (o.lvl === 'ask' ? 'Open question' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''), S.tdC);
   });
   const nl = Math.max(2, M.ledgers.length + 1);
@@ -3799,7 +3877,7 @@ function exportExcel() {
     fill(Lw, 'DEFG', tn, S.totL);
     Lw['!ref'] = 'A1:G' + tn;
   } else Lw['!ref'] = 'A1:G2';
-  Lw['!cols'] = [{ wch: 34 }, { wch: 7 }, { wch: 17 }, { wch: 8 }, { wch: 8 }, { wch: 90 }, { wch: 13 }];
+  Lw['!cols'] = [{ wch: 34 }, { wch: 7 }, { wch: 17 }, { wch: 8 }, { wch: M.ledgers.some(o => o.setup) ? 60 : 8 }, { wch: 90 }, { wch: 13 }];
   Lw['!rows'] = [{ hpt: 24 }];
   if (M.ledgers.length) { XLSX.utils.book_append_sheet(wb, Lw, 'Ledgers'); views.Ledgers = { freezeRow: 1, landscape: true }; }
   if (M.bills.length) { XLSX.utils.book_append_sheet(wb, Bs, 'Bills'); views.Bills = { freezeRow: 1, landscape: true }; }
@@ -3956,7 +4034,7 @@ function savePdfReport() {
       ['E', 'Exempt turnover', c.E, '3.1(c) + 3.1(e) + section 17(3) items'], ['F', 'Total turnover in the State', c.F, '3.1(a) + (b) + (c) + (e) + section 17(3) items'], ['E ÷ F', 'Exempt share', null, c.F ? pc(c.ratio) : 'No turnover']]
       .concat(c.isBank ? [] : [['D1', 'Rule 42 reversal', c.D1, 'C2 × E ÷ F'], ['D2', '5% for non-business use', c.D2, M.d2 ? 'C2 × 5%' : 'Not applied'], ['Te', 'Rule 43 reversal', c.Te, 'Tm (₹ ' + money(c.Tm) + ') × E ÷ F']]);
     content.push(box([{ text: 'Reversal to report in GSTR-3B Table 4(B)(1)', fontSize: 9 }, { text: c.blocked ? 'Not worked out' : '₹ ' + money(c.rev4B1), fontSize: 20, bold: true, margin: [0, 2, 0, 2] },
-      { text: c.blocked ? (M.notes[0] || '') : `T1 + T2 + T3 ₹ ${money(c.T1 + c.T2 + c.T3)} + D1 + D2 ₹ ${money(c.D1 + c.D2)} + Te ₹ ${money(c.Te)}. Net ITC, Table 4(C): ₹ ${money(c.net4C)}`, fontSize: 8.5 }]));
+      { text: c.blocked ? (M.notes[0] || '') : `T1 + T2 + T3 ₹ ${money(c.T1 + c.T2 + c.T3)} + D1 + D2 ₹ ${money(c.D1 + c.D2)} + Te ₹ ${money(c.Te)}. Net ITC, Table 4(C): ₹ ${money(c.net4C)}`, fontSize: 8.5 }].concat((() => { const sp = c.blocked ? null : revSplit(c); return sp ? [{ text: sp.line + (sp.e0 ? ' ' + sp.e0Text : ''), fontSize: 7.5, margin: [0, 2, 0, 0] }] : []; })())));
     content.push(h2('Working'), table([30, 180, 80, '*'], ['', 'Item', R('Amount (₹)', { bold: true }), 'How it is worked out'],
       rows.map(l => [B(l[0]), l[1], R(l[2] === null ? '' : money(l[2])), l[3]]).concat([['', B('Reversal for Table 4(B)(1)'), R(c.blocked ? '—' : money(c.rev4B1), { bold: true }), c.isBank ? 'T1 + T3 + 50% of the rest' : 'T1 + T2 + T3 + D1 + D2 + Te']]), { tot: true, fs: 8 }));
   }
@@ -3983,8 +4061,8 @@ function savePdfReport() {
   const dmy = d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.slice(8, 10) + '-' + d.slice(5, 7) + '-' + d.slice(0, 4) : d;
   const span = ds.length ? ` (bills dated ${dmy(ds[0])} to ${dmy(ds[ds.length - 1])})` : '';
   if (M.ledgers.length) content.push(land(), { text: 'Ledgers' + span, style: 'h1' }, small('Each purchase and expense ledger with its Rule 42 bucket and the reason for it.'),
-    table([95, 28, 62, 40, 32, '*', 60], ['Ledger', R('Bills', { bold: true }), R('ITC (₹)', { bold: true }), 'Bucket', 'Check', 'Reason', 'Basis'],
-      M.ledgers.map(o => [o.name, R(o.n), R(money(o.itc)), o.bucket, o.check ? 'Check' : '', { text: o.why || '', fontSize: 7.2 }, o.lvl ? (o.lvl === 'ask' ? 'Open question' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''])
+    table([95, 28, 62, 40, M.ledgers.some(o => o.setup) ? 120 : 32, '*', 60], ['Ledger', R('Bills', { bold: true }), R('ITC (₹)', { bold: true }), 'Bucket', 'Check', 'Reason', 'Basis'],
+      M.ledgers.map(o => [o.name, R(o.n), R(money(o.itc)), o.bucket, o.setup ? { text: 'Check: ' + o.setup, fontSize: 6.6 } : o.check ? 'Check' : '', { text: o.why || '', fontSize: 7.2 }, o.lvl ? (o.lvl === 'ask' ? 'Open question' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''])
         .concat([[B('Total'), R(M.ledgers.reduce((s, o) => s + o.n, 0), { bold: true }), R(money(M.ledgers.reduce((s, o) => s + o.itc, 0)), { bold: true }), '', '', '', '']]), { tot: true, fs: 7.6 }));
   const itcOf = r => (Number(r.igst) || 0) + (Number(r.cgst) || 0) + (Number(r.sgst) || 0);
   const FYM = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
@@ -4126,7 +4204,7 @@ function printReport() {
     const hr = c.headRows || [];
     page1 = `${head}
     <div class="rp-result"><div>Reversal to report in GSTR-3B Table 4(B)(1)</div><div class="rp-big">${c.blocked ? 'Not worked out' : '₹ ' + money(c.rev4B1)}</div>
-    <div class="rp-small">${c.blocked ? esc(M.notes[0] || '') : c.isBank ? `T1 + T3 ₹ ${money(c.T1 + c.T3)} + 50% of the rest (section 17(4), Rule 38)` : `T1 + T2 + T3 ₹ ${money(c.T1 + c.T2 + c.T3)} + D1 + D2 ₹ ${money(c.D1 + c.D2)} + Te ₹ ${money(c.Te)}. Net ITC, Table 4(C): ₹ ${money(c.net4C)}`}</div></div>
+    <div class="rp-small">${c.blocked ? esc(M.notes[0] || '') : c.isBank ? `T1 + T3 ₹ ${money(c.T1 + c.T3)} + 50% of the rest (section 17(4), Rule 38)` : `T1 + T2 + T3 ₹ ${money(c.T1 + c.T2 + c.T3)} + D1 + D2 ₹ ${money(c.D1 + c.D2)} + Te ₹ ${money(c.Te)}. Net ITC, Table 4(C): ₹ ${money(c.net4C)}`}</div>${(() => { const sp = c.blocked ? null : revSplit(c); return sp ? `<div class="rp-small">${esc(sp.line + (sp.e0 ? ' ' + sp.e0Text : ''))}</div>` : ''; })()}</div>
     <h3>Working</h3>
     <table class="rp-t"><thead><tr><th style="width:9%"></th><th style="width:46%">Item</th><th style="width:20%" class="n">Amount (₹)</th><th>How it is worked out</th></tr></thead><tbody>
     ${lines.map(l => `<tr><td><b>${l[0]}</b></td><td>${esc(l[1])}</td><td class="n">${l[2] === null ? '' : money(l[2])}</td><td class="m">${esc(l[3])}</td></tr>`).join('')}
@@ -4156,7 +4234,7 @@ function printReport() {
   const span = ds.length ? (full ? ` (bills dated ${dmy(ds[0])} to ${dmy(ds[ds.length - 1])})` : '') : '';
   const ledHtml = M.ledgers.length ? `<section class="rp-land"><h2>Ledgers${span}</h2><p class="rp-small">Each purchase and expense ledger with its Rule 42 bucket and the reason for it.</p>
     <table class="rp-t rp-led"><thead><tr><th style="width:17%">Ledger</th><th class="n" style="width:5%">Bills</th><th class="n" style="width:11%">ITC (₹)</th><th style="width:7%">Bucket</th><th style="width:6%">Check</th><th>Reason</th><th style="width:10%">Basis</th></tr></thead><tbody>
-    ${M.ledgers.map(o => `<tr><td>${esc(o.name)}</td><td class="n">${o.n}</td><td class="n">${money(o.itc)}</td><td>${esc(o.bucket)}</td><td>${o.check ? 'Check' : ''}</td><td class="m">${esc(o.why)}</td><td class="m">${o.lvl ? (o.lvl === 'ask' ? 'Open question' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''}</td></tr>`).join('')}
+    ${M.ledgers.map(o => `<tr><td>${esc(o.name)}</td><td class="n">${o.n}</td><td class="n">${money(o.itc)}</td><td>${esc(o.bucket)}</td><td${o.setup ? ' class="m"' : ''}>${o.setup ? 'Check: ' + esc(o.setup) : o.check ? 'Check' : ''}</td><td class="m">${esc(o.why)}</td><td class="m">${o.lvl ? (o.lvl === 'ask' ? 'Open question' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''}</td></tr>`).join('')}
     <tr class="tot"><td>Total</td><td class="n">${M.ledgers.reduce((s, o) => s + o.n, 0)}</td><td class="n">${money(M.ledgers.reduce((s, o) => s + o.itc, 0))}</td><td colspan="4"></td></tr></tbody></table></section>` : '';
   const sum = k => bills.reduce((s, r) => s + (Number(r[k]) || 0), 0);
   const billHtml = bills.length ? `<section class="rp-land"><h2>Bills${span}</h2><p class="rp-small">Purchase and reverse-charge bills read, with their input tax credit and bucket.</p>
@@ -5835,6 +5913,7 @@ function calc1() {
   $('res1').innerHTML = `
     <div class="hero">
       <div>
+        ${(() => { const sp = blocked ? null : revSplit({ T, T1, T2, T3, E, F, D1, D2, Te, Tie, isBank, blocked }); return sp && sp.e0 ? `<div class="hint" id="revE0" style="margin:0 0 8px;padding:8px 10px;border-left:3px solid var(--ink);color:var(--ink)"><b>${sp.e0Text}</b></div>` : ''; })()}
         <div class="hero-label">Reversal to report in GSTR-3B Table 4(B)(1)</div>
         <div class="big">${blocked ? '<span style="color:var(--bad)">Not worked out</span>' : '₹ ' + fmt(rev4B1)}</div>
         <div class="hint" style="margin-top:4px">
@@ -5842,6 +5921,7 @@ function calc1() {
             ? `Includes <b>₹ ${fmt(hardIneligible)}</b> not taken at all (T1 + T3) + <b>₹ ${fmt(bankRev)}</b> being 50% of the remaining credit (Sec 17(4) / Rule 38)`
             : `Includes <b>₹ ${fmt(hardIneligible)}</b> not available (T1 + T2 + T3) + <b>₹ ${fmt(D1 + D2)}</b> Rule 42 (D1 + D2) + <b>₹ ${fmt(Te)}</b> Rule 43 (Te)${Tie ? ` + <b>₹ ${fmt(Tie)}</b> Rule 43 change of use (Tie)` : ''}`}
         </div>
+        ${(() => { const sp = blocked ? null : revSplit({ T, T1, T2, T3, E, F, D1, D2, Te, Tie, isBank, blocked }); return sp ? `<div class="hint" id="revSplit" style="margin-top:4px">${sp.line}</div>` : ''; })()}
       </div>
       <div class="row no-print">
         <button class="p" onclick="copyText('res1', true)" ${blocked ? 'disabled' : ''}>Copy summary</button>
@@ -8627,8 +8707,17 @@ function autoVerifyMaths() {
   const mine = T1 + T2 + T3 + D1, theirs = (k.T1 || 0) + (k.T2 || 0) + (k.T3 || 0) + (k.D1 || 0);
   return { ok: Math.abs(mine - theirs) < 0.05 && Math.abs(T - (k.T || 0)) < 0.05, mine, theirs, T, kT: k.T || 0 };
 }
+// The ledger list. It also asks for each ledger's GST details, one entry per "Applicable From" date (TallyPrime keeps
+// the history; its Alter Ledger screen shows only the latest). If Tally refuses that or sends no ledgers, the plain
+// request of earlier versions is sent, and everything works as before without the dated entries.
+const LED_FETCH = 'Name, Parent, TaxType, GSTDutyHead, AppropriateFor';
+const LED_FETCH_GST = LED_FETCH + ', GSTApplicable, GSTTypeOfSupply, IsReverseChargeApplicable, GSTDetails.*, GSTDetails.StateWiseDetails.*, GSTDetails.StateWiseDetails.RateDetails.*';
 async function autoLedgers(c) {
-  const doc = await tallyAsk(c.port, tReqCollection('ITCDeskLedgers', c.name, '<COLLECTION NAME="ITCDeskLedgers" ISMODIFY="No"><TYPE>Ledger</TYPE><FETCH>Name, Parent, TaxType, GSTDutyHead, AppropriateFor</FETCH><COMPUTE>PrimaryGroup:$_PrimaryGroup</COMPUTE></COLLECTION>'), 'ledgers');
+  const ask = f => tallyAsk(c.port, tReqCollection('ITCDeskLedgers', c.name, `<COLLECTION NAME="ITCDeskLedgers" ISMODIFY="No"><TYPE>Ledger</TYPE><FETCH>${f}</FETCH><COMPUTE>PrimaryGroup:$_PrimaryGroup</COMPUTE></COLLECTION>`), 'ledgers');
+  let doc = null;
+  try { doc = await ask(LED_FETCH_GST); if (!doc.getElementsByTagName('LEDGER').length) doc = null; }
+  catch (e) { if ((typeof AUTO !== 'undefined' && AUTO.stop) || /^Tally did not answer/.test(e.message || '')) throw e; doc = null; }
+  if (!doc) doc = await ask(LED_FETCH);
   const L = {};
   for (const l of Array.from(doc.getElementsByTagName('LEDGER'))) {
     const name = l.getAttribute('NAME') || kid(l, 'NAME'); if (!name) continue;
@@ -8647,6 +8736,13 @@ async function autoLedgers(c) {
       if (head && tt && tt !== 'gst' && !duty) head = null;
     }
     L[name.toLowerCase()] = { name, prim, head, party: /sundry|bank|cash|loans|branch/.test(prim), asset: /fixed assets/.test(prim), approp: kid(l, 'APPROPRIATEFOR').toLowerCase() };
+    // Dated GST entries of a purchase, expense or fixed-asset ledger, kept only when they differ on "Ineligible ITC"
+    // (GSTINELIGIBLEITC Yes = ineligible; empty = eligible). A bill follows the latest entry dated on or before it.
+    if (!head && /purchase|expense|fixed assets/.test(prim)) {
+      const gh = kids(l, 'GSTDETAILS.LIST').map(x => ({ f: kid(x, 'APPLICABLEFROM').replace(/\D/g, ''), i: /^\s*yes\s*$/i.test(kid(x, 'GSTINELIGIBLEITC')) ? 1 : 0, g: /company|group/i.test(kid(x, 'SRCOFGSTDETAILS')) ? 1 : 0 }))
+        .filter(x => x.f.length === 8).sort((a, b) => a.f.localeCompare(b.f));
+      if (gh.some(x => x.i) && gh.some(x => !x.i)) L[name.toLowerCase()].gh = gh;
+    }
   }
   return L;
 }
@@ -9382,6 +9478,14 @@ async function autoRunOne(c) {
   // and who the supplier is. Kept on each bill, so a full year judges it again with the whole year's sales.
   try { const ev = autoEvidence(V, L, base, pr.rows); if (ev.note) notes.push(ev.note); } catch (e) { autoLog('evidence-failed', { error: e.message }); }
   try { const sr = autoSaleRates(V, L, base); if (sr.length) pr.rows.forEach(r => { r.saleRates = sr; }); } catch (e) { autoLog('sale-rates-failed', { error: e.message }); }
+  // Tally setup: the ledger's dated GST entries (when they differ on Ineligible ITC) and whether a reverse-charge bill was
+  // paid in cash. Text only: no figure changes.
+  pr.rows.forEach(r => {
+    const f = L[ledBase(r.ledger).toLowerCase()]; if (f && f.gh) r.gstH = f.gh;
+    const v = V[r._vi];
+    if ((r.rcm || r.rcmCalc) && v && (v.lines || []).some(l => l.amt > 0 && (/cash/.test((L[String(l.led).toLowerCase()] || {}).prim || '') || /^\s*cash\s*$/i.test(l.led)))) r.cashPaid = true;
+  });
+  { const sl = setupLines(setupNotes(pr.rows)); if (sl.length) notes.push(`<b>Tally setup</b>: ${sl.map(escA).join(' ')}`); }
   pr.rows.forEach(r => { delete r._vi; });
   itemsMark(pr.rows, itemSales);
   window._autoInject = { rows: JSON.parse(JSON.stringify(pr.rows)), notes: notes.slice() };
