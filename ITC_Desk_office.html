@@ -131,7 +131,7 @@ code { font-family: inherit; font-size: 12.5px; background: var(--bg); border: 1
 }
 .tab small { font-size: 11px; color: var(--mut); opacity: .8; font-weight: 400; }
 .tab:hover { color: var(--ink); background: var(--acc-bg); border-bottom-color: transparent; }
-.tab.on { background: var(--acc); color: var(--on-acc); font-weight: 700; border-bottom-color: var(--acc-edge); }
+.tab.on { background: var(--acc-fill); color: var(--on-acc); font-weight: 700; border-bottom-color: var(--acc-edge); }
 .tab.on small { color: var(--on-acc); opacity: .85; }
 .tab.on:hover { background: var(--acc-hover); color: var(--on-acc); border-bottom-color: var(--acc-edge); }
 .side-foot { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--mut); white-space: nowrap; flex: none; }
@@ -191,7 +191,7 @@ button, .btnlike {
 button:hover, .btnlike:hover { background: var(--bg); }
 button:active, .btnlike:active { top: 2px; box-shadow: 0 0 0 var(--edge); }
 button:disabled { opacity: .5; cursor: default; top: 2px; box-shadow: none; }
-button.p { background: var(--acc); color: var(--on-acc); border-color: var(--acc-edge); box-shadow: 0 3px 0 var(--acc-edge); }
+button.p { background: var(--acc-fill); color: var(--on-acc); border-color: var(--acc-edge); box-shadow: 0 3px 0 var(--acc-edge); }
 button.p:hover { background: var(--acc-hover); }
 button.p:active { top: 3px; box-shadow: 0 0 0 var(--acc-edge); }
 button.danger { color: var(--bad); border-color: var(--bad); box-shadow: 0 2px 0 var(--bad); }
@@ -300,7 +300,7 @@ td input, td select { min-width: 0; }
 /* Auto mode: connection strip, live stepper, batch bar */
 .tdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--line); margin-left: 4px; vertical-align: middle; }
 .tdot.on { background: #1f8a4c; box-shadow: 0 0 0 3px rgba(31,138,76,.18); }
-.tdot.busy { background: var(--acc); animation: apulse 1.2s ease-in-out infinite; }
+.tdot.busy { background: var(--acc-fill); animation: apulse 1.2s ease-in-out infinite; }
 .aconn { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 12px; }
 .aconn:empty { display: none; }
 .achip { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-left: 3px solid var(--line); background: var(--card); padding: 8px 12px; border-radius: 3px; font-size: 13px; }
@@ -309,29 +309,29 @@ td input, td select { min-width: 0; }
 .alive { border: 1px solid var(--line); background: var(--card); border-radius: 4px; padding: 14px 18px 12px; margin: 0 0 14px; }
 .alive-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 44px; }
 .alive-count { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--acc); }
-.alive-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--acc); align-self: center; animation: apulse 1.2s ease-in-out infinite; }
+.alive-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--acc-fill); align-self: center; animation: apulse 1.2s ease-in-out infinite; }
 .alive.done .alive-dot { animation: none; background: #1f8a4c; }
 @keyframes apulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 /* The stepper: grey track, crimson fill, a ring for each step with its icon above and name below */
 .astep { position: relative; display: flex; justify-content: space-between; margin: 0 26px 44px; }
 .astep::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; transform: translateY(-50%); background: var(--line); }
-.astep-fill { position: absolute; left: 0; top: 50%; height: 4px; transform: translateY(-50%); width: 0; background: var(--acc); transition: width .4s ease; }
+.astep-fill { position: absolute; left: 0; top: 50%; height: 4px; transform: translateY(-50%); width: 0; background: var(--acc-fill); transition: width .4s ease; }
 .astep-c { position: relative; z-index: 1; width: 12px; height: 12px; border-radius: 50%; background: var(--line); border: 3px solid var(--line); transition: .4s ease; }
 .astep-c svg { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: 22px; height: 22px; stroke: var(--mut); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: .4s ease; }
 .astep-c span { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--mut); }
-.astep-c.done { background: var(--acc); border-color: var(--acc); }
+.astep-c.done { background: var(--acc-fill); border-color: var(--acc); }
 .astep-c.done svg { stroke: var(--acc); } .astep-c.done span { color: var(--ink); }
 .astep-c.now { background: #fff; border-color: var(--acc); transform: scale(1.25); }
 .astep-c.now svg { stroke: var(--acc); } .astep-c.now span { color: var(--acc); }
 .astep-c.fail { background: var(--bad); border-color: var(--bad); }
 .abar { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; margin: 0 0 10px; }
-.abar-fill { height: 100%; width: 0; background: var(--acc); transition: width .4s ease; }
+.abar-fill { height: 100%; width: 0; background: var(--acc-fill); transition: width .4s ease; }
 .alog { list-style: none; margin: 0; padding: 0; max-height: 132px; overflow: auto; font-size: 12.5px; color: var(--mut); font-variant-numeric: tabular-nums; }
 .alog li { padding: 2px 0; border-bottom: 1px dashed var(--line); }
 .alog li b { color: var(--ink); font-weight: 600; }
 .ast { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
 .ast i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
-.ast.work i { background: var(--acc); animation: apulse 1s infinite; } .ast.ok i { background: #1f8a4c; } .ast.bad i { background: var(--bad); } .ast.warn i { background: var(--warn, #b7791f); }
+.ast.work i { background: var(--acc-fill); animation: apulse 1s infinite; } .ast.ok i { background: #1f8a4c; } .ast.bad i { background: var(--bad); } .ast.warn i { background: var(--warn, #b7791f); }
 @media (prefers-reduced-motion: reduce) { .astep-fill, .astep-c, .abar-fill { transition: none; } .alive-dot, .tdot.busy, .ast.work i { animation: none; } }
 #auto_companies th, #auto_companies td { text-align: left; }
 .ledname.notin { border-color: var(--bad) !important; background: rgba(200, 30, 40, .06); }
@@ -342,8 +342,8 @@ td input, td select { min-width: 0; }
 .as small { display: block; color: var(--mut); font-size: 12px; line-height: 1.4; margin: 2px 0 8px; }
 .asn { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); color: var(--mut); font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; }
 .as.now { background: var(--bg); box-shadow: inset 0 -3px 0 var(--acc); }
-.as.now .asn { border-color: var(--acc); background: var(--acc); color: #fff; }
-.as.now button { background: var(--acc); color: #fff; border-color: var(--acc); }
+.as.now .asn { border-color: var(--acc); background: var(--acc-fill); color: #fff; }
+.as.now button { background: var(--acc-fill); color: #fff; border-color: var(--acc); }
 .as.done .asn { border-color: #1f8a4c; background: #1f8a4c; color: #fff; font-size: 0; }
 .as.done .asn::after { content: "\2713"; font-size: 13px; }
 @media (max-width: 1100px) { .asteps { grid-template-columns: 1fr 1fr 1fr; } }
@@ -367,7 +367,7 @@ input.ledname:hover, input.ledname:focus { border-style: solid; border-color: va
 .seg button { border-radius: 0; margin-left: -1px; box-shadow: none; }
 .seg button:first-child { border-radius: 4px 0 0 4px; margin-left: 0; }
 .seg button:last-child { border-radius: 0 4px 4px 0; }
-.seg button.on { background: var(--acc); color: #fff; border-color: var(--acc); }
+.seg button.on { background: var(--acc-fill); color: #fff; border-color: var(--acc); }
 /* Manual */
 .man-lead { max-width: none !important; font-size: 13px; color: var(--ink); margin: 0 0 14px; }
 .man-flow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin: 0 0 18px; border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; }
@@ -415,10 +415,10 @@ tr.notax td { color: var(--mut); }
 .rcmask-ic { position: absolute; left: 1rem; width: 1rem; height: 1rem; fill: var(--acc); pointer-events: none; }
 .rcmsugg { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; min-height: 4px; }
 .rcmsugg button { font-size: 12.5px; padding: 4px 10px; box-shadow: none; border-radius: 14px; }
-.rcmsugg button.top { background: var(--acc); border-color: var(--acc); color: #fff; }
+.rcmsugg button.top { background: var(--acc-fill); border-color: var(--acc); color: #fff; }
 /* Guru: the helper dock on every tab */
 .guru { position: fixed; right: 18px; bottom: 18px; z-index: 900; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-.guru .av { width: 30px; height: 30px; border-radius: 50%; background: var(--acc); color: #fff; font: 600 14px/30px Georgia, serif; text-align: center; flex: none; }
+.guru .av { width: 30px; height: 30px; border-radius: 50%; background: var(--acc-fill); color: #fff; font: 600 14px/30px Georgia, serif; text-align: center; flex: none; }
 .guru-pane { width: min(380px, calc(100vw - 36px)); height: min(520px, calc(100vh - 110px)); background: var(--card); border-radius: 14px; box-shadow: 0 0 0 1.5px var(--line), 0 16px 40px -14px #0007; display: flex; flex-direction: column; overflow: hidden; }
 .guru-pane[hidden] { display: none; }
 .guru-hd { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
@@ -428,7 +428,7 @@ tr.notax td { color: var(--mut); }
 .guru-link { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--mut); margin-right: 14px; }
 .guru-link:hover, .guru-link:focus-visible { color: var(--acc); }
 .guru-link:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 4px; }
-.guru-link .av { width: 18px; height: 18px; border-radius: 50%; background: var(--acc); color: #fff; font: 600 10px/18px Georgia, serif; text-align: center; }
+.guru-link .av { width: 18px; height: 18px; border-radius: 50%; background: var(--acc-fill); color: #fff; font: 600 10px/18px Georgia, serif; text-align: center; }
 .guru-link.has-note .av { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px #E8A317; }
 .guru-hd small { display: block; font-size: 11.5px; color: var(--mut); font-weight: 400; }
 .guru-x { margin-left: auto !important; box-shadow: none; border: 0; background: none; font-size: 20px; padding: 0 6px; }
@@ -436,14 +436,14 @@ tr.notax td { color: var(--mut); }
 .guru-log .g { align-self: flex-start; max-width: 92%; background: var(--bg, #f4f4f4); box-shadow: 0 0 0 1px var(--line); padding: 8px 11px; border-radius: 3px 13px 13px 13px; }
 .guru-log .g.live { box-shadow: 0 0 0 1.5px var(--acc); }
 .guru-log .g .tag { display: block; font-size: 11px; color: var(--acc); font-weight: 600; margin-bottom: 1px; }
-.guru-log .u { align-self: flex-end; max-width: 80%; background: var(--acc); color: #fff; padding: 7px 11px; border-radius: 13px 13px 3px 13px; }
+.guru-log .u { align-self: flex-end; max-width: 80%; background: var(--acc-fill); color: #fff; padding: 7px 11px; border-radius: 13px 13px 3px 13px; }
 .guru-log .g .src { display: block; margin-top: 5px; font-size: 11.5px; color: var(--mut); }
 .guru-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px; }
 .guru-chips button { font-size: 12px; padding: 3px 10px; border-radius: 13px; box-shadow: none; }
 .guru-ask { display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); }
 .guru-ask input { flex: 1; height: 38px; border: 0; border-radius: 10px; padding: 0 12px; box-shadow: 0 0 0 1.5px var(--line); background: var(--card); color: var(--ink); }
 .guru-ask input:focus { outline: none; box-shadow: 0 0 0 2px var(--acc); }
-.guru-ask button { width: 40px; border-radius: 10px; background: var(--acc); color: #fff; border-color: var(--acc); box-shadow: none; }
+.guru-ask button { width: 40px; border-radius: 10px; background: var(--acc-fill); color: #fff; border-color: var(--acc); box-shadow: none; }
 @media print { .guru { display: none !important; } }
 .rcmhow { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 6px; font-size: 12.5px; }
 .rcmhow summary { cursor: pointer; color: var(--acc); font-weight: 600; }
@@ -452,9 +452,9 @@ tr.notax td { color: var(--mut); }
 @media (max-width: 720px) { .rcmhow .cols { grid-template-columns: 1fr; } }
 .rcmchat:empty { display: none; }
 .rcmchat { margin: 0 0 14px; display: flex; flex-direction: column; gap: 8px; }
-.rcmchat .me { align-self: flex-end; max-width: 75%; background: var(--acc); color: #fff; padding: 7px 12px; border-radius: 14px 14px 3px 14px; font-size: 13.5px; }
+.rcmchat .me { align-self: flex-end; max-width: 75%; background: var(--acc-fill); color: #fff; padding: 7px 12px; border-radius: 14px 14px 3px 14px; font-size: 13.5px; }
 .rcmchat .mu { display: flex; gap: 9px; align-items: flex-start; max-width: 88%; }
-.rcmchat .av { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--acc); color: #fff; font: 600 13px/30px Georgia, serif; text-align: center; }
+.rcmchat .av { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--acc-fill); color: #fff; font: 600 13px/30px Georgia, serif; text-align: center; }
 .rcmchat .bub { background: var(--card); box-shadow: 0 0 0 1.5px var(--line); padding: 9px 12px; border-radius: 3px 14px 14px 14px; font-size: 13.5px; line-height: 1.5; }
 .rcmchat .bub .nm { font-size: 11.5px; color: var(--acc); font-weight: 600; display: block; margin-bottom: 2px; }
 .rcmchat .bub .opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
@@ -468,7 +468,7 @@ tr.notax td { color: var(--mut); }
 .rcmq .rq > b { display: block; font-size: 13px; margin-bottom: 5px; }
 .rcmq .rq .opts { display: flex; flex-wrap: wrap; gap: 6px; }
 .rcmq .rq .opts button { font-size: 12.5px; padding: 5px 10px; box-shadow: none; }
-.rcmq .rq .opts button.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+.rcmq .rq .opts button.on { background: var(--acc-fill); border-color: var(--acc); color: #fff; }
 .rcmout { border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; background: var(--bg); min-height: 120px; font-size: 13.5px; line-height: 1.55; }
 .rcmout .verdict { font-size: 17px; font-weight: 700; margin: 2px 0 8px; }
 .rcmout .v-rcm { color: var(--acc); } .rcmout .v-fcm { color: #1f5fa8; } .rcmout .v-ex { color: #1f8a4c; }
@@ -493,14 +493,14 @@ tr.notax td.why b { color: var(--ink); }
 .fmode span { margin-right: 8px; }
 .fmode button { font-size: 12px; padding: 5px 10px; box-shadow: none; border-radius: 0; margin: 0; }
 .fmode button + button { border-left: 0; }
-.fmode button.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+.fmode button.on { background: var(--acc-fill); border-color: var(--acc); color: #fff; }
 .fsteps { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; counter-reset: fs; }
 .fsteps li { counter-increment: fs; display: flex; align-items: center; gap: 7px; padding: 5px 10px 5px 6px; border: 1px solid var(--line); border-radius: 20px; font-size: 12.5px; cursor: pointer; background: var(--bg); line-height: 1.25; }
 .fsteps li::before { content: counter(fs); flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--mut); background: var(--card); }
 .fsteps li small { display: block; font-size: 11px; color: var(--mut); }
 .fsteps li.done::before { content: "\2713"; background: #1f8a4c; border-color: #1f8a4c; color: #fff; }
 .fsteps li.now { border-color: var(--acc); background: var(--card); box-shadow: 0 0 0 1px var(--acc); }
-.fsteps li.now::before { background: var(--acc); border-color: var(--acc); color: #fff; }
+.fsteps li.now::before { background: var(--acc-fill); border-color: var(--acc); color: #fff; }
 .fsteps li.skip { opacity: .55; }
 .fsteps li.skip b { text-decoration: line-through; font-weight: 600; }
 .fsteps li.wait { opacity: .5; cursor: default; }
@@ -659,6 +659,29 @@ summary:hover { color: var(--acc); }
 .askb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
 .askb button.sm{padding:4px 9px;font-size:12px}
 body.on-year #flowbar{display:none}
+
+/* UX review: one accent fill for buttons and tabs (white text on it passes WCAG AA in both themes) */
+:root { --acc-fill: var(--acc); }
+[data-theme="dark"] { --acc: #F0667B; --acc-fill: #C93A52; --acc-hover: #B5344A; --acc-edge: #6E1625; }
+[data-theme="dark"] .lvl-ask { color: var(--warn); }
+/* Auto steps: key names inside a step's note stay in the sentence */
+.as small b { display: inline; font-size: inherit; color: var(--ink); }
+/* Input grids: labels of different lengths no longer push their boxes out of line */
+.grid.lined > div { display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: 0; }
+.grid.lined > div > label { align-self: end; }
+/* Wide input tables (bills, capital goods, 180 days): compact cells so the key columns fit on the screen */
+table.dense th { white-space: normal; vertical-align: bottom; }
+table.dense th, table.dense td { padding: 6px 6px; }
+table.dense td input, table.dense td select { font-size: 12.5px; padding: 5px 6px; }
+#r37Foot td { white-space: nowrap; }
+input.ledname { color: var(--ink); font-family: inherit; }
+/* Headings over text, dates and choices sit on the left, as their boxes do; figures stay on the right */
+table.bills th:nth-child(-n+3), table.bills th:nth-child(9), table.bills th:nth-child(10), #cgTable th:nth-child(-n+4), #cgTable th:nth-child(6), #cgTable tbody td:nth-child(6), table.r37t th:nth-child(-n+4), table.r37t th:nth-child(10), table.r37t tbody td:nth-child(4) { text-align: left; }
+input[type=search]:not(.rcmask-in) { padding: 6px 9px; border: 1px solid var(--inp-line); border-radius: var(--radius); background: var(--inp); color: var(--ink); font: inherit; font-size: 13px; }
+input[type=search]:not(.rcmask-in):focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--acc-bg); }
+table.dense input[type=date] { width: 124px; }
+@media (max-width: 1400px) { .wrap { padding-left: 20px; padding-right: 20px; } .card { padding: 18px; } }
+.rcmout .v-fcm { color: var(--info); } .rcmout .v-ex { color: var(--ok); }
 </style>
 </head>
 <body>
@@ -701,12 +724,12 @@ body.on-year #flowbar{display:none}
       <button data-sealok onclick="exportExcel()" title="Download the working as an Excel file, with the formulas that produce each figure">Export Excel</button>
       <button data-sealok onclick="savePdfReport()" title="Save the working paper as a PDF file (A4, black and white)">Save as PDF</button>
       <button onclick="sealFinalise()" id="sealBtn" data-sealok title="Lock this month's working and stamp it with a fingerprint (SHA-256)">Finalise &amp; seal</button>
-      <details class="topmore"><summary class="btnlike" title="Save or load a backup, theme, clear">More</summary><div class="topmore-pop">
+      <details class="topmore"><summary class="btnlike" title="Save or load a backup, theme, clear">More ▾</summary><div class="topmore-pop">
         <button data-sealok onclick="exportJSON()" title="Save this client's figures as a backup file">Save backup</button>
         <button onclick="$('importFile').click()" title="Open a saved backup file">Load backup</button>
         <input type="file" id="importFile" accept=".json" class="hide" onchange="importJSON(event)">
         <button data-sealok onclick="toggleTheme()" id="themeBtn">Dark theme</button>
-        <button onclick="clearAllSheets()" class="danger" title="Remove every figure on every tab">Clear all</button>
+        <button onclick="uxClear('all')" class="danger" title="Remove every figure on every tab">Clear all</button>
       </div></details>
     </div>
   </div>
@@ -765,9 +788,9 @@ body.on-year #flowbar{display:none}
       <div class="card-title">
         <span>Import the month</span>
         <div class="row no-print">
-          <button class="sm" onclick="loadSep2026TallyDemo()">Load demo data</button>
+          <button class="sm" onclick="loadSep2026TallyDemo()" title="Fills in a made-up client to show how it works">Load example</button>
           <button class="sm" onclick="downloadSampleTallyExcel()">Download template</button>
-          <button class="sm danger" onclick="clearAllSheets()">Clear all</button>
+          <button class="sm danger" onclick="uxClear('all')" title="Remove every figure on every tab">Clear all</button>
         </div>
       </div>
 
@@ -871,7 +894,7 @@ body.on-year #flowbar{display:none}
       <p class="hint" style="margin-bottom:10px">Each ledger gets a bucket from its name, its GST rate and the month's sales, with the reason shown in the ledger-wise summary. Change a bucket and the calculator, the capital goods register and the month-wise working update. Your choice is remembered for that ledger.</p>
 
       <div id="turnHelp" class="alert bad hide" style="margin:0 0 12px"></div>
-      <div class="grid" style="margin-bottom:12px">
+      <div class="grid lined" style="margin-bottom:12px">
         <div>
           <label for="imp_31a"><b>3.1(a) Taxable turnover (₹)</b></label>
           <input type="number" id="imp_31a" oninput="pushImportToCalculator(false);renderTurnHelp()" onchange="if(importedRows.length){judgeBuckets();renderImporterTable();pushImportToCalculator(false);}">
@@ -911,7 +934,7 @@ body.on-year #flowbar{display:none}
         <span class="hint" id="billSearchCount"></span>
       </div>
       <div class="scroll">
-        <table>
+        <table class="dense bills">
           <thead>
             <tr>
               <th>Date</th>
@@ -944,37 +967,37 @@ body.on-year #flowbar{display:none}
             <input type="checkbox" id="headMode" onchange="toggleHeadMode();calc1();saveState()">
             Enter IGST, CGST and SGST separately
           </label>
-          <button class="sm" onclick="loadEx1()" title="Fills in a new set of made-up figures each time">Example</button>
-          <button class="sm danger" onclick="clr1()">Clear</button>
+          <button class="sm" onclick="loadEx1()" title="Fills in a new set of made-up figures each time">Load example</button>
+          <button class="sm danger" onclick="uxClear('single')" title="Clear the month's figures and its imported bills">Clear</button>
         </div>
       </div>
 
       <!-- CONSOLIDATED INPUTS -->
-      <div id="consolidatedBox" class="grid">
+      <div id="consolidatedBox" class="grid lined">
         <div>
           <label for="T"><b>T</b> Total ITC on inputs and input services (₹)</label>
           <input type="number" id="T" oninput="syncFromCons();calc1()">
-          <div class="hint">GSTR-2B matched ITC on inputs/services (excl. Capital Goods)</div>
+          <div class="hint">Credit in GSTR-2B on inputs and input services, not capital goods</div>
         </div>
         <div>
           <label for="T1"><b>T1</b> Used only for non-business purposes (₹)</label>
           <input type="number" id="T1" oninput="syncFromCons();calc1()">
-          <div class="hint">Sec 17(1): Guest house, personal drawings, etc.</div>
+          <div class="hint">Section 17(1): guest house, personal drawings and the like</div>
         </div>
         <div>
           <label for="T2"><b>T2</b> Used only for exempt supplies (₹)</label>
           <input type="number" id="T2" oninput="syncFromCons();calc1()">
-          <div class="hint">Sec 17(2): Direct raw material/packing for exempt goods</div>
+          <div class="hint">Section 17(2): raw material or packing used only for exempt goods</div>
         </div>
         <div>
           <label for="T3"><b>T3</b> Blocked under section 17(5) (₹)</label>
           <input type="number" id="T3" oninput="syncFromCons();calc1()">
-          <div class="hint">Motor vehicles, F&amp;B, club, staff insurance, CSR u/s 17(5)(fa)</div>
+          <div class="hint">Section 17(5): motor vehicles, food and drinks, club fees, staff insurance, CSR (17(5)(fa))</div>
         </div>
         <div>
           <label for="T4"><b>T4</b> Used only for taxable and zero-rated supplies (₹)</label>
           <input type="number" id="T4" oninput="syncFromCons();calc1()">
-          <div class="hint">100% admissible ITC (incl. LUT/IGST Export inputs)</div>
+          <div class="hint">Kept in full, including inputs for exports under LUT or with IGST</div>
         </div>
       </div>
 
@@ -1054,65 +1077,65 @@ body.on-year #flowbar{display:none}
       <div class="card-title">
         <span>B. Turnover in the State</span>
       </div>
-      <div class="grid">
+      <div class="grid lined">
         <div>
           <label for="E"><b>E</b> Exempt turnover in the State (₹)</label>
           <input type="number" id="E" oninput="calc1();saveState()">
-          <div class="hint">Nil-rated + Wholly Exempt + Non-GST outward supplies</div>
+          <div class="hint">Nil-rated + wholly exempt + non-GST outward supplies</div>
         </div>
         <div>
           <label for="F"><b>F</b> Total turnover in the State (₹)</label>
           <input type="number" id="F" oninput="calc1();saveState()">
-          <div class="hint">Taxable + Zero-Rated Exports + Exempt (E) in State</div>
+          <div class="hint">Taxable + zero-rated + exempt (E), in the State</div>
         </div>
         <div>
           <label for="X"><b>Zero-rated</b> exports and SEZ supplies (₹)</label>
           <input type="number" id="X" oninput="calc1();saveState()">
-          <div class="hint">Included in F, excluded from E (Sec 16 IGST Act)</div>
+          <div class="hint">Included in F, left out of E (section 16, IGST Act)</div>
         </div>
       </div>
 
       <details>
         <summary>Section 17(3) adjustments: securities, land and building, reverse charge, interest, scrips</summary>
         <p class="hint" style="margin:6px 0 10px">
-          Fill in any special items below. The calculator will automatically add statutory inclusions to <b>Adjusted E &amp; F</b> and show the exact ITC saved by statutory exclusions.
+          Fill in any special items below. ITC Desk adds the inclusions to <b>E and F</b> and shows the credit saved by the exclusions.
         </p>
-        <div class="grid">
+        <div class="grid lined">
           <div>
-            <label for="adj_rcm"><b>Outward RCM Supplies</b> (Tax paid by recipient) (₹)</label>
+            <label for="adj_rcm"><b>Outward supplies under reverse charge</b> (tax paid by the recipient) (₹)</label>
             <input type="number" id="adj_rcm" oninput="calc1();saveState()">
-            <div class="hint">Sec 17(3): Added to E (and F if not already in F)</div>
+            <div class="hint">Section 17(3): added to both E and F. If E or F above already includes them, take them out there, so they are not counted twice.</div>
           </div>
           <div>
-            <label for="adj_sec"><b>Sale of Securities / Shares</b> (Total Sale Value) (₹)</label>
+            <label for="adj_sec"><b>Sale of securities or shares</b> (total sale value) (₹)</label>
             <input type="number" id="adj_sec" oninput="calc1();saveState()">
-            <div class="hint">Sec 17(3): Only <b>1% of sale value</b> is added to E &amp; F</div>
+            <div class="hint">Section 17(3): only <b>1% of the sale value</b> is added to E and F</div>
           </div>
           <div>
-            <label for="adj_land"><b>Sale of Land / Completed Building</b> (Stamp Duty Value) (₹)</label>
+            <label for="adj_land"><b>Sale of land or completed building</b> (stamp duty value) (₹)</label>
             <input type="number" id="adj_land" oninput="calc1();saveState()">
-            <div class="hint">Sec 17(3): Stamp duty value added to E &amp; F</div>
+            <div class="hint">Section 17(3): stamp duty value added to E and F</div>
           </div>
           <div>
-            <label for="adj_dfs"><b>Arrival Terminal Duty-Free Shop</b> Sales (₹)</label>
+            <label for="adj_dfs"><b>Sales at an arrival duty-free shop</b> (₹)</label>
             <input type="number" id="adj_dfs" oninput="calc1();saveState()">
-            <div class="hint">Expl. 1 (w.e.f. 01.10.2023): Included in E &amp; F</div>
+            <div class="hint">Explanation 3 to Rule 43 (Notification 38/2023-CT, from 01-10-2023): added to E and F</div>
           </div>
           <div>
-            <label for="FD"><b>Bank FD / Loan Interest &amp; Discount</b> Earned (₹)</label>
+            <label for="FD"><b>Interest and discount earned on deposits and loans</b> (₹)</label>
             <input type="number" id="FD" oninput="calc1();saveState()">
-            <div class="hint">Expl. 1(b): Excluded from both E &amp; F (except for Banks/NBFCs)</div>
+            <div class="hint">Explanation 1(b) to Rule 43: not exempt turnover (except for banks and NBFCs). This box does not change E or F: leave the interest out of E and F above.</div>
           </div>
           <div>
-            <label for="adj_scrip"><b>Sale of Duty Credit Scrips</b> (MEIS/RoDTEP) (₹)</label>
+            <label for="adj_scrip"><b>Sale of duty credit scrips</b> (MEIS, RoDTEP) (₹)</label>
             <input type="number" id="adj_scrip" oninput="calc1();saveState()">
-            <div class="hint">Expl. 1(d): Excluded from Exempt Turnover E</div>
+            <div class="hint">Explanation 1(d) to Rule 43: not exempt turnover. This box does not change E: if 3.1(c) includes the scrip sales, take them out of E above.</div>
           </div>
         </div>
       </details>
 
       <details id="annBox">
-        <summary>Whole year: for a notice or the annual true-up (Return period: Full Year)</summary>
+        <summary>Whole year: for a notice or the annual true-up (set Return period to Full Year)</summary>
         <p class="hint" style="margin:8px 0">Import the year's files (GSTR-3B Nature View, purchase register and reverse-charge register for 1 April to 31 March) and choose <b>Full Year</b> as the return period. Single period then works out the year as one period under Rule 42(2): the reversal the whole year needed, set against what the GSTR-3B returns actually reversed.</p>
         <div class="grid" style="margin-top:6px">
           <div><label for="ann_filed">Reversed in GSTR-3B 4(B)(1) during the year (₹)</label><input type="number" id="ann_filed" oninput="calc1();saveState()"><div class="hint">Filled from an annual GSTR-3B import</div></div>
@@ -1123,34 +1146,34 @@ body.on-year #flowbar{display:none}
 
       <details>
         <summary>Capital goods total, annual true-up and penalty</summary>
-        <div class="grid" style="margin-top:10px">
+        <div class="grid lined" style="margin-top:10px">
           <div>
-            <label for="Tc"><b>Tc</b> Manual Common Capital Goods ITC Pool (₹)</label>
+            <label for="Tc"><b>Tc</b> Common capital goods credit, typed (₹)</label>
             <input type="number" id="Tc" oninput="calc1();saveState()">
             <div class="hint">Added to the assets in the capital goods register</div>
           </div>
           <div>
-            <label for="YR"><b>Annual True-Up:</b> Full-Year D1 + D2 Required (₹)</label>
+            <label for="YR"><b>Annual true-up:</b> D1 + D2 needed for the full year (₹)</label>
             <input type="number" id="YR" oninput="calc1();saveState()">
             <div class="hint">Or use Full year for the 12-month working</div>
           </div>
           <div>
-            <label for="AR"><b>Already Reversed</b> D1 + D2 during the Year (₹)</label>
+            <label for="AR"><b>Already reversed:</b> D1 + D2 during the year (₹)</label>
             <input type="number" id="AR" oninput="calc1();saveState()">
           </div>
           <div>
-            <label for="AP"><b>1 April After FY End</b> (Interest Start Date)</label>
+            <label for="AP"><b>Interest from</b> (1 April after the year ends)</label>
             <input type="date" id="AP" oninput="calc1();saveState()">
           </div>
           <div>
-            <label for="PD"><b>Actual Reversal / Payment Date</b></label>
+            <label for="PD"><b>Date reversed or paid</b></label>
             <input type="date" id="PD" oninput="calc1();saveState()">
           </div>
           <div>
-            <label><b>Manual Days</b> (if dates blank) / <b>Interest %</b></label>
+            <label for="DAYS"><b>Days</b> (if the dates are blank) and <b>interest, % a year</b></label>
             <div class="row" style="margin:0">
-              <input type="number" id="DAYS" placeholder="Days" style="width:48%" oninput="calc1();saveState()">
-              <input type="number" id="RATE" value="18" style="width:48%" oninput="calc1();saveState()">
+              <input type="number" id="DAYS" placeholder="Days" aria-label="Days, if the dates are blank" style="width:48%" oninput="calc1();saveState()">
+              <input type="number" id="RATE" value="18" aria-label="Interest, % a year" style="width:48%" oninput="calc1();saveState()">
             </div>
           </div>
           <div>
@@ -1181,27 +1204,27 @@ body.on-year #flowbar{display:none}
         <div class="row no-print">
           <button class="sm p" onclick="addCG()">Add asset</button>
           <button class="sm" onclick="loadCGExample()">Load example</button>
-          <button class="sm danger" onclick="clearCG()">Clear</button>
+          <button class="sm danger" onclick="uxClear('cg')" title="Remove every asset from the register">Clear</button>
         </div>
       </div>
       <p class="hint" style="margin-bottom:10px">
-        Under <b>Rule 43</b>, each common capital good has a deemed useful life of <b>60 months (5 years)</b> from its invoice date. Full ITC (<b>A</b>) is credited upfront in the month of purchase, and <b>Tm = Tc ÷ 60</b> is apportioned monthly using <b>Te = Tm × (E ÷ F)</b>. Supports transitions under <b>Rule 43(1)(c)/(d) &amp; Proviso</b> (Exempt → Common @ 5% reduction per quarter, or Taxable → Common).
+        Under <b>Rule 43</b>, each common capital good has a deemed useful life of <b>60 months (5 years)</b> from its invoice date. Full ITC (<b>A</b>) is credited upfront in the month of purchase, and <b>Tm = Tc ÷ 60</b> is apportioned monthly using <b>Te = Tm × (E ÷ F)</b>. Also handles a change of use under <b>Rule 43(1)(c)/(d) and the proviso</b>: exempt → common (5% per quarter), or taxable → common.
       </p>
 
       <div class="scroll">
-        <table id="cgTable">
+        <table id="cgTable" class="dense">
           <thead>
             <tr>
-              <th>Asset Description / Invoice No.</th>
-              <th>Invoice Date</th>
-              <th>Usage Category / Transition Mode</th>
-              <th>Common Start Date</th>
-              <th>Total GST on Invoice (₹)</th>
-              <th>Elapsed (Mo / Qtr)</th>
-              <th>Rem. Life (Mo)</th>
-              <th>Eligible Base Added to Tc (₹)</th>
-              <th>Upfront / Int. Reversal (₹)</th>
-              <th>Monthly Tm (Tc÷60) (₹)</th>
+              <th>Asset and invoice no.</th>
+              <th>Invoice date</th>
+              <th>Use</th>
+              <th>Common use from</th>
+              <th>GST paid (₹)</th>
+              <th>Life used</th>
+              <th>Months left</th>
+              <th>Added to Tc (₹)</th>
+              <th>Tie, Rule 43(1)(c) (₹)</th>
+              <th>Tm a month, Tc ÷ 60 (₹)</th>
               <th class="no-print"></th>
             </tr>
           </thead>
@@ -1221,7 +1244,7 @@ body.on-year #flowbar{display:none}
         <span>Month-wise working and annual true-up</span>
         <div class="row no-print">
           <button class="sm" onclick="ex2()">Load example</button>
-          <button class="sm danger" onclick="clr2()">Clear</button>
+          <button class="sm danger" onclick="uxClear('year')" title="Clear the 12 months in the table">Clear</button>
         </div>
       </div>
       <div class="no-print" id="yrBox" style="border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:-4px 0 12px">
@@ -1295,7 +1318,7 @@ body.on-year #flowbar{display:none}
         <table id="mt"></table>
       </div>
       <p class="hint" style="margin-top:8px">
-        <b>GSTR-3B Mapping:</b> E = 3.1(c) Nil/Exempt + 3.1(e) Non-GST. F = 3.1(a) Taxable + 3.1(b) Zero-Rated + 3.1(c) + 3.1(e). Inward RCM in 3.1(d) is an inward supply and is excluded from outward turnover F. <b>Tc pool</b> = total ITC of all common capital goods still within their 60 months in that month (not only that month's purchases).
+        <b>From GSTR-3B:</b> E = 3.1(c) nil-rated and exempt + 3.1(e) non-GST. F = 3.1(a) taxable + 3.1(b) zero-rated + 3.1(c) + 3.1(e). Inward RCM in 3.1(d) is an inward supply and is excluded from outward turnover F. Leave out of E and F any excise duty or VAT in the value of alcohol or petroleum sales (Explanation to Rule 42(1)(i)), and, from 01-10-2023, Schedule III items other than sale of land or a completed building (Explanation to section 17(3), Finance Act 2023). <b>Tc pool</b> = total ITC of all common capital goods still within their 60 months in that month (not only that month's purchases).
       </p>
     </div>
 
@@ -1324,11 +1347,11 @@ body.on-year #flowbar{display:none}
           <button class="sm" onclick="loadR37BulkDemo()">Load example</button>
           <button class="sm" onclick="downloadR37Template()">Download template</button>
           <button class="sm" onclick="addR37Row()">Add bill</button>
-          <button class="sm danger" onclick="clearR37Rows()">Clear</button>
+          <button class="sm danger" onclick="uxClear('r37')" title="Remove every bill from the 180-day tracker">Clear</button>
         </div>
       </div>
       <p class="hint" style="margin-bottom:10px">
-        Under <b>Section 16(2) Second Proviso read with Rule 37</b>, if a supplier invoice value + GST is not paid within <b>180 days from the invoice date</b>, proportionate ITC must be reversed in <b>GSTR-3B Table 4(B)(2)</b>. Under <b>Section 50(3) read with Rule 88B</b>, 18% p.a. interest applies <i>only if the wrongly availed ITC was utilized</i>. Once paid, 100% of the reversed ITC is re-claimed in <b>Table 4(A)(5) &amp; 4(D)(1)</b> without any Section 16(4) time-bar.
+        Under the <b>second proviso to section 16(2), read with Rule 37</b>, if the supplier's invoice value with GST is not paid within <b>180 days from the invoice date</b>, the proportionate ITC must be reversed in <b>GSTR-3B Table 4(B)(2)</b>. Under <b>section 50(3), read with Rule 88B</b>, interest at 18% a year applies <i>only if the wrongly availed ITC was utilised</i>. Once paid, the whole reversed ITC is reclaimed in <b>Table 4(A)(5) and 4(D)(1)</b>, without the section 16(4) time limit.
       </p>
 
       <div class="grid-2" style="margin-bottom:12px">
@@ -1347,16 +1370,16 @@ body.on-year #flowbar{display:none}
           <div>
             <label for="r37_cutoff"><b>Position as on</b></label>
             <input type="date" id="r37_cutoff" value="" oninput="renderR37Table();saveState()">
-            <div class="hint">Used to check if 180 days have elapsed &amp; count interest days</div>
+            <div class="hint">Used to check whether 180 days have passed, and to count interest days</div>
           </div>
           <div>
             <label for="r37_util"><b>Interest basis</b></label>
             <select id="r37_util" onchange="renderR37Table();saveState()">
-              <option value="from181">Utilized — Interest from Day 181 (Post-180d Default Period)</option>
-              <option value="fromAvail">Utilized — Conservative (From Invoice / Availment Date)</option>
-              <option value="no">Not Utilized — Sufficient Balance in Credit Ledger (0% Interest)</option>
+              <option value="from181">Utilised: interest from day 181 (after the 180 days)</option>
+              <option value="fromAvail">Utilised: conservative (from invoice or availment date)</option>
+              <option value="no">Not utilised: enough balance in the credit ledger (no interest)</option>
             </select>
-            <div class="hint">Rule 88B interest applies only to the extent wrongly availed ITC is utilized</div>
+            <div class="hint">Rule 88B interest applies only to the extent the wrongly availed ITC is utilised</div>
           </div>
           <div>
             <label for="r37_defrate"><b>GST rate for bills whose ITC is not known, %</b></label>
@@ -1366,9 +1389,9 @@ body.on-year #flowbar{display:none}
           <div>
             <label for="r37_filter"><b>Show</b></label>
             <select id="r37_filter" onchange="renderR37Table()">
-              <option value="all">Show All Bills (Overdue + Within 180 Days + Reclaimable)</option>
-              <option value="overdue">Only &gt;180 Days Unpaid (Reverse in Table 4(B)(2))</option>
-              <option value="reclaim">Paid After Reversal (Reclaim in Table 4(A)(5) &amp; 4(D)(1))</option>
+              <option value="all">All bills (over 180 days, within 180 days, reclaimable)</option>
+              <option value="overdue">Unpaid over 180 days (reverse in Table 4(B)(2))</option>
+              <option value="reclaim">Paid after reversal (reclaim in Table 4(A)(5) and 4(D)(1))</option>
             </select>
           </div>
         </div>
@@ -1377,21 +1400,21 @@ body.on-year #flowbar{display:none}
       <div id="resRule37Summary" style="margin-bottom:12px"></div>
 
       <div class="scroll">
-        <table>
+        <table class="dense r37t">
           <thead>
             <tr>
-              <th>Supplier / Vendor Name</th>
-              <th>Bill / Inv No.</th>
-              <th>Invoice Date</th>
-              <th>180th Day Due</th>
-              <th>Gross Bill (incl. GST) (₹)</th>
-              <th>Total ITC on Bill (₹)</th>
-              <th>Paid Within 180d (₹)</th>
-              <th>Unpaid Amt (₹)</th>
-              <th>Age (Days)</th>
-              <th>Rule 37 Status / Action</th>
-              <th>Table 4(B)(2) Reversal (₹)</th>
-              <th>Interest @18% (₹)</th>
+              <th>Supplier</th>
+              <th>Bill no.</th>
+              <th>Invoice date</th>
+              <th>180th day</th>
+              <th>Bill with GST (₹)</th>
+              <th>ITC on the bill (₹)</th>
+              <th>Paid within 180 days (₹)</th>
+              <th>Unpaid (₹)</th>
+              <th>Age (days)</th>
+              <th>Rule 37 status</th>
+              <th>Reversal, 4(B)(2) (₹)</th>
+              <th>Interest, 18% (₹)</th>
               <th class="no-print"></th>
             </tr>
           </thead>
@@ -1493,7 +1516,7 @@ body.on-year #flowbar{display:none}
       <div class="hint" style="margin:0 0 8px"><b>Common mix-ups:</b> CA / audit / accounting fees → never RCM · buying from an unregistered supplier → no RCM (except cases below) · legal fees to an advocate → RCM even if the advocate is registered · rent from a registered landlord → normal bill · rent from an unregistered landlord for a shop or godown → RCM · freight to a GTA charging GST on its bill → normal bill · watchmen from a security company (Pvt Ltd) → normal bill · cab, hotel, restaurant, housekeeping or local delivery booked through an app → the app (e-commerce operator) pays the GST, not you.</div>
       <div class="scroll"><table class="rcmref">
         <thead><tr><th>Type</th><th>What</th><th>From → to</th><th>Reverse charge when</th><th>Not reverse charge / notes</th></tr></thead>
-        <tbody><tr><td>Services</td><td><b>Freight by a goods transport agency (GTA): transporter who issues a lorry receipt / consignment note</b></td><td>GTA → factory, society, co-operative, registered person, company, firm or LLP, casual taxable person</td><td>GTA has not opted to charge GST itself. Rate 5%, credit allowed to you.</td><td>GTA charges GST on its bill (18% with ITC from 22-09-2025, or 5% forward charge) → not RCM. Truck hire without a consignment note is not GTA. Exempt (step 1): recipient an unregistered individual or HUF (not in the list); farm produce, milk, salt; freight up to ₹750 per consignee or ₹1,500 per vehicle. Local delivery through an e-commerce operator is not a GTA service.</td></tr><tr><td>Services</td><td><b>Legal fees: advocate, senior advocate or firm of advocates</b></td><td>Advocate → any business</td><td>Always RCM, even if the advocate is registered. 18%.</td><td>Not RCM for a person not in business. Fees to a CA, auditor, consultant or company secretary are normal (forward charge) bills.</td></tr>
+        <tbody><tr><td>Services</td><td><b>Freight by a goods transport agency (GTA): transporter who issues a lorry receipt / consignment note</b></td><td>GTA → factory, society, co-operative, registered person, company, firm or LLP, casual taxable person</td><td>GTA has not opted to charge GST itself. Rate 5%, credit allowed to you.</td><td>GTA charges GST on its bill (18% with ITC from 22-09-2025, or 5% forward charge) → not RCM. Truck hire without a consignment note is not GTA. Exempt (step 1): recipient an unregistered individual or HUF (not in the list); agricultural produce, food grains including flour, pulses and rice, milk, salt, organic manure (Notification 12/2017-CT(R) entry 21). The old exemption for freight up to ₹1,500 per carriage or ₹750 per consignee ended on 18-07-2022 (Notification 04/2022-CT(R)). Local delivery through an e-commerce operator is not a GTA service.</td></tr><tr><td>Services</td><td><b>Legal fees: advocate, senior advocate or firm of advocates</b></td><td>Advocate → any business</td><td>Always RCM, even if the advocate is registered. 18%.</td><td>Not RCM for a person not in business. Fees to a CA, auditor, consultant or company secretary are normal (forward charge) bills.</td></tr>
 <tr><td>Services</td><td><b>Professional fees: CA, audit, accounting, bookkeeping, ITR / GST return filing, tax consultant, company secretary, cost accountant, architect, engineer</b></td><td>Professional → business</td><td><b>Never RCM.</b></td><td>Registered: he charges 18% GST, you take credit. Unregistered: no GST. Only advocates' legal fees are RCM.</td></tr><tr><td>Services</td><td><b>Arbitral tribunal</b></td><td>Tribunal → any business</td><td>Always RCM.</td><td></td></tr><tr><td>Services</td><td><b>Sponsorship</b></td><td>Sponsor-seeker (not a company) → company or partnership firm</td><td>RCM only when the supplier is not a body corporate.</td><td>From 16-01-2025 a company (body corporate) supplier charges GST itself (forward charge).</td></tr><tr><td>Services</td><td><b>Services of the Central or State Government, a Union Territory or local authority (licence and permission fees, etc.)</b></td><td>Government → any business</td><td>RCM.</td><td>Not RCM: renting of property by government (see next row), postal services, railways, transport of goods or passengers, services for aircraft or vessels.</td></tr><tr><td>Services</td><td><b>Rent of property from the Central or State Government or local authority</b></td><td>Government → registered person</td><td>RCM.</td><td>To an unregistered person → the government charges GST (forward charge). Indian Railways excluded.</td></tr><tr><td>Services</td><td><b>Rent of a residential house / dwelling</b></td><td>Any person → registered person</td><td>RCM from 18-07-2022, whoever the landlord is. 18%.</td><td>Step 1 first. Used as a residence and rented by an unregistered person → exempt. Rented by a proprietor for his own residence in his personal capacity → exempt. Hostels and PGs: exempt up to ₹20,000 per person per month for at least 90 continuous days (from 15-07-2024). A house used for business (office, godown) is not exempt: RCM if the tenant is registered; if the tenant is not registered, a registered landlord charges GST.</td></tr><tr><td>Services</td><td><b>Rent of a shop, godown, office or other non-residential property</b></td><td>Unregistered landlord → registered tenant</td><td>RCM from 10-10-2024. 18%.</td><td>Landlord registered → he charges GST (forward charge). Tenant under composition scheme → no RCM, from 16-01-2025.</td></tr><tr><td>Services</td><td><b>Director's sitting fees and commission</b></td><td>Director → his company</td><td>Always RCM.</td><td>Salary of a whole-time director under employment is not GST.</td></tr><tr><td>Services</td><td><b>Insurance agent's commission</b></td><td>Insurance agent → insurance company</td><td>RCM.</td><td></td></tr><tr><td>Services</td><td><b>Recovery agent</b></td><td>Recovery agent → bank, financial institution, NBFC</td><td>RCM.</td><td></td></tr><tr><td>Services</td><td><b>Direct selling agent (individual), business facilitator, agent of a business correspondent</b></td><td>DSA → bank or NBFC; business facilitator → banking company; agent → business correspondent</td><td>RCM.</td><td>A DSA that is a company, firm or LLP charges GST itself. A business facilitator serving an insurance company or anyone other than a bank → forward charge.</td></tr><tr><td>Services</td><td><b>Copyright: music composer, photographer, artist; author</b></td><td>Owner → music company, producer, publisher</td><td>RCM.</td><td>A registered author who opts to charge GST (declaration on the bill) → forward charge.</td></tr><tr><td>Services</td><td><b>Security guards / watchmen</b></td><td>Agency that is not a company → registered person</td><td>RCM. 18%.</td><td>Agency is a company → it charges GST. Recipient under composition or a government office registered only for TDS → no RCM.</td></tr><tr><td>Services</td><td><b>Hire of a passenger vehicle with fuel (cab, bus)</b></td><td>Non-company owner → company (body corporate)</td><td>RCM when the supplier does not charge GST at the higher rate on the bill (CGST 9% from 01-11-2026; 6% before).</td><td>Credit on passenger vehicles may still be blocked by section 17(5).</td></tr><tr><td>Services</td><td><b>Lending of securities (SEBI scheme)</b></td><td>Lender → borrower</td><td>RCM.</td><td></td></tr><tr><td>Services</td><td><b>Members of RBI's overseeing committee</b></td><td>Member → RBI</td><td>RCM.</td><td></td></tr><tr><td>Services</td><td><b>Import of services: software, consultancy, online advertising from outside India</b></td><td>Supplier outside India → person in India</td><td>IGST under RCM. Credit in Table 4(A)(2), not 4(A)(3).</td><td></td></tr>
 <tr><td>Services</td><td><b>Ocean freight on imports (CIF): freight paid by the foreign seller to the shipping line</b></td><td>Foreign shipping line → importer</td><td><b>No RCM</b> on the importer.</td><td>Removed from 1-10-2023 (Supreme Court, Mohit Minerals).</td></tr>
 <tr><td>Services</td><td><b>Booked through an app (e-commerce operator, section 9(5)): cab or bus ride, hotel or guest house stay, restaurant food, housekeeping (plumber, carpenter), local delivery</b></td><td>Supplier → you, through the app</td><td>The <b>app</b> pays the GST, not you (local delivery: 5%, from 01-11-2026).</td><td>Not RCM for you. Credit as normal, where allowed (food and cab are often blocked).</td></tr><tr><td>Real estate</td><td><b>Transfer of development rights / FSI; long lease of land (30 years or more) for a project</b></td><td>Any person → promoter (builder)</td><td>RCM.</td><td>Promoters also pay RCM (section 9(4)) on goods and services bought from unregistered suppliers beyond the 80% rule, and on cement from unregistered suppliers.</td></tr>
@@ -1556,16 +1579,18 @@ body.on-year #flowbar{display:none}
         <section>
           <h4>The tabs</h4>
           <ul>
-            <li><b>Import</b>: the files, notes, ledger buckets and their reasons.</li>
+            <li><b>Auto</b>: reads TallyPrime directly and works out every ticked company for the month.</li>
+            <li><b>Import</b> (called <b>Review</b> when working from TallyPrime): the files, notes, ledger buckets and their reasons.</li>
             <li><b>Single period</b>: the month's working, the reversal by IGST, CGST and SGST, and the result.</li>
             <li><b>Capital goods</b>: the Rule 43 register over 60 months.</li>
             <li><b>Full year</b>: month by month, shortfall, interest at 18%, and the annual true-up.</li>
             <li><b>Vouchers, 180 days</b>: the journal entry, Tally XML, and Rule 37 for unpaid bills.</li>
+            <li><b>More</b>: the RCM guide (who pays GST on a bill), these Notes, and Ask Guru.</li>
           </ul>
         </section>
         <section>
           <h4>Saving and sharing the working</h4>
-          <p><b>Save backup</b> stores a client's work in a file; <b>Load backup</b> opens it again on any computer. <b>Export Excel</b> gives the working as a workbook in which every derived figure is a live formula: T to T4 add up the bills, C2, E ÷ F, D1, Te and the reversal are worked out from them, and the month-wise sheet carries the interest and the annual true-up. <b>Print</b> gives a clean A4 working paper with the result, the working, each ledger's bucket and reason, and sign-off lines; choose Save as PDF to keep it.</p>
+          <p><b>Save backup</b> stores a client's work in a file; <b>Load backup</b> opens it again on any computer. <b>Export Excel</b> gives the working as a workbook in which every derived figure is a live formula: T to T4 add up the bills, C2, E ÷ F, D1, Te and the reversal are worked out from them, and the month-wise sheet carries the interest and the annual true-up. <b>Save as PDF</b> gives a clean A4 working paper with the result, the working, each ledger's bucket and reason, and sign-off lines.</p>
           <p><b>Assistant on this computer</b> (optional) can suggest buckets for ledgers marked Check using a small offline AI model. It only suggests.</p>
         </section>
       </div>
@@ -1577,14 +1602,14 @@ body.on-year #flowbar{display:none}
         <span>Review checklist before filing</span>
       </div>
       <div id="checklistBox">
-        <div class="sw"><input type="checkbox" id="chk1" onchange="saveState()"><label for="chk1"><b>1. GSTR-2B Reconciliation First (Sec 16(2)(aa)):</b> Ensure total ITC pool (T and Tc) includes only invoices reflected in GSTR-2B for the period; move missing invoices to "ITC to be Claimed (Rollover)" current asset ledger.</label></div>
-        <div class="sw"><input type="checkbox" id="chk2" onchange="saveState()"><label for="chk2"><b>2. Three-Bucket Ledger Segregation:</b> Maintain distinct accounting buckets for (a) Exclusive Taxable ITC (T4), (b) Exclusive Exempt/Blocked ITC (T1, T2, T3), and (c) Common Overhead ITC (C2).</label></div>
-        <div class="sw"><input type="checkbox" id="chk3" onchange="saveState()"><label for="chk3"><b>3. Export &amp; SEZ Supplies (Zero-Rated):</b> Verify that exports under LUT/IGST are included in Total Turnover (F) and excluded from Exempt Turnover (E).</label></div>
-        <div class="sw"><input type="checkbox" id="chk4" onchange="saveState()"><label for="chk4"><b>4. Explanation 1 Exclusions Applied:</b> Confirm Bank FD/Loan interest (for non-banks) and Duty Credit Scrips (RoDTEP/MEIS) are excluded from Exempt Turnover (E).</label></div>
-        <div class="sw"><input type="checkbox" id="chk5" onchange="saveState()"><label for="chk5"><b>5. Section 17(3) Inclusions Checked:</b> Add 1% of sale value of securities, Stamp Duty Value of land/completed building sales, and outward RCM supplies into Exempt Turnover (E).</label></div>
-        <div class="sw"><input type="checkbox" id="chk6" onchange="saveState()"><label for="chk6"><b>6. Tax-Head Wise Working (Rule 42(1)(l)):</b> Verify that C3, D1, D2, and Te are calculated separately for IGST, CGST, and SGST/UTGST before filing GSTR-3B Table 4(B)(1).</label></div>
-        <div class="sw"><input type="checkbox" id="chk7" onchange="saveState()"><label for="chk7"><b>7. Capital Goods 60-Month Expiry Check:</b> Drop capital goods from Tc once 60 months from the invoice date have elapsed; check depreciation vs ITC capitalization (Sec 16(3)).</label></div>
-        <div class="sw"><input type="checkbox" id="chk8" onchange="saveState()"><label for="chk8"><b>8. Rule 47A RCM Self-Invoice Time Limit:</b> Ensure self-invoices for RCM supplies from unregistered persons are raised within 30 days of receipt of supply.</label></div>
+        <div class="sw"><input type="checkbox" id="chk1" onchange="saveState()"><label for="chk1"><b>1. GSTR-2B reconciliation first (section 16(2)(aa)):</b> Ensure total ITC pool (T and Tc) includes only invoices reflected in GSTR-2B for the period; move missing invoices to "ITC to be Claimed (Rollover)" current asset ledger.</label></div>
+        <div class="sw"><input type="checkbox" id="chk2" onchange="saveState()"><label for="chk2"><b>2. Three-bucket ledger segregation:</b> Maintain distinct accounting buckets for (a) Exclusive Taxable ITC (T4), (b) Exclusive Exempt/Blocked ITC (T1, T2, T3), and (c) Common Overhead ITC (C2).</label></div>
+        <div class="sw"><input type="checkbox" id="chk3" onchange="saveState()"><label for="chk3"><b>3. Export and SEZ supplies (zero-rated):</b> Verify that exports under LUT/IGST are included in Total Turnover (F) and excluded from Exempt Turnover (E).</label></div>
+        <div class="sw"><input type="checkbox" id="chk4" onchange="saveState()"><label for="chk4"><b>4. Explanation 1 exclusions applied:</b> Confirm Bank FD/Loan interest (for non-banks) and Duty Credit Scrips (RoDTEP/MEIS) are excluded from Exempt Turnover (E).</label></div>
+        <div class="sw"><input type="checkbox" id="chk5" onchange="saveState()"><label for="chk5"><b>5. Section 17(3) inclusions checked:</b> Add 1% of sale value of securities, Stamp Duty Value of land/completed building sales, and outward RCM supplies into Exempt Turnover (E).</label></div>
+        <div class="sw"><input type="checkbox" id="chk6" onchange="saveState()"><label for="chk6"><b>6. Working for each tax head (Rule 42(1)(l)):</b> Verify that C3, D1, D2, and Te are calculated separately for IGST, CGST, and SGST/UTGST before filing GSTR-3B Table 4(B)(1).</label></div>
+        <div class="sw"><input type="checkbox" id="chk7" onchange="saveState()"><label for="chk7"><b>7. Capital goods 60-month expiry check:</b> Drop capital goods from Tc once 60 months from the invoice date have elapsed; check depreciation vs ITC capitalization (Sec 16(3)).</label></div>
+        <div class="sw"><input type="checkbox" id="chk8" onchange="saveState()"><label for="chk8"><b>8. Rule 47A: time limit for RCM self-invoices:</b> Ensure self-invoices for RCM supplies from unregistered persons are raised within 30 days of receipt of supply.</label></div>
       </div>
     </div>
 
@@ -1592,14 +1617,14 @@ body.on-year #flowbar{display:none}
       <div class="card">
         <div class="card-title"><span>Which bucket for which expense</span></div>
         <table>
-          <thead><tr><th>Expense Nature</th><th>Bucket</th><th>Rule 42/43 Treatment</th></tr></thead>
+          <thead><tr><th>Expense</th><th>Bucket</th><th>Treatment under Rules 42 and 43</th></tr></thead>
           <tbody>
-            <tr><td>Raw materials / packing for taxable goods</td><td><b>T4</b></td><td>100% Eligible — No reversal</td></tr>
-            <tr><td>Export freight, port handling, ECGC</td><td><b>T4</b></td><td>Zero-rated — 100% Eligible</td></tr>
-            <tr><td>Raw materials / crates for exempt goods</td><td><b>T2</b></td><td>100% Ineligible — Reverse in 4(B)(1)</td></tr>
-            <tr><td>Car repair, staff food/beverages, club, CSR</td><td><b>T3</b></td><td>Blocked u/s 17(5) — Reverse in 4(B)(1)</td></tr>
-            <tr><td>Head office rent, statutory audit, ERP, security, stationery, common electricity</td><td><b>C2</b></td><td>Common Credit — Apportion D1 = C2 × E/F</td></tr>
-            <tr><td>Plant &amp; machinery, servers, office computers used for both</td><td><b>Tc</b></td><td>Rule 43 — Spread over 60 months (Tm = Tc÷60)</td></tr>
+            <tr><td>Raw materials / packing for taxable goods</td><td><b>T4</b></td><td>Kept in full: no reversal</td></tr>
+            <tr><td>Export freight, port handling, ECGC</td><td><b>T4</b></td><td>Zero-rated: kept in full</td></tr>
+            <tr><td>Raw materials / crates for exempt goods</td><td><b>T2</b></td><td>Reversed in full in 4(B)(1)</td></tr>
+            <tr><td>Car repair, staff food/beverages, club, CSR</td><td><b>T3</b></td><td>Blocked under section 17(5): reversed in 4(B)(1)</td></tr>
+            <tr><td>Head office rent, statutory audit, ERP, security, stationery, common electricity</td><td><b>C2</b></td><td>Common credit: D1 = C2 × E ÷ F reversed</td></tr>
+            <tr><td>Plant &amp; machinery, servers, office computers used for both</td><td><b>Tc</b></td><td>Rule 43: spread over 60 months (Tm = Tc ÷ 60)</td></tr>
           </tbody>
         </table>
       </div>
@@ -1611,7 +1636,7 @@ body.on-year #flowbar{display:none}
           <li><b>Banks, capital goods.</b> Under the 50% option the bank takes 50% of each month's eligible ITC on inputs, input services <i>and capital goods</i>; the rest lapses (section 17(4), Rule 38). So capital goods ITC of the month goes into T, and no Rule 43 reversal (Te) is added on top. Non-business (T1) and blocked (T3) credit come out first (Rule 38(a) and (b)). Credit on supplies from the bank's own registrations with the same PAN is not cut (second proviso to section 17(4)): enter it as Tsp.</li>
           <li><b>D2, 5% for non-business use.</b> Rule 42(1)(j) deducts 5% of common credit only where common inputs or input services are used partly for non-business purposes. It is off by default: when the non-business part is already in T1, adding D2 would reverse the same credit twice. Tick it only when that partly non-business use is a fact.</li>
           <li><b>Capital goods, taxable to common use.</b> Proviso to Rule 43(1)(d): credit already taken on capital goods used only for taxable supplies is added to Tc when they start common use. No 5% per quarter (Tie) is charged at the switch; that applies only to goods moving from exempt or non-business use to common use (proviso to Rule 43(1)(c)). From the switch, Tm = A ÷ 60 for the months left of the 60, and Te = Tm × E ÷ F. ITC Desk shows only the unexpired part in Tc; Te is the same either way.</li>
-          <li><b>Rule 37, interest on unpaid bills.</b> If the supplier is not paid within 180 days of the invoice, the credit is paid back in the return for the period right after the 180 days, with interest under section 50 (second proviso to section 16(2), Rule 37). The law does not say from when the interest runs. Two views: from the date the credit was taken or used (the department's usual stand, section 50(3) read with Rule 88B), or from day 181. ITC Desk starts from day 181 by default; for the cautious figure, set Interest basis on the Vouchers, 180 days tab to "Conservative (from invoice or availment date)". The credit comes back when the supplier is paid.</li>
+          <li><b>Rule 37, interest on unpaid bills.</b> If the supplier is not paid within 180 days of the invoice, the credit is paid back in the return for the period right after the 180 days, with interest under section 50 (second proviso to section 16(2), Rule 37). Since 01-10-2022 the rule does not say from when the interest runs (before that, Rule 37(3) said from the date the credit was taken, at the section 50(1) rate; the tracker warns for such bills). Two views: from the date the credit was taken or used (the department's usual stand, section 50(3) read with Rule 88B), or from day 181. ITC Desk starts from day 181 by default; for the cautious figure, set Interest basis on the Vouchers, 180 days tab to "Utilised: conservative (from invoice or availment date)". The credit comes back when the supplier is paid.</li>
         </ol>
       </div>
 
@@ -1641,7 +1666,7 @@ body.on-year #flowbar{display:none}
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.22 · Last updated 10 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.23 · Last updated 10 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <div id="guru" class="guru no-print">
   <div class="guru-pane" id="guru_pane" role="dialog" aria-label="Guru, the ITC Desk helper" hidden>
@@ -1741,7 +1766,8 @@ function computeGSTPenalty(shortfallTax, mode, fy) {
     return { penalty: tax * 0.50, label: `50% of tax, paid within ${win} of order [${legacy ? 'Sec 74(11)' : 'Sec 74A(9)(iii)'}]` };
   }
   if (mode === '74A_fraud_ord' || mode === '74A_fraud_100') {
-    return { penalty: Math.max(tax, 20000), label: `100% of tax, fraud order [${legacy ? 'Sec 74(9)' : 'Sec 74A(5)(ii)'}]` };
+    // Section 74A(5)(ii): penalty equal to the tax, no minimum. Up to FY 2023-24, section 122(2)(b): the tax or ₹10,000 under each Act, whichever is higher
+    return { penalty: legacy ? Math.max(tax, 20000) : tax, label: legacy ? '100% of tax or ₹20,000 (CGST+SGST), whichever is higher, fraud order [Sec 74(9), 122(2)(b)]' : '100% of tax, fraud order [Sec 74A(5)(ii)]' };
   }
   return { penalty: 0, label: 'Nil' };
 }
@@ -1769,8 +1795,14 @@ function parseCSVOfflineToRows(csvText) {
   });
 }
 
+// One CSV cell: quoted, and text that a spreadsheet would run as a formula (= + - @ at the start) is kept as text
+function csvCell(c) {
+  let s = String(c == null ? '' : c);
+  if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d[\d,]*(\.\d+)?%?$/.test(s)) s = "'" + s;
+  return `"${s.replace(/"/g, '""')}"`;
+}
 function downloadArrayAsCSV(rows, filename) {
-  const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const csv = '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1778,6 +1810,16 @@ function downloadArrayAsCSV(rows, filename) {
   a.click();
 }
 
+// Clear buttons: ask first (the page keeps nothing once cleared), then say what was cleared
+function uxClear(what) {
+  const C = { all: ['Clear every figure on every tab for this client?', clearAllSheets, 'Cleared every tab.'],
+    single: ["Clear the month's figures on Single period, with the imported bills?", clr1, 'Cleared Single period and the imported bills.'],
+    cg: ['Remove every asset from the capital goods register?', clearCG, 'Capital goods register cleared.'],
+    year: ['Clear the 12 months on Full year?', clr2, 'Full year cleared.'],
+    r37: ['Remove every bill from the 180-day tracker?', clearR37Rows, '180-day tracker cleared.'] }[what];
+  if (!C || !confirm(C[0] + '\n\nThis cannot be undone. Save a backup first if you may need this work.')) return;
+  C[1](); notify(C[2]);
+}
 function notify(msg) {
   try { if (typeof guruOnNote === 'function') guruOnNote(msg); } catch (e) {}
   const t = $('toastBox');
@@ -1855,7 +1897,7 @@ let customLedgerMemory = (() => { try { return JSON.parse(localStorage.getItem('
 // Section 17(5) items, clause by clause (ICAI Handbook on Blocked Credit). Each has exceptions, so every match is marked Check.
 const BLOCKED = [
   [/\b(rent[\s-]?a[\s-]?cab|cab\s+(hire|charges?|rent)|taxi|car\s+(hire|rental|rent)|vehicle\s+(hire|rental|rent)|hiring\s+of\s+(car|vehicle)|leasing\s+of\s+(car|vehicle)|renting\s+of\s+(motor\s+)?vehicle|ola\b|uber\b)/, '17(5)(b)(i)', 'renting or hiring of motor vehicles', 'Allowed if the vehicle itself would qualify (for example a goods carrier), or if the employer must provide it by law.'],
-  [/^(?!.*\b(goods|truck|lorry|tempo|commercial|delivery|carrier|tractor)\b).*\b(motor\s*(car|vehicle)s?|cars?\b(?!go)|car\s+(repair|maintenance|insurance|purchase)|vehicle\s+(repair|maintenance|insurance|purchase|servicing)|two[\s-]?wheeler|bike|scooter)/, '17(5)(a) and (ab)', 'motor vehicles for passengers (13 seats or fewer), and their repair, maintenance and insurance', 'Allowed only if the vehicle is used to supply vehicles, to carry passengers for hire, to train drivers, or to carry goods.'],
+  [/^(?!.*\b(goods|truck|lorry|tempo|commercial|delivery|carrier|tractor)\b).*\b(motor\s*(car|vehicle)s?|cars?\b(?!go)|car\s+(repair|maintenance|insurance|purchase)|vehicle\s+(repair|maintenance|insurance|purchase|servicing)|two[\s-]?wheeler|bike|scooter)/, '17(5)(a) and (ab)', 'motor vehicles for passengers (13 seats or fewer), and their repair, maintenance and insurance', 'Allowed only if the vehicle is used to supply such vehicles, to carry passengers, or to train drivers; repair and insurance also by a maker of such vehicles or an insurer of them. Goods vehicles are not covered at all.'],
   [/\b(vessel|aircraft|yacht|boat)s?\b/, '17(5)(aa) and (ab)', 'vessels and aircraft, and their repair, maintenance and insurance', 'Allowed if used for further supply, passenger transport, training, or carrying goods.'],
   [/\b(food|beverages?|refreshments?|staff\s+tea|tea\s+(and|&)\s+coffee|office\s+tea|meals?|lunch|dinner|canteen|catering|caterers?|snacks|hotel\s+food|restaurant\s+bills?)\b/, '17(5)(b)(i)', 'food and beverages, outdoor catering', 'Allowed only when used to make the same kind of supply, or provided to staff because a law requires it.'],
   [/\b(beauty|salon|parlour|cosmetic|plastic\s+surgery|health\s+services?|medical\s+(expenses|treatment)|hospital\s+bills?)\b/, '17(5)(b)(i)', 'beauty treatment, health services, cosmetic and plastic surgery', 'Allowed only when used to make the same kind of supply, or required by law.'],
@@ -1905,6 +1947,19 @@ function autoClassifyLedger(ledgerName) {
   return 'C2';
 }
 
+// After an edit in a table: re-draw it once the cursor has left the table (re-drawing at once replaced the cell
+// being typed in or clicked, so the next keys or the click were lost)
+function redrawWhenLeft(id, draw) {
+  setTimeout(() => {
+    const t = $(id);
+    if (!t || !t.contains(document.activeElement)) { draw(); return; }
+    if (t._redrawPending) return;
+    t._redrawPending = true;
+    t.addEventListener('focusout', function h() { setTimeout(() => { if (t.contains(document.activeElement)) return; t.removeEventListener('focusout', h); t._redrawPending = false; draw(); }, 0); });
+  }, 0);
+}
+function impEdited() { pushImportToCalculator(false); redrawWhenLeft('impBody', renderImporterTable); }
+function r37Edited() { redrawWhenLeft('r37Body', renderR37Table); }
 function renderImporterTable() {
   const tbody = $('impBody');
   const tfoot = $('impFoot');
@@ -1912,7 +1967,7 @@ function renderImporterTable() {
   renderLedgerSummary();
 
   if (!importedRows.length) {
-    tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:18px;color:var(--mut)">No rows yet. Drop your files above, or load the demo data to see how it works.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:18px;color:var(--mut)">No rows yet. Drop your files above, or click Load example to see how it works.</td></tr>`;
     tfoot.innerHTML = '';
     return;
   }
@@ -1940,22 +1995,22 @@ function renderImporterTable() {
     shown++;
     return `
       <tr style="${r.in2B === false ? 'opacity:0.65' : ''}">
-        <td><input type="text" value="${fmtDate(r.date)}" placeholder="dd-mm-yyyy" style="min-width:112px" onchange="importedRows[${i}].date=normDate(this.value);this.value=fmtDate(importedRows[${i}].date);renderImporterTable();pushImportToCalculator(false)"></td>
-        <td><input type="text" value="${(r.party || '').replace(/"/g, '&quot;')}" style="min-width:150px" oninput="importedRows[${i}].party=this.value"></td>
-        <td><input type="text" value="${(r.ledger || '').replace(/"/g, '&quot;')}" style="min-width:190px;font-weight:600" oninput="importedRows[${i}].ledger=this.value;importedRows[${i}].bucket=autoClassifyLedger(this.value);renderImporterTable();pushImportToCalculator(false)"></td>
-        <td><input type="number" value="${r.taxable || 0}" style="min-width:95px" oninput="importedRows[${i}].taxable=parseFloat(this.value)||0;renderImporterTable();pushImportToCalculator(false)"></td>
-        <td><input type="number" value="${r.igst || 0}" style="min-width:82px" oninput="importedRows[${i}].igst=parseFloat(this.value)||0;renderImporterTable();pushImportToCalculator(false)"></td>
-        <td><input type="number" value="${r.cgst || 0}" style="min-width:82px" oninput="importedRows[${i}].cgst=parseFloat(this.value)||0;renderImporterTable();pushImportToCalculator(false)"></td>
-        <td><input type="number" value="${r.sgst || 0}" style="min-width:82px" oninput="importedRows[${i}].sgst=parseFloat(this.value)||0;renderImporterTable();pushImportToCalculator(false)"></td>
+        <td><input type="text" value="${escA(fmtDate(r.date))}" placeholder="dd-mm-yyyy" style="min-width:94px" onchange="importedRows[${i}].date=normDate(this.value);this.value=fmtDate(importedRows[${i}].date);impEdited()"></td>
+        <td><input type="text" value="${escA(r.party || '')}" style="min-width:104px" oninput="importedRows[${i}].party=this.value"></td>
+        <td><input type="text" value="${escA(r.ledger || '')}" style="min-width:132px;font-weight:600" oninput="importedRows[${i}].ledger=this.value" onchange="importedRows[${i}].bucket=autoClassifyLedger(this.value);impEdited()"></td>
+        <td><input type="number" value="${r.taxable || 0}" style="min-width:84px" oninput="importedRows[${i}].taxable=parseFloat(this.value)||0" onchange="impEdited()"></td>
+        <td><input type="number" value="${r.igst || 0}" style="min-width:68px" oninput="importedRows[${i}].igst=parseFloat(this.value)||0" onchange="impEdited()"></td>
+        <td><input type="number" value="${r.cgst || 0}" style="min-width:68px" oninput="importedRows[${i}].cgst=parseFloat(this.value)||0" onchange="impEdited()"></td>
+        <td><input type="number" value="${r.sgst || 0}" style="min-width:68px" oninput="importedRows[${i}].sgst=parseFloat(this.value)||0" onchange="impEdited()"></td>
         <td><b>${fmt(tot)}</b></td>
         <td>
-          <select onchange="importedRows[${i}].in2B=(this.value==='yes');if(this.value==='yes')importedRows[${i}].barred=false;renderImporterTable();pushImportToCalculator(false)" style="min-width:136px">
-            <option value="yes" ${r.in2B !== false ? 'selected' : ''}>In GSTR-2B</option>
-            <option value="no" ${r.in2B === false ? 'selected' : ''}>${r.barred ? 'Time-barred, 16(4)' : 'Not in GSTR-2B yet'}</option>
+          <select onchange="importedRows[${i}].in2B=(this.value==='yes');if(this.value==='yes')importedRows[${i}].barred=false;renderImporterTable();pushImportToCalculator(false)" style="min-width:112px">
+            <option value="yes" ${r.in2B !== false ? 'selected' : ''}>In 2B</option>
+            <option value="no" ${r.in2B === false ? 'selected' : ''}>${r.barred ? 'Time-barred, 16(4)' : 'Not in 2B yet'}</option>
           </select>
         </td>
         <td>
-          <select onchange="changeRowBucket(${i}, this.value)" style="min-width:218px;font-weight:600">
+          <select onchange="changeRowBucket(${i}, this.value)" style="min-width:196px;font-weight:600">
             <option value="C2" ${r.bucket === 'C2' ? 'selected' : ''}>C2 Common credit</option>
             <option value="T4" ${r.bucket === 'T4' ? 'selected' : ''}>T4 Exclusive taxable / export</option>
             <option value="T2" ${r.bucket === 'T2' ? 'selected' : ''}>T2 Exclusive exempt</option>
@@ -1964,7 +2019,7 @@ function renderImporterTable() {
             <option value="Tc" ${r.bucket === 'Tc' ? 'selected' : ''}>Tc Common capital goods</option>
           </select>
         </td>
-        <td class="no-print"><button class="sm danger" onclick="importedRows.splice(${i},1);renderImporterTable();pushImportToCalculator(false)">×</button></td>
+        <td class="no-print"><button class="sm danger" onclick="importedRows.splice(${i},1);renderImporterTable();pushImportToCalculator(false)" title="Remove this bill" aria-label="Remove this bill">×</button></td>
       </tr>
     `;
   }).join('') + (bq && !hits ? `<tr><td colspan="11" style="text-align:center;padding:12px;color:var(--mut)">No bill matches "${String(bq).replace(/&/g, '&amp;').replace(/</g, '&lt;')}". Clear the search to see all bills.</td></tr>` : '') + (!bq && importedRows.length > ROW_CAP ? `<tr><td colspan="11" style="text-align:center;padding:12px;color:var(--mut)">Showing the first ${ROW_CAP} of ${importedRows.length} rows. Totals and the calculator use all rows. Use the ledger-wise summary above to change the bucket of a whole ledger at once.</td></tr>` : '');
@@ -2052,8 +2107,8 @@ function renderLedgerSummary() {
         const o = g[k], bs = Object.keys(o.buckets), cur = bs.length === 1 ? bs[0] : '';
         // Bills on which no GST was charged: shown for completeness, with nothing to decide
 const heldWhy = o => `<b>Not counted: ${o.heldN} reverse charge payment${o.heldN > 1 ? 's' : ''}, tax ₹ ${fmt(o.heldTax)}</b> (${[...new Set(o.heldDates)].slice(0, 4).join(', ')}${o.heldDates.length > 4 ? '…' : ''}). Tally's GSTR-3B leaves ${o.heldN > 1 ? 'them' : 'it'} out, so no credit. In Tally: if it is reverse charge, fill the party details on the payment; if not, remove the reverse charge mark.`;
-        if (/\u0001inelig$/.test(k) && importedRows.some(r => r.inelig && r.eligFix && String(r.ledger || '').trim().toLowerCase() + '\u0001inelig' === k)) return `<tr><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill ${Object.keys(o.buckets)[0]}">${Object.keys(o.buckets)[0]}</span> <span class="hint">counted as eligible</span></td><td class="why"><b>Counted as eligible: you confirmed Tally's "Ineligible ITC" mark is a mistake.</b> The reversal here is worked out as if Tally were correct. Until the ledger and these bills are fixed in Tally, Tally's own GSTR-3B still shows ₹ ${fmt(o.tax)} in 4(B)(1): fix Tally and read the month again, or file 4(B)(1) with ITC Desk's figure. <button class="sm" onclick="eligFixList(${JSON.stringify(String(o.name)).replace(/"/g, '&quot;')})">Download the bills to fix in Tally</button> <button class="sm" style="margin-left:4px" onclick="eligFixSet(${JSON.stringify(String(o.name)).replace(/"/g, '&quot;')}, false)">Undo</button></td>${aiHas ? '<td></td>' : ''}</tr>`;
-        if (/\u0001inelig$/.test(k) && looksTrading(o.name)) return `<tr class="setupbad"><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill T3">T3</span> <span class="hint">as Tally has it</span></td><td class="why"><div class="setupwarn"><b>Tally setup warning: ₹ ${fmt(o.tax)} of credit may be lost.</b> This looks like a purchase ledger for goods you trade, but its bills are marked "Ineligible ITC", so Tally reverses the whole credit in GSTR-3B 4(B)(1). If these goods are sold with GST, the credit is eligible. Fix in Tally:<br>1. Alter this ledger (and its stock items, if GST is set there). In the GST rate details, set <b>Eligible for Input Tax Credit</b> to Yes, in every "Applicable From" row.<br>2. Bills already entered keep their own setting. Open GSTR-3B, drill into these vouchers, select them all and use <b>Set Effective Date</b> (bottom right of that screen) so Tally applies the corrected ledger setting to them. The downloaded list helps you tick them off.<br>Then read the month again. If the goods really are for exempt sales or personal use, leave it as it is.<div style="margin-top:8px"><button class="sm p" onclick="eligFixSet(${JSON.stringify(String(o.name)).replace(/"/g, '&quot;')}, true)">Tally's mark is wrong: count as eligible</button> <span class="hint">Remembered for this client; Undo any time.</span> <button class="sm" onclick="eligFixList(${JSON.stringify(String(o.name)).replace(/"/g, '&quot;')})">Download the bills to fix in Tally</button></div></div></td>${aiHas ? '<td></td>' : ''}</tr>`;
+        if (/\u0001inelig$/.test(k) && importedRows.some(r => r.inelig && r.eligFix && String(r.ledger || '').trim().toLowerCase() + '\u0001inelig' === k)) return `<tr><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill ${Object.keys(o.buckets)[0]}">${Object.keys(o.buckets)[0]}</span> <span class="hint">counted as eligible</span></td><td class="why"><b>Counted as eligible: you confirmed Tally's "Ineligible ITC" mark is a mistake.</b> The reversal here is worked out as if Tally were correct. Until the ledger and these bills are fixed in Tally, Tally's own GSTR-3B still shows ₹ ${fmt(o.tax)} in 4(B)(1): fix Tally and read the month again, or file 4(B)(1) with ITC Desk's figure. <button class="sm" onclick="eligFixList(${escA(JSON.stringify(String(o.name)))})">Download the bills to fix in Tally</button> <button class="sm" style="margin-left:4px" onclick="eligFixSet(${escA(JSON.stringify(String(o.name)))}, false)">Undo</button></td>${aiHas ? '<td></td>' : ''}</tr>`;
+        if (/\u0001inelig$/.test(k) && looksTrading(o.name)) return `<tr class="setupbad"><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill T3">T3</span> <span class="hint">as Tally has it</span></td><td class="why"><div class="setupwarn"><b>Tally setup warning: ₹ ${fmt(o.tax)} of credit may be lost.</b> This looks like a purchase ledger for goods you trade, but its bills are marked "Ineligible ITC", so Tally reverses the whole credit in GSTR-3B 4(B)(1). If these goods are sold with GST, the credit is eligible. Fix in Tally:<br>1. Alter this ledger (and its stock items, if GST is set there). In the GST rate details, set <b>Eligible for Input Tax Credit</b> to Yes, in every "Applicable From" row.<br>2. Bills already entered keep their own setting. Open GSTR-3B, drill into these vouchers, select them all and use <b>Set Effective Date</b> (bottom right of that screen) so Tally applies the corrected ledger setting to them. The downloaded list helps you tick them off.<br>Then read the month again. If the goods really are for exempt sales or personal use, leave it as it is.<div style="margin-top:8px"><button class="sm p" onclick="eligFixSet(${escA(JSON.stringify(String(o.name)))}, true)">Tally's mark is wrong: count as eligible</button> <span class="hint">Remembered for this client; Undo any time.</span> <button class="sm" onclick="eligFixList(${escA(JSON.stringify(String(o.name)))})">Download the bills to fix in Tally</button></div></div></td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (/\u0001inelig$/.test(k)) return `<tr class="notax"><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill T3">T3</span> <span class="hint">fixed</span></td><td class="why">Marked "Ineligible ITC" on the bill in Tally. Tally reverses it itself in GSTR-3B 4(B)(1), so it stays T3 and is left out of ITC Desk's journal. Nothing to do.</td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (o.allNoTax && o.heldN === o.n) return `<tr class="notax"><td>${esc(o.name)}</td><td>${o.n}</td><td>0.00</td><td><span class="pill T3">Check</span> <span class="hint">Not counted</span></td><td class="why">${heldWhy(o)}</td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (o.allNoTax) return `<tr class="notax"><td>${esc(o.name)}</td><td>${o.n}</td><td>0.00</td><td><span class="hint">No GST on these bills</span></td><td class="why"><b>No input tax credit, so nothing to reverse.</b> These purchases (₹ ${fmt(o.val)}) carry no GST: exempt or nil-rated goods, or goods bought from a supplier who does not charge GST. They are listed only so the purchases agree with Tally's Purchase Register. Rule 42 is worked out on credit taken, so they do not change the reversal. If GST was in fact charged on any of these bills, the tax ledger is missing from the voucher in Tally: correct the voucher there.</td>${aiHas ? '<td></td>' : ''}</tr>`;
@@ -2397,6 +2452,8 @@ function resetAllLedgers() {
 const SHORT_MONTHS = ['apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec', 'jan', 'feb', 'mar'];
 const CAL_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 // Dates are shown as dd-mm-yyyy everywhere; inside the tool they are kept as yyyy-mm-dd
+// Today's date on this PC as yyyy-mm-dd (toISOString gives the UTC date, a day behind in India before 5:30 a.m.)
+function todayIso() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function fmtDate(v) {
   if (v === null || v === undefined || v === '') return '';
   let d = v;
@@ -2646,8 +2703,13 @@ function cleanNum(val) {
   if (typeof val === 'number') return isFinite(val) ? val : 0;
   if (!val) return 0;
   const raw = String(val).trim();
-  const n = parseFloat(raw.replace(/[₹,\s]/g, '').replace(/Cr|Dr/gi, ''));
+  let s = raw.replace(/[₹,\s]/g, '').replace(/^(rs\.?|inr)/i, '').replace(/(rs\.?|inr)$/i, '');
+  let neg = false;
+  if (/^\(-\)/.test(s)) { neg = true; s = s.slice(3); }
+  else if (/^\([\d.]+\)(cr|dr)?\.?$/i.test(s)) { neg = true; s = s.replace(/[()]/g, ''); }
+  let n = parseFloat(s.replace(/Cr|Dr/gi, ''));
   if (!isFinite(n)) return 0;
+  if (neg) n = -Math.abs(n);
   // Tally "Cr"/"Dr" balances are magnitudes; a plain negative (credit note / purchase return) keeps its sign
   return /(cr|dr)\.?$/i.test(raw) ? Math.abs(n) : n;
 }
@@ -2695,15 +2757,18 @@ function processUploadedFiles(fileList) {
     if (ext === 'json') {
       const r = new FileReader();
       r.onload = e => { parseGSTJson(e.target.result, file.name); done(); };
+      r.onerror = () => { impNotes.push(`${file.name}: could not be read.`); done(); };
       r.readAsText(file);
     } else if (ext === 'xml') {
       const r = new FileReader();
       r.onload = e => { parseTallyXML(e.target.result, file.name); done(); };
+      r.onerror = () => { impNotes.push(`${file.name}: could not be read.`); done(); };
       r.readAsText(file);
     } else if (ext === 'csv' || ext === 'txt') {
       // CSV / Tally ASCII: own reader, so Indian day-month dates are never read as month-day
       const r = new FileReader();
-      r.onload = e => { parseTallySheetRows(parseCSVOfflineToRows(e.target.result), file.name); done(); };
+      r.onload = e => { try { parseTallySheetRows(parseCSVOfflineToRows(e.target.result), file.name); } catch (err) { impNotes.push(`${file.name}: could not be read (${err.message}).`); } done(); };
+      r.onerror = () => { impNotes.push(`${file.name}: could not be read.`); done(); };
       r.readAsText(file);
     } else {
       if (typeof XLSX === 'undefined') {
@@ -2721,6 +2786,7 @@ function processUploadedFiles(fileList) {
         }
         done();
       };
+      r.onerror = () => { impNotes.push(`${file.name}: could not be read.`); done(); };
       r.readAsArrayBuffer(file);
     }
   });
@@ -3199,6 +3265,9 @@ function rcmFreightNote(o) {
   return `<div class="dnwhy"><span class="pill T3" style="margin-right:6px">Check</span><b>Reverse charge on freight: ₹ ${fmt(o.frTax)} on ${o.frN} line${o.frN > 1 ? 's' : ''}. Was it payable at all?</b><ul style="margin:4px 0 0;padding-left:18px">${pts.map(x => '<li>' + x + '</li>').join('')}</ul>If none applies, it is correct as it is. If one applies, no GST was due: correct the entry in Tally (remove the reverse charge mark); the credit and its Rule 42 share then go too. Notification 12/2017-CT(Rate).</div>`;
 }
 function rcmDoubt(o) {
+  // Brokerage, commission and vehicle repair are not on the reverse charge list (Notification 13/2017-CT(R)) either
+  if (o.rcm && /broke?ra?ge|commission|\bdalali\b|\bdalal\b/i.test(o.name) && !/insurance|recovery|direct selling|business (facilitator|correspondent)|director/i.test(o.name)) return '<div class="dnwhy"><b>Check this entry:</b> brokerage and commission are <b>not</b> under reverse charge, except an insurance agent\'s, a recovery agent\'s, or a direct selling agent\'s or business facilitator\'s for a bank or NBFC (Notification 13/2017-CT(R)). A registered broker charges GST on his bill; an unregistered one charges none. A commission agent\'s service for sale or purchase of agricultural produce is exempt (Notification 12/2017-CT(R) entry 54(g)). If the reverse charge was not payable, its credit is doubtful too. See the RCM guide tab.</div>';
+  if (o.rcm && /repair|maintenance|servicing|spares|service charges?/i.test(o.name) && !/rent|hire|security|manpower/i.test(o.name)) return '<div class="dnwhy"><b>Check this entry:</b> repair and maintenance (of vehicles or anything else) is <b>not</b> under reverse charge (Notification 13/2017-CT(R)). A registered workshop charges GST on its bill; an unregistered one charges none. If the reverse charge was not payable, its credit is doubtful too; and credit on repair of a car or other passenger vehicle is blocked anyway (section 17(5)(ab)). See the RCM guide tab.</div>';
   if (!o.rcm || !/account|audit|chartered|\bca\b|consult|book ?keep|tax (filing|return)|professional/i.test(o.name) || /advocate|legal|lawyer|law firm/i.test(o.name)) return '';
   return '<div class="dnwhy"><b>Check this entry:</b> accounting, audit and consultancy fees are <b>not</b> under reverse charge. Only legal fees of an advocate are. A registered CA or consultant charges GST on his own bill (forward charge); an unregistered one charges none. If this ledger is marked reverse charge in Tally, the RCM tax paid on it is not payable and its credit is doubtful. See the RCM guide tab.</div>';
 }
@@ -3596,7 +3665,7 @@ function exportExcel() {
     const n = k + 2, out = r.in2B === false;
     const tx = out ? S.grey : S.td, nx = out ? S.greyN : S.inp;
     const dm = String(normDate(r.date)).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    put(Bs, 'A' + n, dm ? { t: 'n', v: (Date.UTC(+dm[1], +dm[2] - 1, +dm[3]) - Date.UTC(1899, 11, 30)) / 864e5, z: 'dd-mm-yyyy' } : sv(r.date), out ? S.grey : Object.assign({}, S.td, { alignment: { vertical: 'top', horizontal: 'left' } })); put(Bs, 'B' + n, sv(r.party), tx); put(Bs, 'C' + n, sv(r.ledger), tx);
+    put(Bs, 'A' + n, dm ? { t: 'n', v: (Date.UTC(+dm[1], +dm[2] - 1, +dm[3]) - Date.UTC(1899, 11, 30)) / 864e5, z: 'dd-mm-yyyy' } : sv(r.date), out ? S.grey : Object.assign({}, S.td, { alignment: { vertical: 'top', horizontal: 'left' } })); put(Bs, 'B' + n, sv(r.party), tx); put(Bs, 'C' + n, sv(String(r.ledger == null ? '' : r.ledger).trim()), tx);
     put(Bs, 'D' + n, nv(r.taxable), nx); put(Bs, 'E' + n, nv(r.igst), nx); put(Bs, 'F' + n, nv(r.cgst), nx); put(Bs, 'G' + n, nv(r.sgst), nx);
     put(Bs, 'H' + n, fv(`E${n}+F${n}+G${n}`, (r.igst || 0) + (r.cgst || 0) + (r.sgst || 0)), out ? S.greyN : S.num);
     put(Bs, 'I' + n, sv(out ? 'No' : 'Yes'), out ? S.chk : S.tdC); put(Bs, 'J' + n, sv(r.bucket), out ? S.grey : S.tdC); put(Bs, 'K' + n, sv(r.rcm ? 'Yes' : ''), S.tdC); put(Bs, 'L' + n, sv(String(r.inv || r.docNo || '')), out ? S.grey : S.td);
@@ -3638,21 +3707,21 @@ function exportExcel() {
   add('F', 'F     Total turnover in the State', () => fv(`${R.Fb}+${R.Ad}`, c.F), 'All sales + section 17(3) items', 'f');
   add('R', 'E ÷ F  Exempt share', () => fv(`IF(${R.F}=0,0,${R.E}/${R.F})`, c.ratio, PCT), 'E ÷ F', 'k');
   if (c.isBank) {
-    add('Tsp', 'Tsp  From own registrations, same PAN', () => nv(c.Tsp || 0), 'Not cut by 50% (second proviso to section 17(4))', 'i');
+    add('Tsp', 'Tsp  From own registrations, same PAN', () => Object.assign(nv(c.Tsp || 0), { v: Number(c.Tsp) || 0 }), 'Not cut by 50% (second proviso to section 17(4))', 'i');
     add('REV', 'Reversal for GSTR-3B Table 4(B)(1)', () => fv(`${R.T1}+${R.T3}+MAX(0,${R.T}-${R.T1}-${R.T3}-${R.Tsp})*50%`, c.rev4B1), 'T1 + T3 + 50% of the rest, after Tsp (section 17(4), Rule 38)', 'rev');
   } else {
     add('D1', 'D1   Rule 42 reversal', () => fv(`${R.C2}*${R.R}`, c.D1), 'C2 × E ÷ F', 'f');
     add('D2', 'D2   5% for non-business use', () => fv(M.d2 ? `${R.C2}*5%` : '0', c.D2), M.d2 ? 'C2 × 5%' : 'Not applied', 'f');
-    add('Tm', 'Tm   Monthly credit on common capital goods', () => nv(c.Tm), 'Tc ÷ 60, from the capital goods register', 'i');
+    add('Tm', 'Tm   Monthly credit on common capital goods', () => Object.assign(nv(c.Tm), { v: Number(c.Tm) || 0 }), 'Tc ÷ 60, from the capital goods register', 'i');
     add('Te', 'Te    Rule 43 reversal', () => fv(`${R.Tm}*${R.R}`, c.Te), 'Tm × E ÷ F', 'f');
-    add('Tie', 'Tie   Rule 43 change of use, this period', () => nv(c.Tie || 0), '5% per quarter or part, month of the switch (proviso to Rule 43(1)(c))', 'i');
+    add('Tie', 'Tie   Rule 43 change of use, this period', () => Object.assign(nv(c.Tie || 0), { v: Number(c.Tie) || 0 }), '5% per quarter or part, month of the switch (proviso to Rule 43(1)(c))', 'i');
     add('REV', 'Reversal for GSTR-3B Table 4(B)(1)', () => fv(`${R.T1}+${R.T2}+${R.T3}+${R.D1}+${R.D2}+${R.Te}+${R.Tie}`, c.rev4B1), 'T1 + T2 + T3 + D1 + D2 + Te + Tie', 'rev');
   }
   add('NET', 'Net ITC for Table 4(C)', () => fv(`${R.T}-${R.REV}`, c.net4C), 'T − reversal', 'tot');
   // The headline, as on the screen
   put(ws, 'A' + HERO, sv('Reversal for GSTR-3B Table 4(B)(1)'), S.heroL);
   put(ws, 'B' + HERO, fv(R.REV, c.rev4B1), S.heroN);
-  put(ws, 'C' + HERO, sv(c.isBank ? 'T1 + T3 + 50% of the rest' : 'T1 + T2 + T3 + D1 + D2 + Te'), S.heroS);
+  put(ws, 'C' + HERO, sv(c.isBank ? 'T1 + T3 + 50% of the rest' : 'T1 + T2 + T3 + D1 + D2 + Te' + (c.Tie ? ' + Tie' : '')), S.heroS);
   put(ws, 'A' + LEG, sv('Blue figures are entered or imported. Black figures are formulas: click one to see how it is worked out.'), S.legend);
   put(ws, 'A' + HDR, sv('Item'), S.th); put(ws, 'B' + HDR, sv('Amount (₹)'), S.thR); put(ws, 'C' + HDR, sv('How it is worked out'), S.th);
   items.forEach((o, idx) => {
@@ -3680,9 +3749,12 @@ function exportExcel() {
     const n = hs + 1 + j; HR[key] = n;
     const role = key === 'REV' ? 'rev' : key === 'NET' ? 'tot' : key === 'C2' ? 'k' : '';
     put(ws, 'A' + n, sv(lab), role === 'rev' ? S.revL : role === 'tot' ? S.totL : role === 'k' ? S.tdB : S.td);
+    let rowEx = 0;
     HC.forEach((col, i) => {
       const h = hr[i] || {};
       let cell, st = role === 'rev' ? S.revN : role === 'tot' ? S.totN : role === 'k' ? S.key : S.num;
+      rowEx += ['T', 'T1', 'T2', 'T3', 'T4'].includes(key) ? (linked && HB[i] ? jsSum(key === 'T' ? '' : key, HK[i]) : c.headSplit ? headVal(key, i) : 0)
+        : ({ C2: h.c2h, D1: h.d1h, D2: h.d2h, Te: h.teh, Tsp: h.tsph, REV: h.rev4b1_h, NET: h.net_h })[key] || 0;
       if (['T', 'T1', 'T2', 'T3', 'T4'].includes(key)) {
         if (linked && HB[i]) cell = fv(billsSum(HB[i], key === 'T' ? '' : key), jsSum(key === 'T' ? '' : key, HK[i]));
         else { cell = nv(c.headSplit ? headVal(key, i) : 0); st = S.inp; }
@@ -3690,13 +3762,13 @@ function exportExcel() {
       else if (key === 'C2') cell = fv(`${col}${HR.T}-${col}${HR.T1}-${col}${HR.T2}-${col}${HR.T3}-${col}${HR.T4}`, h.c2h);
       else if (key === 'D1') cell = fv(`${col}${HR.C2}*${R.R}`, h.d1h);
       else if (key === 'D2') cell = fv(M.d2 ? `${col}${HR.C2}*5%` : '0', h.d2h);
-      else if (key === 'Te') { cell = nv(h.teh); st = S.inp; }
-      else if (key === 'Tsp') { cell = nv(h.tsph || 0); st = S.inp; }
+      else if (key === 'Te') { cell = Object.assign(nv(h.teh), { v: Number(h.teh) || 0 }); st = S.inp; }
+      else if (key === 'Tsp') { cell = Object.assign(nv(h.tsph || 0), { v: Number(h.tsph) || 0 }); st = S.inp; }
       else if (key === 'REV') cell = c.isBank ? fv(`${col}${HR.T1}+${col}${HR.T3}+MAX(0,${col}${HR.T}-${col}${HR.T1}-${col}${HR.T3}-${col}${HR.Tsp})*50%`, h.rev4b1_h) : fv(`${col}${HR.T1}+${col}${HR.T2}+${col}${HR.T3}+${col}${HR.D1}+${col}${HR.D2}+${col}${HR.Te}`, h.rev4b1_h);
       else if (key === 'NET') cell = fv(`${col}${HR.T}-${col}${HR.REV}`, h.net_h);
       put(ws, col + n, cell, st);
     });
-    const rowTot = HC.reduce((a, col) => a + (ws[col + n].v || 0), 0);
+    const rowTot = rowEx;
     put(ws, 'F' + n, fv(`SUM(B${n}:E${n})`, rowTot), role === 'rev' ? S.revN : role === 'tot' ? S.totN : S.key);
   });
   last = hs + lines.length;
@@ -3731,7 +3803,7 @@ function exportExcel() {
   Lh.forEach((h, i) => { const col = String.fromCharCode(65 + i); Lw[col + '1'].s = i === 1 || i === 2 ? S.thR : i === 3 || i === 4 ? S.thC : S.th; });
   M.ledgers.forEach((o, j) => {
     const n = j + 2;
-    put(Lw, 'A' + n, sv(o.name), S.tdB);
+    put(Lw, 'A' + n, sv(String(o.name == null ? '' : o.name).trim()), S.tdB);
     put(Lw, 'B' + n, M.bills.length ? { t: 'n', f: `SUMPRODUCT(--(${rng('C')}=A${n}))`, v: o.n, z: '0' } : { t: 'n', v: o.n, z: '0' }, S.num);
     put(Lw, 'C' + n, M.bills.length ? fv(`SUMPRODUCT((${rng('C')}=A${n})*(${rng('I')}="Yes")*${rng('H')})`, o.itc) : nv(o.itc), S.num);
     put(Lw, 'D' + n, sv(o.bucket), S.tdC); put(Lw, 'E' + n, sv(o.check ? 'Check' : ''), S.chk);
@@ -3900,7 +3972,7 @@ function savePdfReport() {
   } else {
     const rows = [['T', 'Total ITC on inputs and input services', c.T, ''], ['T1', 'Used only for non-business purposes', c.T1, ''], ['T2', 'Used only for exempt supplies', c.T2, ''], ['T3', 'Blocked under section 17(5)', c.T3, ''],
       ['C1', 'Credit before taxable-only', c.C1, 'T − (T1 + T2 + T3)'], ['T4', 'Used only for taxable and zero-rated supplies', c.T4, ''], ['C2', 'Common credit', c.C2, 'C1 − T4'],
-      ['E', 'Exempt turnover', c.E, '3.1(c) + 3.1(e) + section 17(3) items'], ['F', 'Total turnover in the State', c.F, '3.1(a) + (b) + (c) + (e)'], ['E ÷ F', 'Exempt share', null, c.F ? pc(c.ratio) : 'No turnover']]
+      ['E', 'Exempt turnover', c.E, '3.1(c) + 3.1(e) + section 17(3) items'], ['F', 'Total turnover in the State', c.F, '3.1(a) + (b) + (c) + (e) + section 17(3) items'], ['E ÷ F', 'Exempt share', null, c.F ? pc(c.ratio) : 'No turnover']]
       .concat(c.isBank ? [] : [['D1', 'Rule 42 reversal', c.D1, 'C2 × E ÷ F'], ['D2', '5% for non-business use', c.D2, M.d2 ? 'C2 × 5%' : 'Not applied'], ['Te', 'Rule 43 reversal', c.Te, 'Tm (₹ ' + money(c.Tm) + ') × E ÷ F']]);
     content.push(box([{ text: 'Reversal to report in GSTR-3B Table 4(B)(1)', fontSize: 9 }, { text: c.blocked ? 'Not worked out' : '₹ ' + money(c.rev4B1), fontSize: 20, bold: true, margin: [0, 2, 0, 2] },
       { text: c.blocked ? (M.notes[0] || '') : `T1 + T2 + T3 ₹ ${money(c.T1 + c.T2 + c.T3)} + D1 + D2 ₹ ${money(c.D1 + c.D2)} + Te ₹ ${money(c.Te)}. Net ITC, Table 4(C): ₹ ${money(c.net4C)}`, fontSize: 8.5 }]));
@@ -4019,8 +4091,11 @@ function savePdfReport() {
     info: { title: `ITC reversal working paper – ${M.name} – ${M.period}`, author: 'Prepared with ITC Desk', subject: 'GSTR-3B Table 4(B)(1)' } };
   const name = (['ITC Desk', M.name, /full year/i.test(M.period) ? 'FY ' + M.fyLabel : M.period].filter(Boolean).join(' ').replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim()) + '.pdf';
   window._lastPdfDef = dd;
-  try { pdfMake.createPdf(dd).download(name); notify(`Saved ${name}`); }
-  catch (e) { notify('Could not write the PDF here (' + e.message + '); opening the print window instead: choose Save as PDF.'); printReport(); }
+  const fail = e => { notify('Could not write the PDF here (' + ((e && e.message) || e) + '); opening the print window instead: choose Save as PDF.'); printReport(); };
+  try {
+    notify(bills.length > 2000 ? `Writing the PDF (${bills.length} bills); this can take a few seconds…` : 'Writing the PDF…');
+    Promise.resolve(pdfMake.createPdf(dd).download(name)).then(() => notify(`Saved ${name}`), fail);
+  } catch (e) { fail(e); }
 }
 
 function printReport() {
@@ -4064,7 +4139,7 @@ function printReport() {
     const lines = [
       ['T', 'Total ITC on inputs and input services', c.T, ''], ['T1', 'Used only for non-business purposes', c.T1, ''], ['T2', 'Used only for exempt supplies', c.T2, ''], ['T3', 'Blocked under section 17(5)', c.T3, ''],
       ['C1', 'Credit before taxable-only', c.C1, 'T − (T1 + T2 + T3)'], ['T4', 'Used only for taxable and zero-rated supplies', c.T4, ''], ['C2', 'Common credit', c.C2, 'C1 − T4'],
-      ['E', 'Exempt turnover', c.E, '3.1(c) + 3.1(e) + section 17(3) items'], ['F', 'Total turnover in the State', c.F, '3.1(a) + (b) + (c) + (e)'],
+      ['E', 'Exempt turnover', c.E, '3.1(c) + 3.1(e) + section 17(3) items'], ['F', 'Total turnover in the State', c.F, '3.1(a) + (b) + (c) + (e) + section 17(3) items'],
       ['E ÷ F', 'Exempt share', null, c.F ? (c.ratio * 100).toFixed(2) + '%' : 'No turnover']
     ].concat(c.isBank ? [] : [['D1', 'Rule 42 reversal', c.D1, 'C2 × E ÷ F'], ['D2', '5% for non-business use', c.D2, M.d2 ? 'C2 × 5%' : 'Not applied'], ['Te', 'Rule 43 reversal', c.Te, 'Tm (₹ ' + money(c.Tm) + ') × E ÷ F']].concat(c.Tie ? [['Tie', 'Rule 43 change of use', c.Tie, '5% per quarter or part (proviso to Rule 43(1)(c))']] : []));
     const hr = c.headRows || [];
@@ -4769,7 +4844,7 @@ function parseGSTJson(rawText, fileName) {
     const obj = JSON.parse(rawText);
     // Check if it's our own client state backup first
     if (obj.cgAssets || obj.meta_gstin) {
-      applyState(obj);
+      applyState(obj, true);
       return;
     }
     if (obj.sup_details) imp3BJson = true;
@@ -4801,24 +4876,33 @@ function parseTallyXML(xmlText, fileName) {
     const vchs = Array.from(doc.getElementsByTagName('VOUCHER'));
     if (!vchs.length) return;
     vchs.forEach(v => {
-      const vType = (v.getAttribute('VCHTYPE') || '').toLowerCase();
+      const vType = (v.getAttribute('VCHTYPE') || v.getElementsByTagName('VOUCHERTYPENAME')[0]?.textContent || '').toLowerCase();
       if (vType && !vType.includes('purchase') && !vType.includes('journal') && !vType.includes('payment')) return;
+      if (/yes/i.test(v.getElementsByTagName('ISCANCELLED')[0]?.textContent || '') || /yes/i.test(v.getElementsByTagName('ISOPTIONAL')[0]?.textContent || '')) return;
+      const adj = v.getElementsByTagName('TAXADJUSTMENT')[0]?.textContent || '';
+      if (/reversal of input tax/i.test(adj)) return;
+      if (vType.includes('journal') && !/input tax credit/i.test(adj)) return;
       const party = (v.getElementsByTagName('PARTYLEDGERNAME')[0]?.textContent || 'Tally Party').trim();
       const date = normDate((v.getElementsByTagName('DATE')[0]?.textContent || '').trim());
-      const entries = Array.from(v.getElementsByTagName('ALLLEDGERENTRIES.LIST'));
+      let entries = Array.from(v.getElementsByTagName('ALLLEDGERENTRIES.LIST'));
+      if (!entries.length) entries = Array.from(v.getElementsByTagName('LEDGERENTRIES.LIST')).concat(Array.from(v.getElementsByTagName('ACCOUNTINGALLOCATIONS.LIST')));
       let expLedger = '', taxable = 0, igst = 0, cgst = 0, sgst = 0;
       entries.forEach(en => {
         const lName = (en.getElementsByTagName('LEDGERNAME')[0]?.textContent || '').trim();
-        const amt = Math.abs(cleanNum(en.getElementsByTagName('AMOUNT')[0]?.textContent || 0));
+        const signed = cleanNum(en.getElementsByTagName('AMOUNT')[0]?.textContent || 0), amt = Math.abs(signed);
+        if (!lName || !amt || signed > 0) return; // input tax and the purchase are debits (negative in Tally's XML)
         const low = lName.toLowerCase();
-        if (low.includes('igst') || low.includes('integrated')) igst += amt;
-        else if (low.includes('cgst') || low.includes('central')) cgst += amt;
-        else if (low.includes('sgst') || low.includes('state')) sgst += amt;
-        else if (lName !== party && amt > 0 && !expLedger) {
+        const tax = !/output|payable|liabilit/.test(low);
+        if (!tax && /gst|integrated\s*tax|central\s*tax|state\s*(\/\s*ut\s*)?tax|\but\s*tax/.test(low)) return; // output tax: neither credit nor a purchase
+        if (tax && /igst|integrated\s*tax/.test(low)) igst += amt;
+        else if (tax && /cgst|central\s*tax/.test(low)) cgst += amt;
+        else if (tax && /sgst|utgst|state\s*(\/\s*ut\s*)?tax|\but\s*tax/.test(low)) sgst += amt;
+        else if (lName !== party && !expLedger && !/round(ing)?\s*-?\s*off/.test(low)) {
           expLedger = lName;
           taxable += amt;
         }
       });
+      if (vType.includes('payment') && !expLedger) return; // paying GST itself, not a purchase
       if (igst + cgst + sgst > 0) {
         importedRows.push({
           date,
@@ -4862,6 +4946,8 @@ function returnDueDate() {
 function sec164Deadline(iso) {
   const d = new Date(iso); if (isNaN(d)) return null;
   const fyEnd = d.getMonth() >= 3 ? d.getFullYear() + 1 : d.getFullYear();
+  // Section 16(5) (Finance (No. 2) Act, 2024, from 01-07-2017): bills of FY 2017-18 to 2020-21 could be claimed in any return filed up to 30-11-2021
+  if (fyEnd <= 2021) return new Date(2021, 10, 30);
   return new Date(fyEnd, 10, 30);
 }
 function applySec164() {
@@ -4875,7 +4961,7 @@ function applySec164() {
     const itc = Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0));
     if (due > dl) {
       if (!r.barred) { r.barred = true; r.in2B = false; }
-      r.why = `Time-barred under section 16(4): credit on a bill dated ${fmtD(new Date(r.date))} had to be taken by ${fmtD(dl)} (or by the GSTR-9 filing date for that year, if earlier). This return is due on ${fmtD(due)}, so it is kept out of T. If it is credit reversed for non-payment and now re-taken under Rule 37(4), the time limit does not apply: set it back to "In GSTR-2B".`;
+      r.why = `Time-barred under section 16(4): credit on a bill dated ${fmtD(new Date(r.date))} had to be taken by ${fmtD(dl)}${new Date(r.date) < new Date(2021, 3, 1) ? ' (section 16(5), for bills of FY 2017-18 to 2020-21)' : ' (or by the GSTR-9 filing date for that year, if earlier)'}. This return is due on ${fmtD(due)}, so it is kept out of T. If it is credit reversed for non-payment and now re-taken under Rule 37(4), the time limit does not apply: set it back to "In GSTR-2B".`;
       r.check = true; barred++; barredAmt += itc;
     } else if (next > dl && r.in2B !== false) { last++; lastAmt += itc; lastDl = dl; }
   });
@@ -5090,7 +5176,25 @@ function downloadSampleTallyExcel() {
   notify('Template downloaded. Open the sheet "How to fill" first.');
 }
 
+// Everything that belongs to one client's working and is not an input box: reset between clients
+function resetClientGlobals() {
+  importedRows = []; impNotes = []; imp3B = null; impTurnoverMissing = false; impTurnoverAnnual = false; demoActive = false;
+  cgAssets = []; r37Bills = []; lastTallyData = null;
+  ['_proviso', '_provisoErr', '_t31Return', '_t31Nature', '_t31Condensed', '_tlVouchers'].forEach(k => { window[k] = null; });
+  window._headAssumed = false; window._aiSug = {}; window._src2B = 0; window._cgKeep = {};
+  SEAL.seal = null; SEAL.history = []; SEAL.cur = '';
+}
+// Input boxes as a fresh page has them (taken once at start). The year, the period, the assistant and Tally settings stay.
+let FRESH = null;
+const FRESH_KEEP = /^(FY|meta_period|ai_scope|ai_url|ai_model|yr_fy|yr_co|auto_fy|auto_per|auto_ports|auto_month_lbl|rcm_.*|guru_q|tu_deadline)$/;
+function freshSnap() { FRESH = {}; document.querySelectorAll('input,select,textarea').forEach(e => { if (e.id && e.type !== 'file' && !FRESH_KEEP.test(e.id)) FRESH[e.id] = e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value; }); }
+function freshInputs() {
+  if (!FRESH) return;
+  document.querySelectorAll('input,select,textarea').forEach(e => { if (!e.id || e.type === 'file' || FRESH_KEEP.test(e.id)) return; const v = FRESH[e.id]; if (e.type === 'checkbox' || e.type === 'radio') e.checked = !!v; else e.value = v === undefined ? '' : v; });
+  if ($('UPTO')) $('UPTO').value = todayIso();
+}
 function clearAllSheets() {
+  resetClientGlobals(); freshInputs(); toggleHeadMode(); sealApplyLock(); sealRender();
   // 1. Clear Tab 0 Auto-Importer
   importedRows = [];
   demoActive = false;
@@ -5290,10 +5394,10 @@ function computeSingleCG(a, refDate) {
   const remLife = Math.max(0, 60 - elapsedTotal);
   const active = elapsedTotal >= 0 && elapsedTotal < 60;
 
-  let tcAdded = 0, upfrontRev = 0, tm = 0, elapsedNote = `${elapsedTotal} mo`;
+  let tcAdded = 0, upfrontRev = 0, tm = 0, elapsedNote = `${elapsedTotal} months`;
 
   if (!active || gst === 0) {
-    return { elapsedNote: elapsedTotal >= 60 ? 'Expired (>60m)' : elapsedNote, remLife: 0, tcAdded: 0, upfrontRev: 0, tm: 0, active: false };
+    return { elapsedNote: elapsedTotal >= 60 ? 'Expired (over 60 months)' : elapsedNote, remLife: 0, tcAdded: 0, upfrontRev: 0, tm: 0, active: false };
   }
 
   if (a.mode === 'common') {
@@ -5307,15 +5411,16 @@ function computeSingleCG(a, refDate) {
     upfrontRev = Math.min(gst, gst * 0.05 * qtrs);
     tcAdded = gst; // Full 'A' credited to Tc; Tie reversed upfront in transition month
     tm = tcAdded / 60;
-    elapsedNote = `${mEx}m (${qtrs} qtr pre-switch)`;
+    elapsedNote = `${mEx} months (${qtrs} quarter${qtrs === 1 ? '' : 's'} before the switch)`;
   } else if (a.mode === 'taxable_to_common') {
     // Rule 43(1)(d) / remaining useful life approach
     const mTax = Math.max(0, monthsBetween(inv, sw));
     const remAtSwitch = Math.max(0, 60 - mTax);
     tcAdded = gst * (remAtSwitch / 60);
     tm = remAtSwitch > 0 ? (tcAdded / remAtSwitch) : 0; // Equals gst / 60
-    elapsedNote = `${mTax}m taxable (${remAtSwitch}m rem)`;
+    elapsedNote = `${mTax} months taxable (${remAtSwitch} left at the switch)`;
   }
+  if (a.mode !== 'common' && refDate < new Date(sw.getFullYear(), sw.getMonth(), 1)) { tm = 0; elapsedNote += ', not yet in common use'; }
   return { elapsedNote, remLife, tcAdded, upfrontRev, tm, active: true };
 }
 
@@ -5346,7 +5451,7 @@ function renderCGCatchup() {
   const curFy = fyOf2(parsePeriodDate());
   const defR = fy => fy === curFy && window._calc1 && window._calc1.F ? (window._calc1.ratio * 100).toFixed(2) : '';
   const vals = {}; fys.forEach(fy => { const v = keep('cgfy_' + fy); vals[fy] = v === undefined || v === null ? defR(fy) : v; });
-  const done = keep('cg_done') || '', upto = keep('cg_upto') || new Date().toISOString().slice(0, 10), rate = parseFloat(keep('cg_rate') || '18') || 18;
+  const done = keep('cg_done') || '', upto = keep('cg_upto') || todayIso(), rate = parseFloat(keep('cg_rate') || '18') || 18;
   window._cgKeep = Object.assign({}, window._cgKeep || {}, ...fys.map(fy => ({ ['cgfy_' + fy]: vals[fy] })), { cg_done: done, cg_upto: upto, cg_rate: String(rate) });
   // Te month by month, oldest first; amounts already reversed are set against the oldest months
   let left = parseFloat(done) || 0;
@@ -5368,11 +5473,11 @@ function renderCGCatchup() {
   const mon = d => d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
   box.innerHTML = `<div class="card-title"><span>Earlier months not reversed (Rule 43 catch-up)</span></div>
     <p class="hint" style="margin-bottom:10px">For every asset in the register, Te should have been reversed in each month of its 60 months: Tm (Tc ÷ 60) × E ÷ F of that month. If the full credit was taken and Te was not reversed, each missed month is a short reversal, with interest from that month's GSTR-3B due date. Type E ÷ F for each financial year (from that year's returns), and the total Te already reversed in earlier returns, if any.</p>
-    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:10px">
+    <div class="grid lined" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:10px">
       ${fys.map(fy => `<div><label for="cgfy_${fy}">E ÷ F, FY ${fy}-${String(fy + 1).slice(2)} (%)</label><input type="number" step="0.01" id="cgfy_${fy}" value="${vals[fy]}" placeholder="type %" oninput="window._cgKeep['cgfy_${fy}']=this.value;renderCGCatchupSoon()"></div>`).join('')}
       <div><label for="cg_done">Te already reversed earlier (₹)</label><input type="number" id="cg_done" value="${done}" oninput="window._cgKeep.cg_done=this.value;renderCGCatchupSoon()"></div>
       <div><label for="cg_upto">Interest up to</label><input type="date" id="cg_upto" value="${upto}" onchange="window._cgKeep.cg_upto=this.value;renderCGCatchup()"></div>
-      <div><label for="cg_rate">Interest rate (% a year)</label><input type="number" id="cg_rate" value="${rate}" oninput="window._cgKeep.cg_rate=this.value;renderCGCatchupSoon()"></div>
+      <div><label for="cg_rate">Interest rate, % a year</label><input type="number" id="cg_rate" value="${rate}" oninput="window._cgKeep.cg_rate=this.value;renderCGCatchupSoon()"></div>
     </div>
     ${missingRatio ? '<div class="alert warn" style="margin-bottom:10px">Type E ÷ F for every financial year above: months of a year without it are not counted yet.</div>' : ''}
     <div class="scroll"><table><thead><tr><th>Financial year</th><th>Months</th><th style="text-align:right">Te due</th><th style="text-align:right">Not reversed</th><th style="text-align:right">Interest</th></tr></thead><tbody>
@@ -5393,23 +5498,23 @@ function renderCG() {
   }
   tbody.innerHTML = cgAssets.map((a, i) => `
     <tr>
-      <td><input type="text" value="${a.name.replace(/"/g, '&quot;')}" oninput="updateCG(${i},'name',this.value)"></td>
+      <td><input type="text" value="${a.name.replace(/"/g, '&quot;')}" style="min-width:190px" oninput="updateCG(${i},'name',this.value)"></td>
       <td><input type="date" value="${a.invDate}" oninput="updateCG(${i},'invDate',this.value)"></td>
       <td>
-        <select onchange="updateCG(${i},'mode',this.value)">
-          <option value="common" ${a.mode === 'common' ? 'selected' : ''}>Common from Day 1 [Rule 43(1)(c)]</option>
-          <option value="exempt_to_common" ${a.mode === 'exempt_to_common' ? 'selected' : ''}>Exempt → Common (5%/qtr Tie)</option>
-          <option value="taxable_to_common" ${a.mode === 'taxable_to_common' ? 'selected' : ''}>Taxable → Common (Remaining Life)</option>
+        <select onchange="updateCG(${i},'mode',this.value)" style="min-width:190px">
+          <option value="common" ${a.mode === 'common' ? 'selected' : ''}>Common from day 1 [Rule 43(1)(c)]</option>
+          <option value="exempt_to_common" ${a.mode === 'exempt_to_common' ? 'selected' : ''}>Exempt → common (Tie, 5% a quarter)</option>
+          <option value="taxable_to_common" ${a.mode === 'taxable_to_common' ? 'selected' : ''}>Taxable → common (remaining life)</option>
         </select>
       </td>
       <td><input type="date" value="${a.switchDate}" oninput="updateCG(${i},'switchDate',this.value)"></td>
-      <td><input type="number" value="${a.gst}" oninput="updateCG(${i},'gst',this.value)"></td>
+      <td><input type="number" value="${a.gst}" style="min-width:90px" oninput="updateCG(${i},'gst',this.value)"></td>
       <td id="cg_el_${i}"></td>
       <td id="cg_rem_${i}"></td>
       <td id="cg_tc_${i}"></td>
       <td id="cg_up_${i}"></td>
       <td id="cg_tm_${i}"></td>
-      <td class="no-print"><button class="sm danger" onclick="removeCG(${i})">×</button></td>
+      <td class="no-print"><button class="sm danger" onclick="removeCG(${i})" title="Remove this asset" aria-label="Remove this asset">×</button></td>
     </tr>
   `).join('');
   calcCGMetrics();
@@ -5437,7 +5542,7 @@ function calcCGMetrics() {
     const r = computeSingleCG(a, refDate);
     if ($('cg_el_' + i)) {
       $('cg_el_' + i).textContent = r.elapsedNote;
-      $('cg_rem_' + i).textContent = r.remLife + ' mo';
+      $('cg_rem_' + i).textContent = r.remLife;
       $('cg_tc_' + i).textContent = fmt(r.tcAdded);
       $('cg_up_' + i).textContent = fmt(r.upfrontRev);
       $('cg_tm_' + i).textContent = fmt(r.tm);
@@ -5457,7 +5562,7 @@ function calcCGMetrics() {
       <div class="tile"><div class="l">Capital goods credit in the register</div><div class="v">₹ ${fmt(sumTc)}</div><div class="s">Within 60-month life</div></div>
       <div class="tile"><div class="l">Monthly share (sum of Tm)</div><div class="v">₹ ${fmt(sumTm)}</div><div class="s">Σ(Tc ÷ 60)</div></div>
       <div class="tile"><div class="l">Exempt ratio (E ÷ F)</div><div class="v">${pct(ratio)}</div><div class="s">From Single period</div></div>
-      <div class="tile"><div class="l">Rule 43 reversal this month (Te)</div><div class="v" style="color:var(--bad)">₹ ${fmt(Te_reg)}</div><div class="s">Tr × (E ÷ F)</div></div>
+      <div class="tile"><div class="l">Rule 43 reversal this month (Te)</div><div class="v" style="color:var(--bad)">₹ ${fmt(Te_reg)}</div><div class="s">Tm × (E ÷ F)</div></div>
       <div class="tile"><div class="l">One-time amount on change of use (Tie), this period</div><div class="v">₹ ${fmt(sumUpPeriod)}</div><div class="s">5% per quarter or part, only in the month of the switch; included in the reversal</div></div>
     </div>
   `;
@@ -5680,14 +5785,14 @@ function calc1() {
     const penObj = computeGSTPenalty(sh, $('PEN_MODE1') ? $('PEN_MODE1').value : 'none', $('FY').value);
     const totalPayableDRC03 = Math.max(0, sh) + interest + penObj.penalty;
     tuHtml = `
-      <div class="card-title" style="margin-top:18px"><span>Annual True-Up, Interest &amp; Penalty Summary (Rule 42(2) &amp; Sec 73/74/74A)</span></div>
+      <div class="card-title" style="margin-top:18px"><span>Annual true-up, interest and penalty (Rule 42(2); sections 73, 74 and 74A)</span></div>
       <table>
-        <tr><td>Full-Year Required Reversal (Annual D1 + D2)</td><td>₹ ${fmt(yr)}</td></tr>
-        <tr><td>Less: Already Reversed Across Monthly Returns</td><td>₹ ${fmt(ar)}</td></tr>
-        <tr class="tot"><td>Net True-Up Difference (${sh >= 0 ? 'Shortfall — Payable via GSTR-3B / DRC-03' : 'Excess Reversed — Reclaim in GSTR-3B Table 4(A)(5)'})</td><td style="color:${sh > 0 ? 'var(--bad)' : 'var(--ok)'}">₹ ${fmt(sh)}</td></tr>
-        <tr><td>Section 50(1) Interest from 1 April (${days} days @ ${num('RATE')}% p.a.)</td><td>₹ ${fmt(interest)}</td></tr>
-        <tr><td>Statutory Penalty (${penObj.label})</td><td>₹ ${fmt(penObj.penalty)}</td></tr>
-        <tr class="tot"><td>Total DRC-03 Liability (Shortfall Tax + Interest + Penalty)</td><td style="color:var(--bad)">₹ ${fmt(totalPayableDRC03)}</td></tr>
+        <tr><td>Reversal needed for the full year (annual D1 + D2)</td><td>₹ ${fmt(yr)}</td></tr>
+        <tr><td>Less: already reversed in the monthly returns</td><td>₹ ${fmt(ar)}</td></tr>
+        <tr class="tot"><td>Net true-up (${sh >= 0 ? 'shortfall: pay through GSTR-3B or DRC-03' : 'reversed in excess: reclaim in GSTR-3B Table 4(A)(5)'})</td><td style="color:${sh > 0 ? 'var(--bad)' : 'var(--ok)'}">₹ ${fmt(sh)}</td></tr>
+        <tr><td>Interest under section 50(1) from 1 April (${days} days at ${num('RATE')}% a year)</td><td>₹ ${fmt(interest)}</td></tr>
+        <tr><td>Penalty (${penObj.label})</td><td>₹ ${fmt(penObj.penalty)}</td></tr>
+        <tr class="tot"><td>Total DRC-03 payable (tax + interest + penalty)</td><td style="color:var(--bad)">₹ ${fmt(totalPayableDRC03)}</td></tr>
       </table>
     `;
   }
@@ -5698,7 +5803,7 @@ function calc1() {
     if ($('annBox')) $('annBox').open = true;
     const filed = num('ann_filed'), demand = num('ann_demand');
     const fyS = parseInt($('FY').value) || 2026;
-    const from = new Date(fyS + 1, 3, 1), upto = hasVal('ann_upto') ? new Date($('ann_upto').value) : new Date();
+    const from = new Date(fyS + 1, 3, 1), upto = new Date(hasVal('ann_upto') ? $('ann_upto').value : todayIso());
     const short = rev4B1 - filed, days = Math.max(0, Math.round((upto - from) / 864e5) + 1);
     // Rule 42(2)(a) interest from 1 April applies to the D1 + D2 true-up only. What was reversed is taken first against
     // T1, T2, T3 and Rule 43 (fixed amounts each month); a shortfall there carries interest from each month's return instead.
@@ -5716,7 +5821,7 @@ function calc1() {
       <table>
         <tr><td>Reversal the year needed, 4(B)(1): T1 + T2 + T3 + D1 + D2 + Te on the year's totals</td><td>₹ ${fmt(rev4B1)}</td></tr>
         <tr><td>Reversed in GSTR-3B 4(B)(1) during the year</td><td>₹ ${fmt(filed)}${filed ? '' : ' <span class="hint">(type it under "Whole year", or import the annual GSTR-3B)</span>'}</td></tr>
-        <tr class="tot"><td>${short >= 0 ? 'Short reversed' : 'Reversed in excess (can be re-claimed under Rule 42(2)(b))'}</td><td style="color:${short > 0 ? 'var(--bad)' : 'var(--ok)'}">₹ ${fmt(Math.abs(short))}</td></tr>
+        <tr class="tot"><td>${short >= 0 ? 'Short reversed' : 'Reversed in excess (can be reclaimed under Rule 42(2)(b))'}</td><td style="color:${short > 0 ? 'var(--bad)' : 'var(--ok)'}">₹ ${fmt(Math.abs(short))}</td></tr>
         ${shortFixed > 0.005 ? `<tr><td>Of the shortfall, not reversed on T1, T2, T3 or Rule 43 (Te, Tie): interest under section 50 runs from each month's return, not from 1 April (see Month by month)</td><td>₹ ${fmt(shortFixed)}</td></tr>` : ''}
         ${shortR42 > 0.005 ? `<tr><td>Rule 42(2) true-up shortfall (D1 + D2): interest under section 50 from ${fmtDate(from)} (1 April after the year, Rule 42(2)(a)) to ${fmtDate(upto)}: ${days} days at ${num('RATE') || 18}% on ₹ ${fmt(shortR42)}</td><td>₹ ${fmt(intr)}</td></tr>` : ''}
         ${rcmAll ? `<tr><td>Reverse-charge credit in the year (Table 4(A)(3))</td><td>₹ ${fmt(rcmAll)}</td></tr>
@@ -5741,7 +5846,7 @@ function calc1() {
         <div class="hint" style="margin-top:4px">
           ${badInput ? (E > F + 0.005 ? 'Exempt turnover E is more than total turnover F. Correct the turnover (F includes E) before a figure is given.' : 'T4 and the other buckets add up to more than total ITC T, so common credit would be negative. Correct the figures first.') : blocked ? (impTurnoverMissing ? (window._src2B ? 'Turnover missing: type the month\'s sales from GSTR-3B Table 3.1 in the turnover boxes on the Import tab.' : 'Turnover missing: export this month\'s GSTR-3B in Nature View (see below).') + ' Until then no figure is given, so a wrong reversal cannot be filed.' : 'No sales this period: import the last month with sales (see below). Until then no figure is given, so a wrong reversal cannot be filed.') : isBank
             ? `Includes <b>₹ ${fmt(hardIneligible)}</b> not taken at all (T1 + T3) + <b>₹ ${fmt(bankRev)}</b> being 50% of the remaining credit (Sec 17(4) / Rule 38)`
-            : `Includes <b>₹ ${fmt(hardIneligible)}</b> upfront ineligible/blocked (T1+T2+T3) + <b>₹ ${fmt(D1 + D2)}</b> Rule 42 (D1+D2) + <b>₹ ${fmt(Te)}</b> Rule 43 (Te)${Tie ? ` + <b>₹ ${fmt(Tie)}</b> Rule 43 change of use (Tie)` : ''}`}
+            : `Includes <b>₹ ${fmt(hardIneligible)}</b> not available (T1 + T2 + T3) + <b>₹ ${fmt(D1 + D2)}</b> Rule 42 (D1 + D2) + <b>₹ ${fmt(Te)}</b> Rule 43 (Te)${Tie ? ` + <b>₹ ${fmt(Tie)}</b> Rule 43 change of use (Tie)` : ''}`}
         </div>
       </div>
       <div class="row no-print">
@@ -5761,9 +5866,9 @@ function calc1() {
 
     <div class="bar-wrap">
       <div class="bar-track">
-        <div class="bar-seg" style="width:${pElig}%;background:var(--ok)" title="Eligible ITC"></div>
-        <div class="bar-seg" style="width:${pR42}%;background:var(--warn)" title="Rule 42 Common Reversal"></div>
-        <div class="bar-seg" style="width:${pHard}%;background:var(--bad)" title="T1+T2+T3 Blocked/Ineligible"></div>
+        <div class="bar-seg" style="width:${pElig}%;background:var(--ok)" title="Kept (T4 + C3)"></div>
+        <div class="bar-seg" style="width:${pR42}%;background:var(--warn)" title="Rule 42 reversal (D1 + D2)"></div>
+        <div class="bar-seg" style="width:${pHard}%;background:var(--bad)" title="Not available (T1 + T2 + T3)"></div>
       </div>
       <div class="bar-legend">
         <span><i class="dot" style="background:var(--ok)"></i>Kept (T4 + C3): <b>${pElig.toFixed(1)}%</b> (₹ ${fmt(eligInputs)})</span>
@@ -5776,18 +5881,18 @@ function calc1() {
       <div class="scroll">
         <div class="card-title"><span>Step by step</span></div>
         <table>
-          <thead><tr><th>Statutory Step &amp; Clause</th><th>Formula / Working</th><th>Amount (₹)</th></tr></thead>
+          <thead><tr><th>Step</th><th>Formula and rule</th><th>Amount (₹)</th></tr></thead>
           <tbody>
-            <tr><td><b>T</b> Total ITC on Inputs &amp; Services</td><td>Rule 42(1)(a)</td><td>${fmt(T)}</td></tr>
-            <tr><td>Less: <b>T1 + T2 + T3</b> (Ineligible/Blocked)</td><td>${fmt(T1)} + ${fmt(T2)} + ${fmt(T3)}</td><td>(${fmt(T1 + T2 + T3)})</td></tr>
-            <tr><td><b>C1</b> Credited to Electronic Credit Ledger</td><td>T − (T1 + T2 + T3) [Rule 42(1)(e)]</td><td><b>${fmt(C1)}</b></td></tr>
-            <tr><td>Less: <b>T4</b> (Exclusively Taxable &amp; Zero-Rated)</td><td>Rule 42(1)(f)</td><td>(${fmt(T4)})</td></tr>
-            <tr><td><b>C2</b> Common Credit Pool</td><td>C1 − T4 [Rule 42(1)(h)]</td><td><b>${fmt(C2)}</b></td></tr>
-            <tr><td><b>D1</b> Attributable to Exempt Supplies</td><td>C2 × (E ÷ F) = ${fmt(C2)} × ${pct(ratio)} [Rule 42(1)(i)]</td><td style="color:var(--bad)">${fmt(D1)}</td></tr>
-            <tr><td><b>D2</b> Attributable to Non-Business (5%)</td><td>${d2On ? '5% × ' + fmt(C2) + ' [Rule 42(1)(j)]' : 'Not Applicable (Off)'}</td><td style="color:var(--bad)">${fmt(D2)}</td></tr>
-            <tr><td><b>C3</b> Eligible Common Credit Retained</td><td>C2 − (D1 + D2) [Rule 42(1)(k)]</td><td style="color:var(--ok)"><b>${fmt(C3)}</b></td></tr>
-            <tr><td><b>Te</b> Rule 43 Capital Goods Reversal</td><td>Tm (₹ ${fmt(Tm_total)}) × ${pct(ratio)} [Rule 43(1)(g)]</td><td style="color:var(--bad)">${fmt(Te)}</td></tr>
-            <tr class="tot"><td>Total Eligible Input ITC (T4 + C3)</td><td>${fmt(T4)} + ${fmt(C3)}</td><td style="color:var(--ok)">₹ ${fmt(eligInputs)}</td></tr>
+            <tr><td><b>T</b> Total ITC on inputs and input services</td><td>Rule 42(1)(a)</td><td>${fmt(T)}</td></tr>
+            <tr><td>Less: <b>T1 + T2 + T3</b> (not available)</td><td>${fmt(T1)} + ${fmt(T2)} + ${fmt(T3)}</td><td>(${fmt(T1 + T2 + T3)})</td></tr>
+            <tr><td><b>C1</b> Credit before taxable-only</td><td>T − (T1 + T2 + T3) [Rule 42(1)(e)]</td><td><b>${fmt(C1)}</b></td></tr>
+            <tr><td>Less: <b>T4</b> (used only for taxable and zero-rated supplies)</td><td>Rule 42(1)(f)</td><td>(${fmt(T4)})</td></tr>
+            <tr><td><b>C2</b> Common credit</td><td>C1 − T4 [Rule 42(1)(h)]</td><td><b>${fmt(C2)}</b></td></tr>
+            <tr><td><b>D1</b> Rule 42 reversal, exempt share</td><td>C2 × (E ÷ F) = ${fmt(C2)} × ${pct(ratio)} [Rule 42(1)(i)]</td><td style="color:var(--bad)">${fmt(D1)}</td></tr>
+            <tr><td><b>D2</b> 5% for non-business use</td><td>${d2On ? '5% × ' + fmt(C2) + ' [Rule 42(1)(j)]' : 'Not applied'}</td><td style="color:var(--bad)">${fmt(D2)}</td></tr>
+            <tr><td><b>C3</b> Common credit kept</td><td>C2 − (D1 + D2) [Rule 42(1)(k)]</td><td style="color:var(--ok)"><b>${fmt(C3)}</b></td></tr>
+            <tr><td><b>Te</b> Rule 43 reversal on capital goods</td><td>Tm (₹ ${fmt(Tm_total)}) × ${pct(ratio)} [Rule 43(1)(g)]</td><td style="color:var(--bad)">${fmt(Te)}</td></tr>
+            <tr class="tot"><td>Credit kept on inputs (T4 + C3)</td><td>${fmt(T4)} + ${fmt(C3)}</td><td style="color:var(--ok)">₹ ${fmt(eligInputs)}</td></tr>
           </tbody>
         </table>
       </div>
@@ -5796,7 +5901,7 @@ function calc1() {
         <div class="card-title"><span>GSTR-3B Table 4: Eligible ITC</span></div>
         ${table4Html({ T, T1, T2, T3, rev4B1, net4C, headRows, headKnown, HB, D1, D2, Te: Te + Tie, isBank })}
         <p class="hint" style="margin-top:8px">
-          <b>Note:</b> Common ITC retained because Zero-Rated Exports count as taxable: <b>₹ ${fmt(itcSavedExports)}</b>. Common ITC retained because FD Interest &amp; Duty Credit Scrips are excluded under Explanation 1: <b>₹ ${fmt(itcSavedExcl)}</b>.
+          <b>Note:</b> common credit kept because zero-rated exports count as taxable: <b>₹ ${fmt(itcSavedExports)}</b>. Common credit kept because interest on deposits and duty credit scrips are left out under Explanation 1: <b>₹ ${fmt(itcSavedExcl)}</b>.
         </p>
 
       </div>
@@ -5870,13 +5975,13 @@ function loadEx1() {
   window._headAssumed = false;
   $('D2on').checked = false;
   const banner = $('importStatusBanner');
-  if (banner) { banner.className = 'alert ok'; banner.innerHTML = '<b>Example loaded from Single period.</b> Made-up purchases and sales; the buckets are set by the example. Click Example again for another set, or drop real files to replace it.'; }
+  if (banner) { banner.className = 'alert ok'; banner.innerHTML = '<b>Example loaded from Single period.</b> Made-up purchases and sales; the buckets are set by the example. Click Load example again for another set, or drop real files to replace it.'; }
   judgeBuckets();
   renderImporterTable();
   pushImportToCalculator(false);
   calcAll();
   saveState();
-  notify('Example figures filled in on both tabs. They are made up; click Example again for another set.');
+  notify('Example figures filled in on both tabs. They are made up; click Load example again for another set.');
 }
 
 // Clear on Single period empties the Import tab too, so the two never disagree
@@ -5897,24 +6002,24 @@ function clr1() {
 /* ---------- TAB 3: MONTH-WISE APR-MAR & ANNUAL TRUE-UP ---------- */
 const MN = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
 const COLS = [
-  ['a', '3.1(a) Tax'],
-  ['b', '3.1(b) Zero'],
-  ['c', '3.1(c) Exmp'],
-  ['e', '3.1(e) NonGST'],
-  ['T', 'T (4A5)'],
+  ['a', '3.1(a) Taxable'],
+  ['b', '3.1(b) Zero-rated'],
+  ['c', '3.1(c) Exempt'],
+  ['e', '3.1(e) Non-GST'],
+  ['T', 'T, 4(A)(5)'],
   ['T1', 'T1'],
   ['T2', 'T2'],
   ['T3', 'T3'],
   ['T4', 'T4'],
-  ['Tc', 'Tc pool (CG)'],
-  ['fl', 'Filed 4B1']
+  ['Tc', 'Tc pool'],
+  ['fl', 'Filed 4(B)(1)']
 ];
 
 function buildMonths() {
   const y = parseInt($('FY').value) || 2026;
-  $('tu_deadline').value = `September Return of ${y + 1} (Rule 42(2))`;
+  $('tu_deadline').value = `September ${y + 1} return (Rule 42(2))`;
   let h = '<thead><tr><th>Month</th>' + COLS.map(c => `<th>${c[1]}</th>`).join('') +
-    '<th>E</th><th>F</th><th>E÷F</th><th>C2</th><th>D1</th><th>D2</th><th>Te (R43)</th><th>Req. 4B1</th><th>Shortfall</th><th>Due Date</th><th>Days</th><th>Interest</th></tr></thead><tbody>';
+    '<th>E</th><th>F</th><th>E ÷ F</th><th>C2</th><th>D1</th><th>D2</th><th>Te, Rule 43</th><th>Needed 4(B)(1)</th><th>Shortfall</th><th>Due date</th><th>Days</th><th>Interest</th></tr></thead><tbody>';
   for (let i = 0; i < 12; i++) {
     const yy = i < 9 ? y : y + 1;
     h += `<tr id="r${i}"><td><b>${MN[i]}-${String(yy).slice(2)}</b></td>` +
@@ -5922,7 +6027,7 @@ function buildMonths() {
       ['E', 'F', 'R', 'C2', 'D1', 'D2', 'TE', 'RQ', 'SH', 'DD', 'DY', 'IN'].map(k => `<td id="m${i}_${k}"></td>`).join('') +
       '</tr>';
   }
-  h += '</tbody><tfoot><tr class="tot" id="tot"><td>Full Year</td>' +
+  h += '</tbody><tfoot><tr class="tot" id="tot"><td>Full year</td>' +
     COLS.map(c => `<td id="s_${c[0]}"></td>`).join('') +
     '<td id="s_E"></td><td id="s_F"></td><td id="s_R"></td><td id="s_C2"></td><td id="s_D1"></td><td id="s_D2"></td><td id="s_TE"></td><td id="s_RQ"></td><td id="s_SH"></td><td></td><td></td><td id="s_IN"></td></tr></tfoot>';
   $('mt').innerHTML = h;
@@ -6009,10 +6114,10 @@ function calc2() {
   const penTrueUp = computeGSTPenalty(tu, penMode2, y);
 
   let alerts = '';
-  if (used > 0 && used < 12) alerts += `<div class="alert warn"><b>Partial Year Data:</b> ${12 - used} month(s) are blank. The Annual True-Up is currently calculated on the ${used} month(s) entered.</div>`;
+  if (used > 0 && used < 12) alerts += `<div class="alert warn"><b>Part of the year only:</b> ${12 - used} month(s) are blank. The annual true-up is worked out on the ${used} month(s) entered.</div>`;
   if (noSalesMonths.length) alerts += `<div class="alert warn"><b>No sales in ${noSalesMonths.join(', ')}:</b> the exempt share marked * is taken from the last earlier month that had turnover, as the second proviso to Rule 42(1)(i) requires.</div>`;
   if (noRatioMonths.length) alerts += `<div class="alert bad"><b>No sales in ${noRatioMonths.join(', ')} and no earlier month with sales:</b> those months are not worked out (shown as —) and are left out of the totals. Import the last month with sales from the previous year, or enter the turnover of an earlier month in this table.${provisoGuideHtml()} <button class="sm p" onclick="$('provisoFile').click()">Import last month with sales</button></div>`;
-  if (S.fl === 0 && S.RQ > 0) alerts += `<div class="alert bad"><b>Unfiled Reversals Alert:</b> Required reversal is ₹ ${fmt(S.RQ)}, but Filed 4(B)(1) is ₹ 0.00 across all months.</div>`;
+  if (S.fl === 0 && S.RQ > 0) alerts += `<div class="alert bad"><b>Unfiled reversals:</b> the required reversal is ₹ ${fmt(S.RQ)}, but 4(B)(1) filed is ₹ 0.00 in every month.</div>`;
 
   $('res2').innerHTML = `
     <div class="hero">
@@ -6022,7 +6127,7 @@ function calc2() {
         <div class="hint">Nothing was reversed month by month, so the year's own working is the final figure: sum of the months ₹ ${fmt(S.RQ)} ${tu < 0 ? '−' : '+'} annual true-up ₹ ${fmt(Math.abs(tu))}.</div>
         <div class="hint">Filed in 4(B)(1):` : `<div class="hero-label">Reversal required for the year (sum of the months)</div>
         <div class="big">₹ ${fmt(S.RQ)}</div>
-        <div class="hint">Filed in 4(B)(1):`} <b>₹ ${fmt(S.fl)}</b> | Monthly Shortfall: <b>₹ ${fmt(S.SH)}</b> | Monthly Delay Interest: <b>₹ ${fmt(S.IN)}</b> | Est. Penalty: <b>₹ ${fmt(penMonthly.penalty)}</b></div>
+        <div class="hint">Filed in 4(B)(1):`} <b>₹ ${fmt(S.fl)}</b> | Monthly shortfall: <b>₹ ${fmt(S.SH)}</b> | Interest on monthly delay: <b>₹ ${fmt(S.IN)}</b> | Estimated penalty: <b>₹ ${fmt(penMonthly.penalty)}</b></div>
       </div>
       <div class="row no-print">
         <button class="p" onclick="copyText('res2', false)">Copy working</button>
@@ -6030,33 +6135,33 @@ function calc2() {
     </div>
     ${alerts}
     <div class="tiles">
-      <div class="tile"><div class="l">Annual Exempt ratio (E ÷ F)</div><div class="v">${pct(rY)}</div><div class="s">₹ ${fmt(S.E)} ÷ ₹ ${fmt(S.F)}</div></div>
-      <div class="tile"><div class="l">D1 + D2 on the annual ratio</div><div class="v">₹ ${fmt(D1y + D2y)}</div><div class="s">vs Monthly Σ(D1+D2): ₹ ${fmt(monthlyD)}</div></div>
-      <div class="tile"><div class="l">Annual true-up</div><div class="v" style="color:${tu > 0 ? 'var(--bad)' : 'var(--ok)'}">₹ ${fmt(tu)}</div><div class="s">${tu >= 0 ? 'Extra Reversal Payable' : 'Excess — Eligible to Reclaim'}</div></div>
-      <div class="tile"><div class="l">Interest on true-up from 1 Apr ${y + 1}</div><div class="v">₹ ${fmt(intTU)}</div><div class="s">${dY} days @ ${num('RATE2')}% p.a.</div></div>
-      <div class="tile"><div class="l">Estimated penalty</div><div class="v">₹ ${fmt(penMonthly.penalty)}</div><div class="s">On Monthly Shortfall (True-Up Pen: ₹${fmt(penTrueUp.penalty)})</div></div>
+      <div class="tile"><div class="l">Annual exempt ratio (E ÷ F)</div><div class="v">${pct(rY)}</div><div class="s">₹ ${fmt(S.E)} ÷ ₹ ${fmt(S.F)}</div></div>
+      <div class="tile"><div class="l">D1 + D2 on the annual ratio</div><div class="v">₹ ${fmt(D1y + D2y)}</div><div class="s">vs monthly Σ(D1 + D2): ₹ ${fmt(monthlyD)}</div></div>
+      <div class="tile"><div class="l">Annual true-up</div><div class="v" style="color:${tu > 0 ? 'var(--bad)' : 'var(--ok)'}">₹ ${fmt(tu)}</div><div class="s">${tu >= 0 ? 'Extra reversal payable' : 'Excess: eligible to reclaim'}</div></div>
+      <div class="tile"><div class="l">Interest on true-up from 1 April ${y + 1}</div><div class="v">₹ ${fmt(intTU)}</div><div class="s">${dY} days at ${num('RATE2')}% a year</div></div>
+      <div class="tile"><div class="l">Estimated penalty</div><div class="v">₹ ${fmt(penMonthly.penalty)}</div><div class="s">On the monthly shortfall (on the true-up: ₹ ${fmt(penTrueUp.penalty)})</div></div>
     </div>
 
     <table>
-      <thead><tr><th>Rule 42(2) Annual True-Up &amp; DRC-03 Liability Working</th><th>Formula / Basis</th><th>Amount (₹)</th></tr></thead>
+      <thead><tr><th>Rule 42(2) annual true-up and DRC-03</th><th>Formula / basis</th><th>Amount (₹)</th></tr></thead>
       <tbody>
-        <tr><td>Aggregate Common Credit for the Year (ΣC2)</td><td>Sum of 12 months C2</td><td>${fmt(S.C2)}</td></tr>
-        <tr><td>Annual D1 on Full-Year Turnover Ratio</td><td>ΣC2 × (${fmt(S.E)} ÷ ${fmt(S.F)}) = ΣC2 × ${pct(rY)}</td><td>${fmt(D1y)}</td></tr>
-        <tr><td>Annual D2 (5% Non-Business Common Credit)</td><td>${d2 ? '5% × ΣC2' : 'Off'}</td><td>${fmt(D2y)}</td></tr>
-        <tr><td>Less: Provisional D1 + D2 Reversed Monthly</td><td>Σ Monthly (D1 + D2)</td><td>(${fmt(monthlyD)})</td></tr>
-        <tr class="tot"><td>Net Annual True-Up (${tu >= 0 ? 'Shortfall to Reverse by September Return of ' + (y + 1) + ' [Rule 42(2)]' : 'Excess Reversed — Reclaim in GSTR-3B by September Return of ' + (y + 1) + ' [Rule 42(2)]'})</td><td>Annual (D1+D2) − Monthly Σ(D1+D2)</td><td style="color:${tu > 0 ? 'var(--bad)' : 'var(--ok)'}">₹ ${fmt(tu)}</td></tr>
-        <tr><td>Interest on Annual True-Up Shortfall u/s 50(1)</td><td>From 1 April ${y + 1} to ${fmtDate(upto)} (${dY} days @ ${num('RATE2')}%)</td><td>₹ ${fmt(intTU)}</td></tr>
-        <tr><td>Estimated Penalty on True-Up Shortfall</td><td>${penTrueUp.label}</td><td>₹ ${fmt(penTrueUp.penalty)}</td></tr>
+        <tr><td>Aggregate common credit for the year (ΣC2)</td><td>Sum of 12 months C2</td><td>${fmt(S.C2)}</td></tr>
+        <tr><td>Annual D1 on full-year turnover ratio</td><td>ΣC2 × (${fmt(S.E)} ÷ ${fmt(S.F)}) = ΣC2 × ${pct(rY)}</td><td>${fmt(D1y)}</td></tr>
+        <tr><td>Annual D2 (5% non-business common credit)</td><td>${d2 ? '5% × ΣC2' : 'Off'}</td><td>${fmt(D2y)}</td></tr>
+        <tr><td>Less: provisional D1 + D2 reversed monthly</td><td>Σ monthly (D1 + D2)</td><td>(${fmt(monthlyD)})</td></tr>
+        <tr class="tot"><td>Net annual true-up (${tu >= 0 ? 'further reversal' : 'excess reversed: reclaim'} in GSTR-3B by the September return of ${y + 1}, Rule 42(2))</td><td>Annual (D1 + D2) − monthly Σ(D1 + D2)</td><td style="color:${tu > 0 ? 'var(--bad)' : 'var(--ok)'}">₹ ${fmt(tu)}</td></tr>
+        <tr><td>Interest on the true-up shortfall, section 50(1)</td><td>From 1 April ${y + 1} to ${fmtDate(upto)} (${dY} days at ${num('RATE2')}%)</td><td>₹ ${fmt(intTU)}</td></tr>
+        <tr><td>Estimated penalty on the true-up shortfall</td><td>${penTrueUp.label}</td><td>₹ ${fmt(penTrueUp.penalty)}</td></tr>
         ${(() => {
           // Rule 42(2): the annual figure is final. When it is higher than the months, the extra (true-up) and its interest
           // from 1 April are payable too; when it is lower, the total stays on the months (the safer figure) and the note says so.
           const tuP = Math.max(0, tu), tax = Math.max(0, S.SH) + tuP, int = S.IN + (tuP > 0 ? intTU : 0), pen = penMonthly.penalty + (tuP > 0 ? penTrueUp.penalty : 0);
-          return `<tr class="tot"><td>Total DRC-03 payable (tax + interest + penalty)</td><td>Tax ₹${fmt(Math.max(0, S.SH))}${tuP > 0 ? ` + true-up ₹${fmt(tuP)}` : ''} + interest ₹${fmt(S.IN)}${tuP > 0 ? ` + ₹${fmt(intTU)}` : ''} + penalty ₹${fmt(pen)}</td><td style="color:var(--bad)">₹ ${fmt(tax + int + pen)}</td></tr>`;
+          return `<tr class="tot"><td>Total DRC-03 payable (tax + interest + penalty)</td><td>Tax ₹ ${fmt(Math.max(0, S.SH))}${tuP > 0 ? ` + true-up ₹ ${fmt(tuP)}` : ''} + interest ₹ ${fmt(S.IN)}${tuP > 0 ? ` + ₹ ${fmt(intTU)}` : ''} + penalty ₹ ${fmt(pen)}</td><td style="color:var(--bad)">₹ ${fmt(tax + int + pen)}</td></tr>`;
         })()}
       </tbody>
     </table>
     <p class="hint" style="margin-top:8px">
-      <b>Audit Note:</b> ${tu > 0.005 ? `The year's reversal is the annual figure, ₹ ${fmt(D1y + D2y)}: the months' ₹ ${fmt(monthlyD)} plus the true-up ₹ ${fmt(tu)}. Interest runs on each month's shortfall from that month's due date (₹ ${fmt(S.IN)}) and on the true-up from 1 April ${y + 1} (₹ ${fmt(intTU)}); the two cover different amounts, so nothing is counted twice.` : tu < -0.005 ? `The annual figure (₹ ${fmt(D1y + D2y)}) is lower than the months' total (₹ ${fmt(monthlyD)}). The total above stays on the months, the safer figure. Rule 42(2) makes the annual figure final: the difference of ₹ ${fmt(-tu)} could be claimed back by the September return of ${y + 1}, or argued in reply to a notice.` : `The annual figure equals the months' total: no true-up.`}
+      <b>Audit note:</b> ${tu > 0.005 ? `The year's reversal is the annual figure, ₹ ${fmt(D1y + D2y)}: the months' ₹ ${fmt(monthlyD)} plus the true-up ₹ ${fmt(tu)}. Interest runs on each month's shortfall from that month's due date (₹ ${fmt(S.IN)}) and on the true-up from 1 April ${y + 1} (₹ ${fmt(intTU)}); the two cover different amounts, so nothing is counted twice.` : tu < -0.005 ? `The annual figure (₹ ${fmt(D1y + D2y)}) is lower than the months' total (₹ ${fmt(monthlyD)}). The total above stays on the months, the safer figure. Rule 42(2) makes the annual figure final: the difference of ₹ ${fmt(-tu)} could be claimed back by the September return of ${y + 1}, or argued in reply to a notice.` : `The annual figure equals the months' total: no true-up.`}
     </p>
   `;
 
@@ -6460,9 +6565,9 @@ function exportTallyXMLVoucher() {
       <PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW>
       <ALLLEDGERENTRIES.LIST>
        <LEDGERNAME>${escX(v.drName)}</LEDGERNAME>
-       <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
-       <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
-       <AMOUNT>-${v.total.toFixed(2)}</AMOUNT>
+       <ISDEEMEDPOSITIVE>${v.total >= 0 ? 'Yes' : 'No'}</ISDEEMEDPOSITIVE>
+       <ISLASTDEEMEDPOSITIVE>${v.total >= 0 ? 'Yes' : 'No'}</ISLASTDEEMEDPOSITIVE>
+       <AMOUNT>${(-v.total).toFixed(2)}</AMOUNT>
       </ALLLEDGERENTRIES.LIST>${v.lines.map(l => l.roundoff ? `
       <ALLLEDGERENTRIES.LIST>
        <LEDGERNAME>${escX(l.name)}</LEDGERNAME>
@@ -6472,8 +6577,8 @@ function exportTallyXMLVoucher() {
       </ALLLEDGERENTRIES.LIST>` : `
       <ALLLEDGERENTRIES.LIST>
        <LEDGERNAME>${escX(l.name)}</LEDGERNAME>
-       <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
-       <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
+       <ISDEEMEDPOSITIVE>${l.amt < 0 ? 'Yes' : 'No'}</ISDEEMEDPOSITIVE>
+       <ISLASTDEEMEDPOSITIVE>${l.amt < 0 ? 'Yes' : 'No'}</ISLASTDEEMEDPOSITIVE>
        <GSTTAXRATE>${(+l.ledRate).toFixed(2)}</GSTTAXRATE>
        <AMOUNT>${l.amt.toFixed(2)}</AMOUNT>
        <GSTASSESSABLEVALUE>${l.taxable.toFixed(2)}</GSTASSESSABLEVALUE>
@@ -6548,7 +6653,7 @@ function computeR37Row(b, cutoffDate, utilMode) {
 }
 
 function getR37Totals() {
-  const cutoff = $('r37_cutoff') && $('r37_cutoff').value ? new Date($('r37_cutoff').value) : new Date(new Date().toISOString().slice(0, 10));
+  const cutoff = $('r37_cutoff') && $('r37_cutoff').value ? new Date($('r37_cutoff').value) : new Date(todayIso());
   const utilMode = $('r37_util') ? $('r37_util').value : 'from181';
   let revTotal = 0, intTotal = 0, reclaimTotal = 0, overdueCount = 0, unpaidSum = 0;
   r37Bills.forEach(b => {
@@ -6570,19 +6675,19 @@ function renderR37Table() {
   const sumBox = $('resRule37Summary');
   if (!tbody) return;
 
-  const cutoff = $('r37_cutoff') && $('r37_cutoff').value ? new Date($('r37_cutoff').value) : new Date(new Date().toISOString().slice(0, 10));
+  const cutoff = $('r37_cutoff') && $('r37_cutoff').value ? new Date($('r37_cutoff').value) : new Date(todayIso());
   const utilMode = $('r37_util') ? $('r37_util').value : 'from181';
   const filter = $('r37_filter') ? $('r37_filter').value : 'all';
 
   if (!r37Bills.length) {
-    tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;padding:18px;color:var(--mut)">No bills yet. Drop the Bills Payable export above, add a bill, or load the example.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;padding:18px;color:var(--mut)">No bills yet. Drop the Tally bills export above, click Add bill, or click Load example.</td></tr>`;
     tfoot.innerHTML = '';
     sumBox.innerHTML = '';
     if (lastTallyData) renderTallyVoucher(lastTallyData);
     return;
   }
 
-  let totGross = 0, totItc = 0, totPaid = 0, totUnpaid = 0, totRev = 0, totInt = 0, totReclaim = 0, overdueBills = 0;
+  let totGross = 0, totItc = 0, totPaid = 0, totUnpaid = 0, totRev = 0, totInt = 0, totReclaim = 0, overdueBills = 0, oldRule = 0;
   // ITC not in the export: filled from the rate typed above, or left at 0 and shown red
   const estRate = num('r37_defrate');
   r37Bills.forEach(b => { if (b.itcEst) b.itc = estRate > 0 ? +(b.gross * estRate / (100 + estRate)).toFixed(2) : 0; });
@@ -6598,37 +6703,38 @@ function renderR37Table() {
     totInt += m.interest;
     totReclaim += m.reclaimAmt;
     if (m.status === 'overdue') overdueBills++;
+    if (m.status === 'overdue' && m.due180 < new Date(Date.UTC(2022, 9, 1))) oldRule++;
 
     if (filter === 'overdue' && m.status !== 'overdue') return '';
     if (filter === 'reclaim' && m.status !== 'reclaim') return '';
 
     let badgeHtml = '';
-    if (m.status === 'overdue') badgeHtml = `<span class="pill T1">&gt;180d Overdue — Reverse 4(B)(2)</span>`;
-    else if (m.status === 'reclaim') badgeHtml = `<span class="pill T4">Paid Now — Reclaim 4(D)(1): ₹${fmt(m.reclaimAmt)}</span>`;
-    else if (m.status === 'paid') badgeHtml = `<span class="pill T4">Paid Within 180d</span>`;
+    if (m.status === 'overdue') badgeHtml = `<span class="pill T1">Over 180 days: reverse in 4(B)(2)</span>`;
+    else if (m.status === 'reclaim') badgeHtml = `<span class="pill T4">Paid: reclaim in 4(D)(1), ₹ ${fmt(m.reclaimAmt)}</span>`;
+    else if (m.status === 'paid') badgeHtml = `<span class="pill T4">Paid within 180 days</span>`;
     else badgeHtml = `<span class="pill C2">Within 180d (${180 - m.ageDays}d left)</span>`;
 
     return `
       <tr>
-        <td><input type="text" value="${(b.party || '').replace(/"/g, '&quot;')}" style="min-width:135px" oninput="r37Bills[${i}].party=this.value;saveState()"></td>
-        <td><input type="text" value="${(b.billNo || '').replace(/"/g, '&quot;')}" style="min-width:90px" oninput="r37Bills[${i}].billNo=this.value;saveState()"></td>
-        <td><input type="date" value="${b.invDate}" oninput="r37Bills[${i}].invDate=this.value;renderR37Table();saveState()"></td>
+        <td><input type="text" value="${escA(b.party || '')}" style="min-width:110px" oninput="r37Bills[${i}].party=this.value;saveState()"></td>
+        <td><input type="text" value="${escA(b.billNo || '')}" style="min-width:72px" oninput="r37Bills[${i}].billNo=this.value;saveState()"></td>
+        <td><input type="date" value="${escA(b.invDate)}" oninput="r37Bills[${i}].invDate=this.value;saveState()" onblur="if (this.value !== this.defaultValue) r37Edited()"></td>
         <td style="white-space:nowrap">${fmtDate(m.due180)}</td>
-        <td><input type="number" value="${b.gross}" style="min-width:95px" oninput="r37Bills[${i}].gross=parseFloat(this.value)||0;renderR37Table();saveState()"></td>
-        <td><input type="number" value="${b.itcEst && !(estRate > 0) ? '' : b.itc}" placeholder="${b.itcEst && !(estRate > 0) ? 'ITC?' : ''}" title="${b.itcEst ? (estRate > 0 ? 'Worked out at ' + estRate + '% — type the actual ITC to replace it' : 'Not in the export — type the ITC on this bill (0 for exempt goods)') : ''}" style="min-width:85px${b.itcEst ? (estRate > 0 ? ';background:#fff8e6' : ';background:#fdecec;border-color:var(--bad)') : ''}" onchange="r37Bills[${i}].itc=parseFloat(this.value)||0;r37Bills[${i}].itcEst=false;renderR37Table();saveState()"></td>
-        <td><input type="number" value="${b.paid180}" style="min-width:95px" oninput="r37Bills[${i}].paid180=parseFloat(this.value)||0;renderR37Table();saveState()"></td>
+        <td><input type="number" value="${b.gross}" style="min-width:84px" oninput="r37Bills[${i}].gross=parseFloat(this.value)||0;saveState()" onchange="r37Edited()"></td>
+        <td><input type="number" value="${b.itcEst && !(estRate > 0) ? '' : b.itc}" placeholder="${b.itcEst && !(estRate > 0) ? 'ITC?' : ''}" title="${b.itcEst ? (estRate > 0 ? 'Worked out at ' + estRate + '% — type the actual ITC to replace it' : 'Not in the export — type the ITC on this bill (0 for exempt goods)') : ''}" style="min-width:76px${b.itcEst ? (estRate > 0 ? ';background:var(--warn-bg)' : ';background:var(--bad-bg);border-color:var(--bad)') : ''}" onchange="r37Bills[${i}].itc=parseFloat(this.value)||0;r37Bills[${i}].itcEst=false;saveState();r37Edited()"></td>
+        <td><input type="number" value="${b.paid180}" style="min-width:84px" oninput="r37Bills[${i}].paid180=parseFloat(this.value)||0;saveState()" onchange="r37Edited()"></td>
         <td><b>${fmt(m.unpaid)}</b></td>
         <td style="color:${m.isOver180 && m.unpaid > 0 ? 'var(--bad)' : 'var(--ink)'};font-weight:700">${m.ageDays}d ${m.isOver180 ? `<span class="hint">(+${m.overdueDays}d &gt;180)</span>` : ''}</td>
         <td>
-          <select onchange="r37Bills[${i}].statusOverride=(this.value==='reclaim'?'reclaim':'auto');renderR37Table();saveState()" style="min-width:160px;font-size:12px">
-            <option value="auto" ${b.statusOverride !== 'reclaim' ? 'selected' : ''}>Auto (${m.status === 'overdue' ? 'Reverse 4(B)(2)' : m.status === 'paid' ? 'Fully Paid' : 'Within 180d'})</option>
-            <option value="reclaim" ${b.statusOverride === 'reclaim' ? 'selected' : ''}>Paid Post-Reversal (Reclaim 4(D)(1))</option>
+          <select onchange="r37Bills[${i}].statusOverride=(this.value==='reclaim'?'reclaim':'auto');renderR37Table();saveState()" style="min-width:140px;font-size:12px">
+            <option value="auto" ${b.statusOverride !== 'reclaim' ? 'selected' : ''}>Auto (${m.status === 'overdue' ? 'reverse 4(B)(2)' : m.status === 'paid' ? 'fully paid' : 'within 180 days'})</option>
+            <option value="reclaim" ${b.statusOverride === 'reclaim' ? 'selected' : ''}>Paid after reversal (reclaim 4(D)(1))</option>
           </select>
           <div style="margin-top:3px">${badgeHtml}</div>
         </td>
         <td style="color:var(--bad);font-weight:700">${fmt(m.propRev)}</td>
         <td>${fmt(m.interest)}</td>
-        <td class="no-print"><button class="sm danger" onclick="r37Bills.splice(${i},1);renderR37Table();saveState()">×</button></td>
+        <td class="no-print"><button class="sm danger" onclick="r37Bills.splice(${i},1);renderR37Table();saveState()" title="Remove this bill" aria-label="Remove this bill">×</button></td>
       </tr>
     `;
   }).join('');
@@ -6643,19 +6749,19 @@ function renderR37Table() {
       <td>₹ ${fmt(totPaid)}</td>
       <td>₹ ${fmt(totUnpaid)}</td>
       <td>—</td>
-      <td>${overdueBills} Overdue Bill(s)</td>
+      <td>${overdueBills} over 180 days</td>
       <td style="color:var(--bad)">₹ ${fmt(totRev)}</td>
       <td>₹ ${fmt(totInt)}</td>
       <td class="no-print"></td>
     </tr>
   `;
 
-  sumBox.innerHTML = (nNoItc ? `<div class="banner warn" style="margin-bottom:10px">${nNoItc} bill(s) have no ITC yet (red cells), so their reversal shows ₹0. Type the ITC on each bill (0 for exempt goods), or a GST rate above, or use Auto mode, which reads it from the purchase vouchers.</div>` : '') + `
+  sumBox.innerHTML = (oldRule && utilMode === 'from181' ? `<div class="alert warn" style="margin:0 0 10px">${oldRule} bill(s) passed 180 days before 01-10-2022. For them the old Rule 37(3) applied: interest at the section 50(1) rate from the date the credit was taken, not from day 181 (omitted from 01-10-2022 by Notification 19/2022-CT). For their interest, set Interest basis to "Utilised: conservative (from invoice or availment date)".</div>` : '') + (nNoItc ? `<div class="alert warn" style="margin:0 0 10px">${nNoItc} bill(s) have no ITC yet (red cells), so their reversal shows ₹0. Type the ITC on each bill (0 for exempt goods), or a GST rate above, or use Auto mode, which reads it from the purchase vouchers.</div>` : '') + `
     <div class="tiles" style="margin:0">
-      <div class="tile"><div class="l">Bills over 180 days</div><div class="v" style="color:var(--bad)">${overdueBills} of ${r37Bills.length}</div><div class="s">Unpaid Value: ₹ ${fmt(totUnpaid)}</div></div>
-      <div class="tile"><div class="l">Reversal in Table 4(B)(2)</div><div class="v" style="color:var(--bad)">₹ ${fmt(totRev)}</div><div class="s">Proportionate Unpaid ITC</div></div>
-      <div class="tile"><div class="l">Interest</div><div class="v">₹ ${fmt(totInt)}</div><div class="s">${utilMode === 'from181' ? '18% p.a. from Day 181' : utilMode === 'fromAvail' ? '18% p.a. from Invoice Date' : '₹ 0 (Not Utilized in ECL)'}</div></div>
-      <div class="tile"><div class="l">Re-claim, Table 4(D)(1)</div><div class="v" style="color:var(--ok)">₹ ${fmt(totReclaim)}</div><div class="s">Also add in Table 4(A)(5)</div></div>
+      <div class="tile"><div class="l">Bills over 180 days</div><div class="v" style="color:var(--bad)">${overdueBills} of ${r37Bills.length}</div><div class="s">Unpaid: ₹ ${fmt(totUnpaid)}</div></div>
+      <div class="tile"><div class="l">Reversal in Table 4(B)(2)</div><div class="v" style="color:var(--bad)">₹ ${fmt(totRev)}</div><div class="s">ITC on the unpaid part</div></div>
+      <div class="tile"><div class="l">Interest</div><div class="v">₹ ${fmt(totInt)}</div><div class="s">${utilMode === 'from181' ? '18% a year from day 181' : utilMode === 'fromAvail' ? '18% a year from the invoice date' : '₹ 0 (credit not utilised)'}</div></div>
+      <div class="tile"><div class="l">Reclaim, Table 4(D)(1)</div><div class="v" style="color:var(--ok)">₹ ${fmt(totReclaim)}</div><div class="s">Also add in Table 4(A)(5)</div></div>
     </div>
   `;
 
@@ -6922,7 +7028,7 @@ function exportCSV() {
       txt('m' + i + '_E'), txt('m' + i + '_F'), txt('m' + i + '_C2'), txt('m' + i + '_D1'), txt('m' + i + '_D2'), txt('m' + i + '_TE'), txt('m' + i + '_RQ'), r2(num('m' + i + '_fl')), txt('m' + i + '_SH'), txt('m' + i + '_IN')]);
   }
   rows.push([], ['ITC Desk is a working aid. Have the buckets marked for checking confirmed before filing.']);
-  const csv = '﻿' + rows.map(r => r.map(x => `"${String(x == null ? '' : x).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const csv = '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -6935,7 +7041,9 @@ function exportCSV() {
 function collectState() {
   const pre = clientId() + '|';
   const mem = {}; Object.keys(customLedgerMemory).forEach(k => { if (k.startsWith(pre)) mem[k] = customLedgerMemory[k]; });
-  const o = { cgAssets, r37Bills, importedRows, _demoActive: demoActive, _impTurnoverAnnual: impTurnoverAnnual, _ledgerMemory: mem, _seal: SEAL.seal, _sealHistory: SEAL.history };
+  // The month's GSTR-3B Table 4 (what Tally already reverses), notes and the borrowed E and F go with the working,
+  // so a restored or reopened working gives the same figures and the same journal
+  const o = { cgAssets, r37Bills, importedRows, _demoActive: demoActive, _impTurnoverAnnual: impTurnoverAnnual, _impTurnoverMissing: impTurnoverMissing, _imp3B: imp3B, _impNotes: impNotes, _proviso: window._proviso || null, _ledgerMemory: mem, _seal: SEAL.seal, _sealHistory: SEAL.history };
   document.querySelectorAll('input,select').forEach(e => {
     if (e.id && e.type !== 'file') o[e.id] = e.type === 'checkbox' ? e.checked : e.value;
   });
@@ -6963,29 +7071,47 @@ function importJSON(ev) {
   const file = ev.target.files[0];
   if (!file) return;
   const reader = new FileReader();
+  ev.target.value = ''; // the same file can be loaded again
   reader.onload = e => {
-    try {
-      const sv = JSON.parse(e.target.result);
-      applyState(sv);
-      unsavedWork = false;
-      notify('Client JSON state restored.');
-    } catch (err) { notify('Invalid JSON file.'); }
+    let sv;
+    try { sv = JSON.parse(e.target.result); } catch (err) { notify('This file is not a backup: it could not be read as JSON.'); return; }
+    if (!isBackup(sv)) { notify('This file is not an ITC Desk backup. Nothing was changed. (GSTR-2B or GSTR-3B JSON goes in the Import area.)'); return; }
+    try { applyState(sv, true); unsavedWork = false; notify('Backup loaded.'); }
+    catch (err) { notify('The backup could not be loaded fully (' + err.message + '). Check the figures, or load it again.'); }
   };
+  reader.onerror = () => notify('The file could not be read.');
   reader.readAsText(file);
 }
 
-function applyState(sv) {
+const isBackup = sv => !!sv && typeof sv === 'object' && !Array.isArray(sv) && ('meta_gstin' in sv || 'importedRows' in sv || 'cgAssets' in sv);
+// A backup is data from a file: keep only well-formed rows, amounts as numbers, plain keys
+const SAFE_KEY = k => k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+function cleanRows(a, numKeys) {
+  return (Array.isArray(a) ? a : []).filter(r => r && typeof r === 'object' && !Array.isArray(r)).map(r => {
+    const o = {}; Object.keys(r).forEach(k => { if (SAFE_KEY(k)) o[k] = r[k]; });
+    numKeys.forEach(k => { if (o[k] !== undefined && o[k] !== null && typeof o[k] !== 'number') o[k] = cleanNum(o[k]); });
+    return o;
+  });
+}
+const SEAL_OK = s => !!s && typeof s === 'object' && /^[0-9a-f]{64}$/.test(String(s.hash || ''));
+// fresh: a backup opened by the user. The page is first reset, so nothing of the client on screen stays behind.
+function applyState(sv, fresh) {
+  if (fresh) { resetClientGlobals(); freshInputs(); }
   if (sv.FY) $('FY').value = sv.FY;
   buildPeriodDropdown(sv.meta_period);
   buildMonths();
-  if (Array.isArray(sv.cgAssets)) cgAssets = sv.cgAssets;
-  if (Array.isArray(sv.r37Bills)) r37Bills = sv.r37Bills;
-  if (Array.isArray(sv.importedRows)) importedRows = sv.importedRows;
-  if (sv._ledgerMemory && typeof sv._ledgerMemory === 'object') { Object.assign(customLedgerMemory, sv._ledgerMemory); try { localStorage.setItem('r42_ledger_memory', JSON.stringify(customLedgerMemory)); } catch (e) {} }
+  if (Array.isArray(sv.cgAssets)) cgAssets = fresh ? cleanRows(sv.cgAssets, ['gst']) : sv.cgAssets;
+  if (Array.isArray(sv.r37Bills)) r37Bills = fresh ? cleanRows(sv.r37Bills, ['gross', 'itc', 'paid180']) : sv.r37Bills;
+  if (Array.isArray(sv.importedRows)) importedRows = fresh ? cleanRows(sv.importedRows, ['taxable', 'igst', 'cgst', 'sgst', 'cess']) : sv.importedRows;
+  if ('_imp3B' in sv) imp3B = sv._imp3B && typeof sv._imp3B === 'object' ? sv._imp3B : null;
+  if ('_impNotes' in sv) impNotes = Array.isArray(sv._impNotes) ? sv._impNotes.map(String) : [];
+  if ('_impTurnoverMissing' in sv) impTurnoverMissing = !!sv._impTurnoverMissing;
+  if ('_proviso' in sv) window._proviso = sv._proviso && typeof sv._proviso === 'object' ? sv._proviso : null;
+  if (sv._ledgerMemory && typeof sv._ledgerMemory === 'object') { Object.keys(sv._ledgerMemory).forEach(k => { if (SAFE_KEY(k)) customLedgerMemory[k] = sv._ledgerMemory[k]; }); try { localStorage.setItem('r42_ledger_memory', JSON.stringify(customLedgerMemory)); } catch (e) {} }
   demoActive = !!sv._demoActive || sv.meta_name === 'Apex Precision Manufacturing Pvt. Ltd.';
   impTurnoverAnnual = !!sv._impTurnoverAnnual;
   for (const k in sv) {
-    if (k === 'cgAssets' || k === 'r37Bills' || k === 'importedRows' || k === '_ledgerMemory' || k === '_seal' || k === '_sealHistory') continue;
+    if (k === 'cgAssets' || k === 'r37Bills' || k === 'importedRows' || k === '_ledgerMemory' || k === '_seal' || k === '_sealHistory' || !SAFE_KEY(k)) continue;
     const e = $(k);
     if (e && e.type !== 'file') {
       if (e.type === 'checkbox') e.checked = sv[k];
@@ -6999,8 +7125,8 @@ function applyState(sv) {
   renderImporterTable();
   renderCG();
   calcAll();
-  SEAL.history = Array.isArray(sv._sealHistory) ? sv._sealHistory : [];
-  SEAL.seal = sv._seal && sv._seal.hash ? sv._seal : null;
+  SEAL.history = Array.isArray(sv._sealHistory) ? sv._sealHistory.filter(SEAL_OK) : [];
+  SEAL.seal = SEAL_OK(sv._seal) ? sv._seal : null;
   sealApplyLock();
   sealCheck();
 }
@@ -7615,7 +7741,8 @@ async function autoRule37(c, M, L) {
       if (!/new ref/i.test(bl.type)) return;
       const k = (v.party + '|' + bl.name).toLowerCase(); if (found[k]) return;
       const info = n => LL[String(n).toLowerCase()] || {};
-      const itc = v.lines.filter(l => info(l.led).head && l.amt < 0).reduce((a, l) => a - l.amt, 0);
+      // Rule 37(1) does not apply to supplies on which tax is payable under reverse charge
+      const itc = v.rcm ? 0 : v.lines.filter(l => info(l.led).head && l.amt < 0).reduce((a, l) => a - l.amt, 0);
       found[k] = { itc, gross: Math.abs(bl.amt) };
     }));
     await pause(200);
@@ -8434,7 +8561,9 @@ function autoVerifyMaths() {
   const T = sum(r => r.bucket !== 'Tc'), T1 = sum(r => r.bucket === 'T1'), T2 = sum(r => r.bucket === 'T2'), T3 = sum(r => r.bucket === 'T3'), T4 = sum(r => r.bucket === 'T4');
   const a = +$('imp_31a').value || 0, b = +$('imp_31b').value || 0, c = +$('imp_31c').value || 0, e = +$('imp_31e').value || 0;
   if (window._proviso) return { ok: true, skipped: true }; // E and F from an earlier month: compared in the working itself
-  const X = $('X') ? (+$('X').value || 0) : 0, F = a + b + c + e + X, E = c + e + X;
+  // Zero-rated supplies are 3.1(b), already in F and never in E; section 17(3) items are added to both, as in the working
+  const v = id => $(id) ? (+$(id).value || 0) : 0, add = v('adj_rcm') + v('adj_sec') * 0.01 + v('adj_land') + v('adj_dfs');
+  const F = a + b + c + e + add, E = c + e + add;
   const C2 = T - T1 - T2 - T3 - T4, D1 = F ? C2 * E / F : 0;
   const mine = T1 + T2 + T3 + D1, theirs = (k.T1 || 0) + (k.T2 || 0) + (k.T3 || 0) + (k.D1 || 0);
   return { ok: Math.abs(mine - theirs) < 0.05 && Math.abs(T - (k.T || 0)) < 0.05, mine, theirs, T, kT: k.T || 0 };
@@ -9856,7 +9985,7 @@ window.ITC_LINK_BAT = "@echo off\ntitle ITC Tally link\necho.\necho  ITC Tally l
       badge.textContent = 'Excel reader missing: use ASCII exports';
     }
   }
-  $('UPTO').value = new Date().toISOString().slice(0, 10);
+  $('UPTO').value = todayIso();
   buildPeriodDropdown('September 2026');
   buildMonths();
   // Every opening starts empty. Figures saved by earlier versions of this file are removed from the browser.
@@ -9868,6 +9997,7 @@ window.ITC_LINK_BAT = "@echo off\ntitle ITC Tally link\necho.\necho  ITC Tally l
   renderImporterTable();
   renderCG();
   calcAll();
+  freshSnap();
   unsavedWork = false;
 })();
 </script>

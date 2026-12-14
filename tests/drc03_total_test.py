@@ -10,7 +10,7 @@ async def main():
                 set('a', k<6?100000:300000); set('c', k<6?80000:20000); set('b',0); set('e',0);
                 const c2 = k===0?{c2a}:(k===11?{c2b}:0); set('T',c2); set('T1',0);set('T2',0);set('T3',0);set('T4',0);set('Tc',0); }}
               calcAll(); showTab(3);
-              const t=$('res2').innerText; return [t.match(/Total DRC-03 payable[^\\n]*\\n?[^\\n]*/)?.[0], t.match(/Audit Note:[^\\n]*/)?.[0].slice(0,230), t.match(/Net Annual True-Up[^\\n]*/)?.[0]]; }}""")
+              const t=$('res2').innerText; return [t.match(/Total DRC-03 payable[^\\n]*\\n?[^\\n]*/)?.[0], t.match(/Audit note:[^\\n]*/)?.[0].slice(0,230), t.match(/Net annual true-up[^\\n]*/)?.[0]]; }}""")
             print(case, r)
         print(errs); await b.close()
 asyncio.run(main())
