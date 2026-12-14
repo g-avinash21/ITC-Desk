@@ -756,7 +756,7 @@ table.dense input[type=date] { width: 124px; }
     <div>
       <label for="FY"><b>Financial year</b></label>
       <select id="FY" onchange="buildPeriodDropdown();buildMonths();calcAll();saveState();autoStepsRender()">
-        <option value="2026">FY 2026-27</option>
+        <option value="2026" selected>FY 2026-27</option>
         <option value="2025">FY 2025-26</option>
         <option value="2024">FY 2024-25</option>
         <option value="2023">FY 2023-24</option>
@@ -1665,7 +1665,7 @@ table.dense input[type=date] { width: 124px; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.28 · Last updated 14 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.29 · Last updated 14 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -2100,7 +2100,7 @@ function renderLedgerSummary() {
 const heldWhy = o => `<b>Not counted: ${o.heldN} reverse charge payment${o.heldN > 1 ? 's' : ''}, tax ₹ ${fmt(o.heldTax)}</b> (${[...new Set(o.heldDates)].slice(0, 4).join(', ')}${o.heldDates.length > 4 ? '…' : ''}). Tally's GSTR-3B leaves ${o.heldN > 1 ? 'them' : 'it'} out, so no credit. In Tally: if it is reverse charge, fill the party details on the payment; if not, remove the reverse charge mark.`;
         if (/\u0001inelig$/.test(k) && importedRows.some(r => r.inelig && r.eligFix && String(r.ledger || '').trim().toLowerCase() + '\u0001inelig' === k)) return `<tr><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill ${Object.keys(o.buckets)[0]}">${Object.keys(o.buckets)[0]}</span> <span class="hint">counted as eligible</span></td><td class="why"><b>Counted as eligible: you confirmed Tally's "Ineligible ITC" mark is a mistake.</b> The reversal here is worked out as if Tally were correct. Until the ledger and these bills are fixed in Tally, Tally's own GSTR-3B still shows ₹ ${fmt(o.tax)} in 4(B)(1): fix Tally and read the month again, or file 4(B)(1) with ITC Desk's figure. <button class="sm" onclick="eligFixList(${escA(JSON.stringify(String(o.name)))})">Download the bills to fix in Tally</button> <button class="sm" style="margin-left:4px" onclick="eligFixSet(${escA(JSON.stringify(String(o.name)))}, false)">Undo</button></td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (/\u0001inelig$/.test(k) && looksTrading(o.name)) return `<tr class="setupbad"><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill T3">T3</span> <span class="hint">as Tally has it</span></td><td class="why"><div class="setupwarn"><b>Tally setup warning: ₹ ${fmt(o.tax)} of credit may be lost.</b> This looks like a purchase ledger for goods you trade, but its bills are marked "Ineligible ITC", so Tally reverses the whole credit in GSTR-3B 4(B)(1). If these goods are sold with GST, the credit is eligible. Fix in Tally:<br>1. Alter this ledger (and its stock items, if GST is set there). In the GST rate details, set <b>Eligible for Input Tax Credit</b> to Yes, in every "Applicable From" row.<br>2. Bills already entered keep their own setting. Open GSTR-3B, drill into these vouchers, select them all and use <b>Set Effective Date</b> (bottom right of that screen) so Tally applies the corrected ledger setting to them. The downloaded list helps you tick them off.<br>Then read the month again. If the goods really are for exempt sales or personal use, leave it as it is.<div style="margin-top:8px"><button class="sm p" onclick="eligFixSet(${escA(JSON.stringify(String(o.name)))}, true)">Tally's mark is wrong: count as eligible</button> <span class="hint">Remembered for this client; Undo any time.</span> <button class="sm" onclick="eligFixList(${escA(JSON.stringify(String(o.name)))})">Download the bills to fix in Tally</button></div></div></td>${aiHas ? '<td></td>' : ''}</tr>`;
-        if (/\u0001inelig$/.test(k)) return `<tr class="notax"><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill T3">T3</span> <span class="hint">fixed</span></td><td class="why">Marked "Ineligible ITC" on the bill in Tally. Tally reverses it itself in GSTR-3B 4(B)(1), so it stays T3 and is left out of ITC Desk's journal. Nothing to do.</td>${aiHas ? '<td></td>' : ''}</tr>`;
+        if (/\u0001inelig$/.test(k)) return `<tr class="notax"><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill T3">T3</span> <span class="hint">fixed</span></td><td class="why">Marked "Ineligible ITC" on the bill in Tally. Tally reverses it itself in GSTR-3B 4(B)(1), so it stays T3 and is left out of ITC Desk's journal. If the mark is right, there is nothing more to do here; if it was put by mistake, see the note above.</td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (o.allNoTax && o.heldN === o.n) return `<tr class="notax"><td>${esc(o.name)}</td><td>${o.n}</td><td>0.00</td><td><span class="pill T3">Check</span> <span class="hint">Not counted</span></td><td class="why">${heldWhy(o)}</td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (o.allNoTax) return `<tr class="notax"><td>${esc(o.name)}</td><td>${o.n}</td><td>0.00</td><td><span class="hint">No GST on these bills</span></td><td class="why"><b>No input tax credit, so nothing to reverse.</b> These purchases (₹ ${fmt(o.val)}) carry no GST: exempt or nil-rated goods, or goods bought from a supplier who does not charge GST. They are listed only so the purchases agree with Tally's Purchase Register. Rule 42 is worked out on credit taken, so they do not change the reversal. If GST was in fact charged on any of these bills, the tax ledger is missing from the voucher in Tally: correct the voucher there.</td>${aiHas ? '<td></td>' : ''}</tr>`;
         return `<tr><td>${esc(o.name)}${lvlBadge(o.lvl)}</td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><select onchange="setLedgerBucket(${i}, this.value)" style="min-width:210px">${cur ? '' : '<option value="" selected disabled>Mixed (see why)</option>'}${opts.map(([v, t]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td class="why">${coachOn() ? `<button class="sm coachbtn" onclick="coachOpen(${i})" title="Answer a few questions: bucket and reverse charge, with the reason">Coach</button>` : ''}${!cur && o.bt ? `<div class="dnwhy">${(() => { const tl = Object.values(o.bt).reduce((x, v) => x + v.tally, 0), tlT = (o.bt.T3 || { t: 0 }).t, other = Object.entries(o.bt).filter(([b]) => b !== 'T3' || !tl);
@@ -2248,14 +2248,15 @@ function ledDatedText(name, h, dates) {
   const segOn = d => { let k = -1; seg.forEach((s, j) => { if (s.f <= d) k = j; }); return k; };
   const used = [...new Set(dates.map(d => segOn(String(d).replace(/\D/g, ''))))].filter(k => k >= 0).sort((a, b) => a - b);
   const bad = used.filter(k => seg[k].i);
-  if (!bad.length) return head + (used.length ? ` This period's bills fall under the ${dmyOf(seg[used[used.length - 1]].f)} entry, so Tally counts them as eligible.` : '');
+  // No bill of this period falls under an Ineligible entry: an old change does not touch this return, so no note
+  if (!bad.length) return '';
   const X = seg[bad[bad.length - 1]], nx = seg[bad[bad.length - 1] + 1];
   const dayBefore = f => { const t = new Date(Date.UTC(+f.slice(0, 4), +f.slice(4, 6) - 1, +f.slice(6, 8)) - 864e5); return t.toISOString().slice(0, 10); };
   let t = head + ` Bills from ${dmyOf(X.f)}${nx ? ' to ' + dmyOf(dayBefore(nx.f)) : ''} are reversed by Tally in 4(B)(1).`;
   // TallyPrime 6.2: the ledger's More Details list > GST Rate & Related Details (History) shows every dated row, with the
   // column "Eligible for Input Tax Credit"
   if (X.g) t += ` If the ${dmyOf(X.f)} change was a mistake: the setting comes from the company or group, so correct it in the company's or the group's GST details, and Read from Tally again.`;
-  else t += ` If the ${dmyOf(X.f)} change was a mistake: in Tally, alter the ledger, open More Details and open GST Rate & Related Details (History); on the row dated ${dmyOf(X.f)}, set Eligible for Input Tax Credit to Yes; Ctrl+A to save. Saved bills follow the ledger; Read from Tally again.`;
+  else t += ` If the ${dmyOf(X.f)} change was a mistake: in Tally, alter the ledger, open More Details and open GST Rate & Related Details (History); on the row dated ${dmyOf(X.f)}, set Eligible for Input Tax Credit to Yes; Ctrl+A to save. Bills already saved keep the mark they were saved with: alter each bill dated on or after ${dmyOf(X.f)} on this ledger, select the ledger again on that line and save (Ctrl+A), or enter the bill again; then Read from Tally again.`;
   return t;
 }
 function setupNotes(rows) {
@@ -2394,7 +2395,7 @@ function judgeBuckets() {
     const auto = rs.every(r => (r.how || 'auto') === 'auto');
     if (!auto && rs[0].how === 't4a3') { rs.forEach(r => { r.why = 'Reverse charge credit from GSTR-3B Table 4(A)(3), not in the purchase data. Treated as common credit; change the bucket if it serves only taxable or only exempt supplies.'; r.check = true; }); return; }
     if (!auto && rs[0].how === 't4a') { rs.forEach(r => { r.why = 'Table 4(A) as a total, not split by ledger, so all of it is treated as common credit (the ceiling). Drop the purchase register to split it.'; r.check = true; }); return; }
-    if (rs.every(r => Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0) + (r.cess || 0)) < 0.005)) { rs.forEach(r => { r.check = false; r.why = 'No GST on these bills, so no credit and nothing to reverse.'; if (r.how === 'memory') r.how = 'auto'; }); return; }
+    if (rs.every(r => Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0) + (r.cess || 0)) < 0.005)) { rs.forEach(r => { r.check = false; r.why = NOT_SUPPLY_LINE.test(String(r.ledger || '')) ? 'Round off, discount or short/excess: it only adjusts the bill total and is not a supply, so it carries no GST and there is nothing to reverse.' : 'No GST on these bills, so no credit and nothing to reverse.'; if (r.how === 'memory') r.how = 'auto'; }); return; }
     if (rs.every(r => r.how === 'tally')) { rs.forEach(r => { r.bucket = 'T3'; r.why = INELIG_WHY; r.check = false; }); return; }
     // The automatic judgement is always worked out, so a remembered or manual choice can be compared with it
     const res = (() => {
@@ -2525,6 +2526,19 @@ const SHORT_MONTHS = ['apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'd
 const CAL_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 // Dates are shown as dd-mm-yyyy everywhere; inside the tool they are kept as yyyy-mm-dd
 // Today's date on this PC as yyyy-mm-dd (toISOString gives the UTC date, a day behind in India before 5:30 a.m.)
+// The financial year list follows today's date: the current FY is at the top and selected by default, and the next one
+// (for example FY 2027-28) appears by itself on 1 April. Older years stay; a year read from files or a backup is added if missing.
+// Bill lines that only adjust the total and are never a supply: round off (also spelt "round of", "rounding off", "R/O"),
+// discount, short and excess, kasar. They get no share of the bill's GST.
+const NOT_SUPPLY_LINE = /\bround(ed|ing)?[\s-]*of{1,2}\b|\bround[\s-]*off?\b|^\s*r\s*[\/.]\s*o\.?\s*$|\bdiscount|short\s*(&|and)?\s*excess|\bkasar\b/i;
+function fyCurrent() { const d = new Date(); return d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; }
+function fyFill() {
+  const sel = $('FY'); if (!sel) return;
+  const cur = fyCurrent(), have = new Set(Array.from(sel.options).map(o => +o.value));
+  for (let y = cur; y > 2026; y--) if (!have.has(y)) { const o = document.createElement('option'); o.value = y; o.textContent = `FY ${y}-${String(y + 1).slice(2)}`; sel.prepend(o); }
+  const opts = Array.from(sel.options).sort((a, b) => +b.value - +a.value); opts.forEach(o => sel.appendChild(o));
+  sel.value = String(Math.max(2026, Math.min(cur, Math.max(...opts.map(o => +o.value)))));
+}
 function todayIso() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function fmtDate(v) {
   if (v === null || v === undefined || v === '') return '';
@@ -4970,7 +4984,7 @@ function parseTallyXML(xmlText, fileName) {
         if (tax && /igst|integrated\s*tax/.test(low)) igst += amt;
         else if (tax && /cgst|central\s*tax/.test(low)) cgst += amt;
         else if (tax && /sgst|utgst|state\s*(\/\s*ut\s*)?tax|\but\s*tax/.test(low)) sgst += amt;
-        else if (lName !== party && !expLedger && !/round(ing)?\s*-?\s*off/.test(low)) {
+        else if (lName !== party && !expLedger && !NOT_SUPPLY_LINE.test(low)) {
           expLedger = lName;
           taxable += amt;
         }
@@ -9009,8 +9023,9 @@ function autoPurchaseRows(V, L, base) {
     // Share the bill's tax between its lines by the tax each line carries (value × its GST rate), so an exempt line
     // gets none and a 5% and an 18% line on one bill get their own tax. Only when a rate is unknown is the share by value.
     // A line that is never a supply carries no GST: TCS or TDS collected on the bill (income tax), APMC market fee.
-    // Such a line gets no share of the bill's GST, which stays with the goods or services on the bill.
-    const isNog = exp.map(l => { const f = info(l.led); return (!f.head && /duties/.test(f.prim || '')) || /\bt\.?\s*[cd]\.?\s*s\b|\bapmc\b|market\s*(fee|cess)|\bmandi\b|\brmc\b/i.test(l.led); });
+    // Such a line gets no share of the bill's GST, which stays with the goods or services on the bill. So do round-off,
+    // discount and short/excess lines: they only adjust the bill's total and are not a supply of anything.
+    const isNog = exp.map(l => { const f = info(l.led); return (!f.head && /duties/.test(f.prim || '')) || /\bt\.?\s*[cd]\.?\s*s\b|\bapmc\b|market\s*(fee|cess)|\bmandi\b|\brmc\b/i.test(l.led) || NOT_SUPPLY_LINE.test(l.led); });
     const live = exp.map((_, k) => !(isNog[k] && isNog.some(x => !x))), nLive = live.filter(Boolean).length;
     const rts = exp.map(lineRate), known = nLive > 1 && rts.every((r, k) => !live[k] || r != null) && rts.some((r, k) => live[k] && r > 0);
     const wt = exp.map((l, k) => live[k] ? Math.abs(l.amt) * (known ? rts[k] : 1) : 0);
@@ -10156,7 +10171,8 @@ window.ITC_LINK_BAT = "@echo off\ntitle ITC Tally link\necho.\necho  ITC Tally l
     }
   }
   $('UPTO').value = todayIso();
-  buildPeriodDropdown('September 2026');
+  fyFill();
+  buildPeriodDropdown($('FY').value === '2026' ? 'September 2026' : undefined);
   buildMonths();
   // Every opening starts empty. Figures saved by earlier versions of this file are removed from the browser.
   try { localStorage.removeItem('r42_master_v2'); } catch (e) {}
