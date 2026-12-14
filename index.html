@@ -2215,7 +2215,7 @@ function revSplit(c) {
   if (Math.abs(c.D2 || 0) >= 0.005) extra.push(`5% non-business share (D2): ₹ ${fmt(c.D2)}`);
   const line = `Rule 42/43 (exempt share): ₹ ${fmt(x)} · Blocked or non-business (T1 + T3): ₹ ${fmt(y)}, of which marked Ineligible in Tally (Tally reverses it itself, no journal): ₹ ${fmt(z)}` + (extra.length ? ' · ' + extra.map(s => s[0].toUpperCase() + s.slice(1)).join(' · ') : '');
   const e0 = (c.E || 0) < 0.005 && (c.F || 0) > 0 && x < 0.005 && Math.abs(c.T2 || 0) < 0.005;
-  return { x, y, z, line, e0, e0Text: e0 ? 'No exempt or non-GST sales this period, so the Rule 42 and Rule 43 reversal is ₹0 (Rule 42(1)(i), Rule 43(1)(g)). Any amount above is blocked or non-business credit.' : '' };
+  return { x, y, z, line, e0, e0Text: e0 ? 'No exempt or non-GST sales this period, so the Rule 42 and Rule 43 reversal is ₹0 (Rule 42(1)(i), Rule 43(1)(g)). Credit is still reversed only where the law requires it, whatever the sales: blocked credit under section 17(5) (T3); credit used for non-business purposes (T1, section 17(1)); goods lost, stolen, destroyed, written off or given as free samples (section 17(5)(h)); supplier not paid within 180 days (Rule 37); supplier has not filed GSTR-3B for that period by 30 September of the next year (Rule 37A). Any amount shown here comes from these, not from Rule 42.' : '' };
 }
 
 // ---------- Tally setup notes, per ledger (text only; no figure changes) ----------
@@ -5913,6 +5913,7 @@ function calc1() {
   $('res1').innerHTML = `
     <div class="hero">
       <div>
+        ${(() => { const sp = blocked ? null : revSplit({ T, T1, T2, T3, E, F, D1, D2, Te, Tie, isBank, blocked }); return sp && sp.e0 ? `<div class="hint" id="revE0" style="margin:0 0 8px;padding:8px 10px;border-left:3px solid var(--ink);color:var(--ink)"><b>${sp.e0Text}</b></div>` : ''; })()}
         <div class="hero-label">Reversal to report in GSTR-3B Table 4(B)(1)</div>
         <div class="big">${blocked ? '<span style="color:var(--bad)">Not worked out</span>' : '₹ ' + fmt(rev4B1)}</div>
         <div class="hint" style="margin-top:4px">
@@ -5920,7 +5921,7 @@ function calc1() {
             ? `Includes <b>₹ ${fmt(hardIneligible)}</b> not taken at all (T1 + T3) + <b>₹ ${fmt(bankRev)}</b> being 50% of the remaining credit (Sec 17(4) / Rule 38)`
             : `Includes <b>₹ ${fmt(hardIneligible)}</b> not available (T1 + T2 + T3) + <b>₹ ${fmt(D1 + D2)}</b> Rule 42 (D1 + D2) + <b>₹ ${fmt(Te)}</b> Rule 43 (Te)${Tie ? ` + <b>₹ ${fmt(Tie)}</b> Rule 43 change of use (Tie)` : ''}`}
         </div>
-        ${(() => { const sp = blocked ? null : revSplit({ T, T1, T2, T3, E, F, D1, D2, Te, Tie, isBank, blocked }); return sp ? `<div class="hint" id="revSplit" style="margin-top:4px">${sp.line}</div>${sp.e0 ? `<div class="hint" id="revE0" style="margin-top:4px;color:var(--ink)"><b>${sp.e0Text}</b></div>` : ''}` : ''; })()}
+        ${(() => { const sp = blocked ? null : revSplit({ T, T1, T2, T3, E, F, D1, D2, Te, Tie, isBank, blocked }); return sp ? `<div class="hint" id="revSplit" style="margin-top:4px">${sp.line}</div>` : ''; })()}
       </div>
       <div class="row no-print">
         <button class="p" onclick="copyText('res1', true)" ${blocked ? 'disabled' : ''}>Copy summary</button>
