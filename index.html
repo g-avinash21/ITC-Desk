@@ -1334,7 +1334,7 @@ table.dense input[type=date] { width: 124px; }
         </div>
       </div>
       <p class="hint" style="margin-bottom:10px">Built from the Single period figures, the capital goods register and the 180-day tracker below. In TallyPrime use <b>Vouchers &gt; F7 Journal &gt; Alt+J (Stat Adjustment)</b>, or import the XML through <b>Alt+O &gt; Import &gt; Transactions</b>.</p>
-      <p class="hint" style="margin:0 0 10px">Check before importing: every ledger name and the GST registration must exist in Tally exactly as typed here. After importing, open GSTR-3B for the month: the amount should be in Table 4(B)(1), and nothing under Uncertain Transactions. If the journal is there asking <b>Type of Supply</b>, choose <b>Goods</b> (it only labels the reversal ledger; amounts do not change).</p>
+      <p class="hint" style="margin:0 0 10px">Check before importing: every ledger name and the GST registration must exist in Tally exactly as typed here. After importing, open GSTR-3B for the month: the amount should be in Table 4(B)(1), and nothing under Uncertain Transactions. The XML and Push to Tally already mark the journal's type as <b>Goods</b>, so Tally should not ask for it. If a journal entered by hand is there asking <b>Type of Supply</b>, accept it as <b>Goods</b> (it only labels the reversal; amounts do not change).</p>
       <div id="tpNote" class="hint no-print" role="status" style="margin:0 0 10px"></div>
       <div id="tallyVoucherText"></div>
     </div>
@@ -6709,6 +6709,7 @@ function tallyVchXml(v, ctx, tag) {
       <TAXADJUSTMENT>Reversal of Input Tax Credit</TAXADJUSTMENT>
       <STATPAYMENTTYPE>GST</STATPAYMENTTYPE>
       <GSTADDITIONALDETAILS>${escX(v.add)}</GSTADDITIONALDETAILS>
+      <GSTITCDOCUMENTTYPE>Goods</GSTITCDOCUMENTTYPE>
       <PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW>
       <ALLLEDGERENTRIES.LIST>
        <LEDGERNAME>${escX(v.drName)}</LEDGERNAME>
