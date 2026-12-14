@@ -1665,7 +1665,7 @@ table.dense input[type=date] { width: 124px; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.27 · Last updated 14 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.28 · Last updated 14 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -2215,7 +2215,14 @@ function revSplit(c) {
   if (Math.abs(c.D2 || 0) >= 0.005) extra.push(`5% non-business share (D2): ₹ ${fmt(c.D2)}`);
   const line = `Rule 42/43 (exempt share): ₹ ${fmt(x)} · Blocked or non-business (T1 + T3): ₹ ${fmt(y)}, of which marked Ineligible in Tally (Tally reverses it itself, no journal): ₹ ${fmt(z)}` + (extra.length ? ' · ' + extra.map(s => s[0].toUpperCase() + s.slice(1)).join(' · ') : '');
   const e0 = (c.E || 0) < 0.005 && (c.F || 0) > 0 && x < 0.005 && Math.abs(c.T2 || 0) < 0.005;
-  return { x, y, z, line, e0, e0Text: e0 ? 'No exempt or non-GST sales this period, so the Rule 42 and Rule 43 reversal is ₹0 (Rule 42(1)(i), Rule 43(1)(g)). Credit is still reversed only where the law requires it, whatever the sales: blocked credit under section 17(5) (T3); credit used for non-business purposes (T1, section 17(1)); goods lost, stolen, destroyed, written off or given as free samples (section 17(5)(h)); supplier not paid within 180 days (Rule 37); supplier has not filed GSTR-3B for that period by 30 September of the next year (Rule 37A). Any amount shown here comes from these, not from Rule 42.' : '' };
+  const d2 = c.D2 || 0, rest = y + d2;
+  const e0Text = !e0 ? '' : rest < 0.005
+    ? 'No exempt or non-GST sales this period: nothing to reverse under Rule 42 or Rule 43 (Rule 42(1)(i), Rule 43(1)(g)), and no blocked or non-business credit. The reversal is ₹ 0.00.'
+    : `No exempt or non-GST sales this period, so nothing is reversed under Rule 42 or Rule 43 (Rule 42(1)(i), Rule 43(1)(g)), and the reversal should normally be ₹ 0.00. `
+      + `Here it is ₹ ${fmt(rest)}, which is unusual: it is not a Rule 42 reversal but comes from `
+      + [y >= 0.005 ? `credit blocked under section 17(5) or used for non-business purposes under section 17(1) (T1 + T3: ₹ ${fmt(y)})` : '', d2 >= 0.005 ? `the 5% non-business share of common credit, Rule 42(1)(j) (D2: ₹ ${fmt(d2)})` : ''].filter(Boolean).join('; ') + '. '
+      + (z >= 0.005 ? `₹ ${fmt(z)} of it is on bills marked Ineligible ITC in Tally, so Tally's own GSTR-3B already shows it in Table 4(B)(1) and no journal is needed. If a bill was marked Ineligible by mistake, correct the ledger in Tally (see the Review tab) and read the period again; the figure then drops.` : 'Check these bills on the Review tab before filing.');
+  return { x, y, z, line, e0, e0Text };
 }
 
 // ---------- Tally setup notes, per ledger (text only; no figure changes) ----------

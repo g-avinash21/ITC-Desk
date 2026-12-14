@@ -84,7 +84,7 @@ async def edition(b, html):
     ok('Sales 18%' not in r['notes'], f'{tag}: sales ledger history ignored')
     ok('Loading Charges (RCM): eligible from 01-04-2025' in r['notes'] and 'Loading Charges (RCM): reverse charge. Check that' in r['notes'], f'{tag}: Tally setup note')
     ok('Rule 42/43 (exempt share): ₹ 0.00 · Blocked or non-business (T1 + T3): ₹ 9,000.00, of which marked Ineligible in Tally (Tally reverses it itself, no journal): ₹ 9,000.00' in r['split'], f'{tag}: split line {r["split"]}')
-    ok('No exempt or non-GST sales this period, so the Rule 42 and Rule 43 reversal is ₹0 (Rule 42(1)(i), Rule 43(1)(g))' in r['e0'], f'{tag}: E=0 line')
+    ok('No exempt or non-GST sales this period, so nothing is reversed under Rule 42 or Rule 43 (Rule 42(1)(i), Rule 43(1)(g))' in r['e0'] and 'Here it is ₹ 9,000.00, which is unusual' in r['e0'] and 'marked Ineligible ITC in Tally' in r['e0'], f'{tag}: E=0 line')
     # Excel: Working split line, Ledgers Check text
     async with pg.expect_download() as d: await pg.evaluate("exportExcel()")
     x = await d.value; wb = openpyxl.load_workbook(io.BytesIO(open(await x.path(), 'rb').read()))
