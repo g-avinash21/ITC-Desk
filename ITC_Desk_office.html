@@ -6690,9 +6690,9 @@ function renderR37Table() {
         <td><b>${fmt(m.unpaid)}</b></td>
         <td style="color:${m.isOver180 && m.unpaid > 0 ? 'var(--bad)' : 'var(--ink)'};font-weight:700">${m.ageDays}d ${m.isOver180 ? `<span class="hint">(+${m.overdueDays}d &gt;180)</span>` : ''}</td>
         <td>
-          <select onchange="r37Bills[${i}].statusOverride=(this.value==='reclaim'?'reclaim':'auto');renderR37Table();saveState()" style="min-width:140px;font-size:12px">
-            <option value="auto" ${b.statusOverride !== 'reclaim' ? 'selected' : ''}>Auto (${m.status === 'overdue' ? 'reverse 4(B)(2)' : m.status === 'paid' ? 'fully paid' : 'within 180 days'})</option>
-            <option value="reclaim" ${b.statusOverride === 'reclaim' ? 'selected' : ''}>Paid after reversal (reclaim 4(D)(1))</option>
+          <select onchange="r37Bills[${i}].statusOverride=(this.value==='reclaim'?'reclaim':'auto');renderR37Table();saveState()" style="min-width:140px;font-size:12px" title="Auto: worked out from the invoice date and payments. Paid: reclaim, when the supplier was paid after the credit was reversed (Table 4(D)(1))." aria-label="Rule 37 status">
+            <option value="auto" ${b.statusOverride !== 'reclaim' ? 'selected' : ''}>Auto: ${m.status === 'overdue' ? 'reverse' : m.status === 'paid' ? 'paid' : 'not yet due'}</option>
+            <option value="reclaim" ${b.statusOverride === 'reclaim' ? 'selected' : ''}>Paid: reclaim</option>
           </select>
           <div style="margin-top:3px">${badgeHtml}</div>
         </td>
