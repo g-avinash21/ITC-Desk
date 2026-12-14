@@ -1290,7 +1290,7 @@ table.dense input[type=date] { width: 124px; }
         <table id="mt"></table>
       </div>
       <p class="hint" style="margin-top:8px">
-        <b>From GSTR-3B:</b> E = 3.1(c) nil-rated and exempt + 3.1(e) non-GST. F = 3.1(a) taxable + 3.1(b) zero-rated + 3.1(c) + 3.1(e). Inward RCM in 3.1(d) is an inward supply and is excluded from outward turnover F. Leave out of E and F any excise duty or VAT in the value of alcohol or petroleum sales (Explanation to Rule 42(1)(i)), and, from 01-10-2023, Schedule III items other than sale of land or a completed building (Explanation to section 17(3), Finance Act 2023). <b>Tc pool</b> = total ITC of all common capital goods still within their 60 months in that month (not only that month's purchases).
+        <b>From GSTR-3B:</b> E = 3.1(c) nil-rated and exempt + 3.1(e) non-GST. F = 3.1(a) taxable + 3.1(b) zero-rated + 3.1(c) + 3.1(e). Inward RCM in 3.1(d) is an inward supply and is excluded from outward turnover F. Leave out of E and F any excise duty or VAT in the value of alcohol or petroleum sales (Explanation to Rule 42(1)(i)), and, from 01-10-2023, Schedule III items other than sale of land or a completed building (Explanation to section 17(3), Finance Act, 2023). <b>Tc pool</b> = total ITC of all common capital goods still within their 60 months in that month (not only that month's purchases).
       </p>
     </div>
 
@@ -1574,7 +1574,7 @@ table.dense input[type=date] { width: 124px; }
         <span>Review checklist before filing</span>
       </div>
       <div id="checklistBox">
-        <div class="sw"><input type="checkbox" id="chk1" onchange="saveState()"><label for="chk1"><b>1. GSTR-2B reconciliation first (section 16(2)(aa)):</b> Ensure total ITC pool (T and Tc) includes only invoices reflected in GSTR-2B for the period; move missing invoices to "ITC to be Claimed (Rollover)" current asset ledger.</label></div>
+        <div class="sw"><input type="checkbox" id="chk1" onchange="saveState()"><label for="chk1"><b>1. GSTR-2B reconciliation first (section 16(2)(aa)):</b> Ensure total ITC pool (T and Tc) includes only invoices reflected in GSTR-2B for the period (Rule 36(4)). A bill not yet in GSTR-2B is not claimed and not reversed: in Tally, move its GST Return Effective Date to the month whose GSTR-2B shows it, and claim it there in Table 4(A)(5), within section 16(4).</label></div>
         <div class="sw"><input type="checkbox" id="chk2" onchange="saveState()"><label for="chk2"><b>2. Three-bucket ledger segregation:</b> Maintain distinct accounting buckets for (a) Exclusive Taxable ITC (T4), (b) Exclusive Exempt/Blocked ITC (T1, T2, T3), and (c) Common Overhead ITC (C2).</label></div>
         <div class="sw"><input type="checkbox" id="chk3" onchange="saveState()"><label for="chk3"><b>3. Export and SEZ supplies (zero-rated):</b> Verify that exports under LUT/IGST are included in Total Turnover (F) and excluded from Exempt Turnover (E).</label></div>
         <div class="sw"><input type="checkbox" id="chk4" onchange="saveState()"><label for="chk4"><b>4. Explanation 1 exclusions applied:</b> Confirm Bank FD/Loan interest (for non-banks) and Duty Credit Scrips (RoDTEP/MEIS) are excluded from Exempt Turnover (E).</label></div>
@@ -2001,7 +2001,7 @@ function renderImporterTable() {
       <td colspan="11">
         <div class="bsum">
           ${[['C2', 'Common credit'], ['T4', 'Taxable only'], ['T2', 'Exempt only'], ['T3', 'Blocked 17(5)'], ['T1', 'Non-business'], ['Tc', 'Capital goods']].map(([b, t]) => `<div class="bsum-i"><span class="pill ${b}">${b}</span><span class="bsum-t">${t}</span><b>₹ ${fmt(bucketTotals[b] || 0)}</b></div>`).join('')}
-          ${bucketTotals.Rollover > 0 ? `<div class="bsum-i"><span class="pill" style="background:var(--bg);color:var(--mut)">2B</span><span class="bsum-t" title="Not in GSTR-2B yet: carried forward">Not in 2B yet</span><b>₹ ${fmt(bucketTotals.Rollover)}</b></div>` : ''}
+          ${bucketTotals.Rollover > 0 ? `<div class="bsum-i"><span class="pill" style="background:var(--bg);color:var(--mut)">2B</span><span class="bsum-t" title="Not in GSTR-2B yet: not claimed this month; claim it in the month it shows in GSTR-2B">Not in 2B yet</span><b>₹ ${fmt(bucketTotals.Rollover)}</b></div>` : ''}
         </div>
       </td>
     </tr>
@@ -6346,8 +6346,8 @@ function renderTallyVoucher(d) {
   const rule42_43_exp = d.D1 + d.D2 + d.Te;
   const blocked_exp = d.T1 + d.T2 + d.T3;
 
-  // Calculate temporary reversals (2B Rollover from Tab 0 + Rule 37 >180 days from Tab 4B)
-  const rollover2B = importedRows.filter(r => r.in2B === false && !r.barred).reduce((s, r) => s + (r.igst || 0) + (r.cgst || 0) + (r.sgst || 0), 0);
+  // Bills not in GSTR-2B: no credit is taken on them this month (section 16(2)(aa), Rule 36(4)), so nothing is reversed
+  const notIn2B = importedRows.filter(r => r.in2B === false && !r.barred), notIn2BTax = notIn2B.reduce((s, r) => s + (r.igst || 0) + (r.cgst || 0) + (r.sgst || 0) + (r.cess || 0), 0);
   const r37Totals = getR37Totals();
 
   const tlMode = tlGet().mode || 'rate';
@@ -6406,17 +6406,23 @@ function renderTallyVoucher(d) {
     </div>`).join('') + `<p class="hint" style="margin-top:8px">${V.length} voucher${V.length > 1 ? 's' : ''}, together ₹ ${fmt(V.reduce((a, v) => a + v.total, 0))}${al.tot >= 0.01 ? `, plus ₹ ${fmt(al.tot)} already in Tally, equal to the required Table 4(B)(1) of ₹ ${fmt(need)}` : ', equal to Table 4(B)(1)'}.${(() => { const m = [...new Set(V.flatMap(v => [v.drName].concat(v.lines.map(l => l.name))).filter(notIn))]; return m.length ? ` <b style="color:var(--bad)">Not in Tally: ${m.map(escA).join(', ')}. Create ${m.length > 1 ? 'these ledgers' : 'this ledger'} in Tally, or type the name Tally uses, before importing.</b>` : ''; })()}${V.some(v => v.lines.some(l => l.taxable === null && !l.roundoff)) ? ' <b style="color:var(--bad)">Type the missing rates: without them Tally lists the voucher under Uncertain Transactions.</b>' : ''}${gst ? '' : ' <b style="color:var(--bad)">Type the client\'s GSTIN above: the voucher needs it.</b>'}</p>`
     : `<div class="alert warn">${d.isBank ? 'Rule 38 (banks): pass the journal by hand with Alt+J and the nature your Tally lists for it; ITC Desk does not write this voucher.' : 'The tax-wise split is not known, so the Tally voucher cannot be written. Import the bills, or tick "Enter IGST, CGST and SGST separately" under Single period.'} Reversal for Table 4(B)(1): <b>₹ ${fmt(d.rev4B1)}</b>.</div>`;
   const dl = Array.isArray(known) && known.length ? `<datalist id="tlKnownList">${known.map(n => `<option value="${escA(n)}">`).join('')}</datalist>` : '';
-  $('tallyVoucherText').innerHTML = dl + tlBar + vHtml + `
+  const n2bHtml = notIn2B.length && Math.abs(notIn2BTax) >= 0.005 ? `
+    <div class="alert warn" style="margin-top:14px"><b>Bills not in GSTR-2B for ${escA(period)}: ${notIn2B.length} bill${notIn2B.length > 1 ? 's' : ''}, ITC ₹ ${fmt(notIn2BTax)}. Not claimed this month, and not a reversal.</b>
+      <div style="margin-top:4px">Credit on a bill may be taken only when it shows in the client's GSTR-2B (section 16(2)(aa), Rule 36(4)), and GSTR-3B Table 4(A) is filled from GSTR-2B (Circular 170/02/2022-GST, paras 4.1 and 4.3). So this ITC is left out of T and of Table 4(A). It does not go in Table 4(B)(2), and not in 4(D)(2) either: 4(D)(2) is only for credit lost under section 16(4) or the place of supply rule.</div>
+      <div style="margin-top:4px"><b>In TallyPrime:</b> keep these bills out of this month's GSTR-3B, with no journal. In the GSTR-2B reconciliation, select each bill (status Available Only in Books) and use <b>Set Effective Date (Alt+L)</b> to change its <b>GST Return Effective Date</b> to the month whose GSTR-2B shows it. Tally then counts its credit in that month's Table 4(A)(5). Claim it by 30 November after the end of the bill's financial year (section 16(4)).</div>
+      <div style="margin-top:4px"><b>Return already filed with this credit in Table 4(A)?</b> Then it was taken too early: reverse it in Table 4(B)(2) (Tally: Reversal of Input Tax Credit, Others; Circular 170/02/2022-GST, para 4.3), with interest under section 50(3) if the credit was used, and take it back in Table 4(A)(5) and 4(D)(1) in the month it shows in GSTR-2B.</div>
+    </div>` : '';
+  $('tallyVoucherText').innerHTML = dl + tlBar + vHtml + n2bHtml + (r37Totals.revTotal >= 0.005 || r37Totals.reclaimTotal >= 0.005 ? `
     <div class="tally-screen" style="margin-top:14px">
       <div class="tally-hdr">
-        <span>Voucher ${V && V.length ? V.length + 1 : 1}: temporary reversal and re-claim, Tables 4(B)(2) and 4(D)(1)</span>
-        <span>Rule 37 and invoices not yet in GSTR-2B</span>
+        <span>Voucher ${V && V.length ? V.length + 1 : 1}: Rule 37, temporary reversal and re-claim, Tables 4(B)(2) and 4(D)(1)</span>
+        <span>Supplier bills unpaid after 180 days</span>
       </div>
       <div class="tally-meta">
-        <div><b>Nature of Adjustment</b>Reversal of Input Tax Credit (Temporary)</div>
-        <div><b>Additional Details</b>Non-Payment to Supplier (180 Days) / 2B Pending</div>
-        <div><b>Ledger Group</b>Current Assets (Suspense / Reclaimable Pool)</div>
-        <div><b>Why Not P&amp;L?</b>Retains asset balance for future reclaim u/s 16(2)</div>
+        <div><b>Nature of Adjustment</b>Reversal of Input Tax Credit</div>
+        <div><b>Additional Details</b>Non-payment to the Supplier – Rule 37(2)</div>
+        <div><b>Ledger Group</b>Current Assets (credit to be taken back)</div>
+        <div><b>Why not an expense?</b>The credit comes back when the supplier is paid (Rule 37(2))</div>
       </div>
       <div class="scroll">
         <table class="tally-tbl">
@@ -6436,25 +6442,18 @@ function renderTallyVoucher(d) {
               <td>—</td>
             </tr>
             <tr>
-              <td><span class="pill C2">Dr</span></td>
-              <td><b>ITC to be Claimed (GSTR-2B Rollover) A/c</b> <span class="hint">(Under: Current Assets — invoices not yet in GSTR-2B, from Import)</span></td>
-              <td><b>${fmt(rollover2B)}</b></td>
-              <td>—</td>
-            </tr>
-            <tr>
               <td><span class="pill T4">Cr</span></td>
-              <td style="padding-left:28px"><b>To Input IGST / CGST / SGST Ledgers</b> <span class="hint">(Reduces current month claim; reverse this entry in the month supplier is paid / files GSTR-1)</span></td>
+              <td style="padding-left:28px"><b>To Input IGST / CGST / SGST Ledgers</b> <span class="hint">(Reverse this entry in the month the supplier is paid)</span></td>
               <td>—</td>
-              <td><b>${fmt(r37Totals.revTotal + rollover2B)}</b></td>
+              <td><b>${fmt(r37Totals.revTotal)}</b></td>
             </tr>
           </tbody>
         </table>
       </div>
       <div class="tally-narration">
-        <b>Reclaim Entry in Month of Payment (Alt+J &gt; Increase of Input Tax Credit &gt; Reclaim of Reversal):</b> Debit <b>Input IGST/CGST/SGST A/c</b> and Credit <b>GST ITC Reversal &amp; Reclaim A/c</b> (Current Assets) by <b>₹ ${fmt(r37Totals.reclaimTotal)}</b> (reported in GSTR-3B Table 4(A)(5) and Table 4(D)(1)).
+        <b>Re-claim in the month of payment (Alt+J, Increase of Input Tax Credit):</b> Debit <b>Input IGST/CGST/SGST A/c</b> and Credit <b>GST ITC Reversal &amp; Reclaim A/c</b> (Current Assets) by <b>₹ ${fmt(r37Totals.reclaimTotal)}</b> (reported in GSTR-3B Table 4(A)(5) and Table 4(D)(1); Rule 37(2), Circular 170/02/2022-GST).
       </div>
-    </div>
-  `;
+    </div>` : '');
 }
 
 function copyTallyVoucherPlain() {

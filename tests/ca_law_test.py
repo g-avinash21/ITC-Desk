@@ -21,7 +21,7 @@ async def main():
         ok('Explanation 3 to Rule 43 (Notification 38/2023-CT, from 01-10-2023)' in s, n + ': duty-free shop hint not cited to Explanation 3')
         ok('Expl. 1 (w.e.f. 01.10.2023)' not in s, n + ': old duty-free citation left')
         ok(s.count("c.F, '3.1(a) + (b) + (c) + (e) + section 17(3) items'") == 2, n + ': report label for F leaves out the section 17(3) items that F includes')
-        ok('Explanation to section 17(3), Finance Act 2023' in s, n + ': E and F note on Schedule III items missing')
+        ok('Explanation to section 17(3), Finance Act, 2023' in s, n + ': E and F note on Schedule III items missing')
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
