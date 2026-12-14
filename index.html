@@ -1177,7 +1177,7 @@ table.dense input[type=date] { width: 124px; }
         </div>
       </div>
       <p class="hint" style="margin-bottom:10px">
-        Under <b>Rule 43</b>, each common capital good has a deemed useful life of <b>60 months (5 years)</b> from its invoice date. Full ITC (<b>A</b>) is credited upfront in the month of purchase, and <b>Tm = Tc ÷ 60</b> is apportioned monthly using <b>Te = Tm × (E ÷ F)</b>. Also handles a change of use under <b>Rule 43(1)(c)/(d) and the proviso</b>: exempt → common (5% per quarter), or taxable → common.
+        Under <b>Rule 43</b>, each common capital good has a deemed useful life of <b>60 months (5 years)</b> from its invoice date. Full ITC (<b>A</b>) is credited upfront in the month of purchase (or, after a change of use, in the month it starts common use), and <b>Tm = Tc ÷ 60</b> is apportioned monthly using <b>Te = Tm × (E ÷ F)</b>. Also handles a change of use: exempt → common (proviso to <b>Rule 43(1)(c)</b>: Tie of 5 percentage points per quarter or part), or taxable → common (proviso to <b>Rule 43(1)(d)</b>: no Tie).
       </p>
 
       <div class="scroll">
@@ -1192,7 +1192,7 @@ table.dense input[type=date] { width: 124px; }
               <th>Life used</th>
               <th>Months left</th>
               <th>Added to Tc (₹)</th>
-              <th>Tie, Rule 43(1)(c) (₹)</th>
+              <th>Tie, proviso to Rule 43(1)(c) (₹)</th>
               <th>Tm a month, Tc ÷ 60 (₹)</th>
               <th class="no-print"></th>
             </tr>
@@ -1320,7 +1320,7 @@ table.dense input[type=date] { width: 124px; }
         </div>
       </div>
       <p class="hint" style="margin-bottom:10px">
-        Under the <b>second proviso to section 16(2), read with Rule 37</b>, if the supplier's invoice value with GST is not paid within <b>180 days from the invoice date</b>, the proportionate ITC must be reversed in <b>GSTR-3B Table 4(B)(2)</b>. Under <b>section 50(3), read with Rule 88B</b>, interest at 18% a year applies <i>only if the wrongly availed ITC was utilised</i>. Once paid, the whole reversed ITC is reclaimed in <b>Table 4(A)(5) and 4(D)(1)</b>, without the section 16(4) time limit.
+        Under the <b>second proviso to section 16(2), read with Rule 37</b>, if the supplier's invoice value with GST is not paid within <b>180 days from the invoice date</b>, the proportionate ITC must be reversed in <b>GSTR-3B Table 4(B)(2)</b>. Under <b>section 50(3), read with Rule 88B</b>, interest at 18% a year applies <i>only if the wrongly availed ITC was utilised</i>. Once paid, the reversed ITC is reclaimed (for a part payment, in proportion to it, Rule 37(2)) in <b>Table 4(A)(5) and 4(D)(1)</b>, without the section 16(4) time limit.
       </p>
 
       <div class="grid-2" style="margin-bottom:12px">
@@ -4013,7 +4013,7 @@ function savePdfReport() {
         return [a.name || '', dmy(inv), { common: 'Common', exempt_to_common: 'Exempt to common', taxable_to_common: 'Taxable to common' }[a.mode] || a.mode || '', R(money(a.gst)), R(money(k.tcAdded)), R(money(k.tm)), R(money(k.upfrontRev || 0)), k.elapsedNote || '']; });
       body.push([B('Total'), '', '', R(money(cg.reduce((s, a) => s + (Number(a.gst) || 0), 0)), { bold: true }), R(money(cg.reduce((s, a) => s + computeSingleCG(a, ref).tcAdded, 0)), { bold: true }), R(money(cg.reduce((s, a) => s + computeSingleCG(a, ref).tm, 0)), { bold: true }), R(''), '']);
       content.push({ unbreakable: true, stack: [h2('Schedule C. Capital goods used in common, Rule 43 (₹)'), small(`Tm is the credit of the month (Tc ÷ 60); Te = Tm × E ÷ F is reversed each month. Position as at 31-03-${fy + 1}.`),
-        table([170, 52, 70, 70, 70, 60, 60, '*'], ['Asset', 'Invoice date', 'Use', R('GST paid', { bold: true }), R('Tc', { bold: true }), R('Tm a month', { bold: true }), R('Tie, Rule 43(1)(c)', { bold: true }), 'Life used'], body, { tot: true, fs: 7.2 })] });
+        table([170, 52, 70, 70, 70, 60, 60, '*'], ['Asset', 'Invoice date', 'Use', R('GST paid', { bold: true }), R('Tc', { bold: true }), R('Tm a month', { bold: true }), R('Tie, proviso to Rule 43(1)(c)', { bold: true }), 'Life used'], body, { tot: true, fs: 7.2 })] });
     }
     // 5. Schedule D: bills not counted
     const outB = bills.filter(r => r.in2B === false);
@@ -4884,7 +4884,7 @@ function clearClientWork() {
   window._aiSug = {}; if ($('ai_about')) $('ai_about').value = '';
   window._proviso = null; window._provisoErr = null;
   document.querySelectorAll('#mt input').forEach(e => e.value = '');
-  ['T', 'T1', 'T2', 'T3', 'T4', 'E', 'F', 'X', 'FD', 'Tc', 'YR', 'AR', 'DAYS', 'PD', 'AP', 'adj_rcm', 'adj_sec', 'adj_land', 'adj_dfs', 'adj_scrip', 'imp_fd'].forEach(k => { if ($(k)) $(k).value = ''; });
+  ['T', 'T1', 'T2', 'T3', 'T4', 'E', 'F', 'X', 'FD', 'Tc', 'Tsp', 'YR', 'AR', 'DAYS', 'PD', 'AP', 'adj_rcm', 'adj_sec', 'adj_land', 'adj_dfs', 'adj_scrip', 'imp_fd', 'ann_filed', 'ann_demand'].forEach(k => { if ($(k)) $(k).value = ''; });
   PARAMS.forEach(p => HEADS.forEach(h => { if ($(p + '_' + h)) $(p + '_' + h).value = ''; }));
   ['D2on', 'D2on2'].forEach(k => { if ($(k)) $(k).checked = false; });
   for (let i = 1; i <= 8; i++) if ($('chk' + i)) $('chk' + i).checked = false;
@@ -5692,6 +5692,8 @@ function calc1() {
   if (C1 < 0) msgs += `<div class="alert bad"><b>ITC Pool Error:</b> T1 + T2 + T3 (₹ ${fmt(T1 + T2 + T3)}) exceeds Total ITC T (₹ ${fmt(T)}).</div>`;
   if (C2 < 0) msgs += `<div class="alert bad"><b>Common Credit Error:</b> Exclusive Taxable ITC T4 (₹ ${fmt(T4)}) exceeds Net Credit C1 (₹ ${fmt(C1)}).</div>`;
   if (tv.sec17_3_add > 0) msgs += `<div class="alert warn"><b>Section 17(3) Active:</b> ₹ ${fmt(tv.sec17_3_add)} added to both E and F (Outward RCM: ₹ ${fmt(tv.rcm)}, 1% of Securities: ₹ ${fmt(tv.sec1pct)}, Land/Building SDV: ₹ ${fmt(tv.land)}, Duty-Free Arrival: ₹ ${fmt(tv.dfs)}).</div>`;
+  // A month whose returns (debit notes) on fully reversed credit outweigh the reversals: GSTR-3B takes no negative 4(B)(1)
+  if (!isBank && rev4B1 < -0.005) msgs += `<div class="alert warn"><b>The reversal works out below nil (₹ ${fmt(rev4B1)}): file Table 4(B)(1) as ₹ 0.</b> Debit notes on purchases whose credit was reversed in full (T1, T2 or T3) lower Table 4(A), although that credit was never kept. Take back ₹ ${fmt(-rev4B1)} as credit in Table 4(A)(5) (in Tally, a journal with Increase of Input Tax Credit), not as a negative reversal. ITC Desk writes no reversal journal for this month.</div>`;
   const efx = typeof eligFixSum === 'function' ? eligFixSum() : 0;
   if (efx > 0.005) msgs += `<div class="alert warn"><b>₹ ${fmt(efx)} marked "Ineligible ITC" in Tally is counted as eligible</b> (you confirmed the mark is a mistake). The reversal below is the correct one. Tally's own GSTR-3B still reverses this ₹ ${fmt(efx)} in 4(B)(1) until the ledger and bills are corrected in Tally: correct Tally first, or file 4(B)(1) with the figure below, not Tally's.</div>`;
   if (isBank) msgs += `<div class="alert ok"><b>Section 17(4) / Rule 38 Banking Mode Active:</b> 50% of this month's eligible credit is reversed (after removing T1, T3 and Tsp, credit from your own same-PAN registrations). Include this month's capital goods ITC in T. The E ÷ F lines (D1, D2), T2/T4 and the Rule 43 register are not used in this mode.</div>`;
