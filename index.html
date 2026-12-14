@@ -237,6 +237,16 @@ tr.subhead td { font-weight: 700; text-align: left; background: var(--bg); }
 td input, td select { min-width: 0; }
 .mt input { min-width: 118px; padding: 5px 6px; font-size: 12.5px; text-align: right; }
 .mt td:first-child, .mt th:first-child { position: sticky; left: 0; background: var(--card); z-index: 1; }
+/* Full year: one table with banded group headings; the heading rows and the Month column stay put while scrolling */
+.scroll.mt { max-height: calc(100vh - 150px); overflow: auto; }
+.mt thead th { position: sticky; top: 0; background: var(--card); z-index: 2; }
+.mt thead tr.mgrp th { height: 30px; box-sizing: border-box; text-align: center; font-size: 11.5px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.mt thead tr.mgrp th.g0 { background: var(--bg); }
+.mt thead tr.mhead th { top: 30px; }
+.mt thead tr.mhead th:first-child { left: auto; text-align: right; }
+.mt tfoot td { position: sticky; bottom: 0; background: var(--card); z-index: 2; }
+.mt tfoot td:first-child { z-index: 3; }
+.mt thead th.mcorner { left: 0; z-index: 3; text-align: left; vertical-align: bottom; border-bottom: 2px solid var(--rule); }
 .mt td:first-child { white-space: nowrap; }
 
 .alert { padding: 10px 14px; border-radius: var(--radius); margin: 8px 0; font-size: 13px; border: 1px solid var(--line); border-left-width: 4px; background: var(--card); color: var(--ink); }
@@ -669,7 +679,7 @@ table.dense input[type=date] { width: 124px; }
       <button class="tab on auto-only" id="t6" role="tab" aria-controls="p6" aria-selected="false" tabindex="-1" onclick="showTab(6)"><span>Auto <i class="tdot" id="auto_dot" title="Not connected to Tally"></i></span><small>from Tally</small></button>
       <button class="tab" id="t1" role="tab" aria-controls="p1" aria-selected="false" tabindex="-1" onclick="showTab(1)"><span>Single period</span><small>Rule 42</small></button>
       <button class="tab" id="t3" role="tab" aria-controls="p3" aria-selected="false" tabindex="-1" onclick="showTab(3)"><span>Full year</span><small>Rule 42(2)</small></button>
-      <button class="tab" id="t0" role="tab" aria-controls="p0" aria-selected="false" tabindex="-1" onclick="showTab(0)"><span id="t0lab">Import</span><small id="t0sub">Tally, portal, Excel</small></button>
+      <button class="tab" id="t0" role="tab" aria-controls="p0" aria-selected="false" tabindex="-1" onclick="showTab(0)"><span id="t0lab">Review</span><small id="t0sub">files, ledgers, buckets</small></button>
       <button class="tab" id="t2" role="tab" aria-controls="p2" aria-selected="false" tabindex="-1" onclick="showTab(2)"><span>Capital goods</span><small>Rule 43</small></button>
       <button class="tab" id="t4" role="tab" aria-controls="p4" aria-selected="false" tabindex="-1" onclick="showTab(4)"><span>Vouchers, 180 days</span><small>Rule 37</small></button>
       <div class="tabmore" id="tabMore">
@@ -1510,7 +1520,7 @@ table.dense input[type=date] { width: 124px; }
 
       <div class="man-flow" aria-label="Monthly steps">
         <div><b>1. Export</b><span>three reports from TallyPrime, or GSTR-2B from the portal</span></div>
-        <div><b>2. Import</b><span>drop them on the Import tab and read the notes</span></div>
+        <div><b>2. Import</b><span>drop them on the Review tab and read the notes</span></div>
         <div><b>3. Settle</b><span>every ledger marked Check, with the bills or the client</span></div>
         <div><b>4. Reverse</b><span>the figure on Single period goes in GSTR-3B Table 4(B)(1)</span></div>
         <div><b>5. Keep</b><span>Save backup; next month Load backup and drop the new files</span></div>
@@ -1552,7 +1562,7 @@ table.dense input[type=date] { width: 124px; }
           <h4>The tabs</h4>
           <ul>
             <li><b>Auto</b>: reads TallyPrime directly and works out every ticked company for the month.</li>
-            <li><b>Import</b> (called <b>Review</b> when working from TallyPrime): the files, notes, ledger buckets and their reasons.</li>
+            <li><b>Review</b>: the files, notes, ledger buckets and their reasons.</li>
             <li><b>Single period</b>: the month's working, the reversal by IGST, CGST and SGST, and the result.</li>
             <li><b>Capital goods</b>: the Rule 43 register over 60 months.</li>
             <li><b>Full year</b>: month by month, shortfall, interest at 18%, and the annual true-up.</li>
@@ -1615,10 +1625,10 @@ table.dense input[type=date] { width: 124px; }
       <div class="card">
         <div class="card-title"><span>Law points to keep in mind</span></div>
         <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6">
-          <li><b>Rule 42(2) Annual True-Up Deadline vs. Sec 16(4):</b> While Section 16(4) sets <b>30th November</b> as the cut-off for availing invoice/debit-note ITC, <b>Rule 42(2)</b> still statutorily links the annual true-up (both short-reversal payment and excess-reversal reclaim) to the return for <b>September following the end of the financial year</b> (interest u/s 50(1) runs from 1 April).</li>
+          <li><b>Rule 42(2) Annual True-Up Deadline vs. Sec 16(4):</b> While Section 16(4) sets <b>30th November</b> as the cut-off for availing invoice/debit-note ITC, <b>Rule 42(2)</b> still statutorily links the annual true-up (both short-reversal payment and excess-reversal reclaim) to the return for <b>September following the end of the financial year</b> (interest under section 50(1) runs from 1 April).</li>
           <li><b>Rule 43 Transition (w.e.f. 01.04.2020):</b> When capital goods move from exclusive exempt use to common use, full credit <b>A</b> is availed in Tc, and <b>Tie = 5% per quarter (or part thereof)</b> is reversed upfront in the month of transition.</li>
           <li><b>Finance Act, 2025 Amendment to Sec 17(5)(d) (Safari Retreats Overridden):</b> The Finance Act, 2025 retrospectively amended Section 17(5)(d) (w.e.f. 1 July 2017) to substitute the words <i>"plant or machinery"</i> with <b>"plant and machinery"</b>, legislatively overriding the Supreme Court's <i>Safari Retreats</i> ruling for immovable property construction.</li>
-          <li><b>Circular 211/5/2024-GST &amp; ISD (Finance Act, 2024):</b> <i>Circular 211/5/2024-GST (26 June 2024)</i> clarified the Section 16(4) time limit for RCM self-invoices u/s 31(3)(f) (financial year in which the recipient issues the self-invoice, subject to Rule 47A's 30-day limit from 1 Nov 2024). Separately, mandatory <b>ISD (Section 20)</b> distribution for common third-party input services took effect from <b>1 April 2025</b>.</li>
+          <li><b>Circular 211/5/2024-GST &amp; ISD (Finance Act, 2024):</b> <i>Circular 211/5/2024-GST (26 June 2024)</i> clarified the Section 16(4) time limit for RCM self-invoices under section 31(3)(f) (financial year in which the recipient issues the self-invoice, subject to Rule 47A's 30-day limit from 1 Nov 2024). Separately, mandatory <b>ISD (Section 20)</b> distribution for common third-party input services took effect from <b>1 April 2025</b>.</li>
           <li><b>Section 17(4) / Rule 38 (Banking &amp; NBFC 50% Option):</b> Covers inputs, input services, <i>and capital goods</i> in a single flat 50% availment (100% for distinct persons with the same PAN); separate Rule 43 reversal does not apply on top of the 50% option.</li>
         </ul>
       </div>
@@ -1638,7 +1648,7 @@ table.dense input[type=date] { width: 124px; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.24 · Last updated 10 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.25 · Last updated 14 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -1976,7 +1986,7 @@ function renderImporterTable() {
             <option value="C2" ${r.bucket === 'C2' ? 'selected' : ''}>C2 Common credit</option>
             <option value="T4" ${r.bucket === 'T4' ? 'selected' : ''}>T4 Exclusive taxable / export</option>
             <option value="T2" ${r.bucket === 'T2' ? 'selected' : ''}>T2 Exclusive exempt</option>
-            <option value="T3" ${r.bucket === 'T3' ? 'selected' : ''}>T3 Blocked u/s 17(5)</option>
+            <option value="T3" ${r.bucket === 'T3' ? 'selected' : ''}>T3 Blocked, section 17(5)</option>
             <option value="T1" ${r.bucket === 'T1' ? 'selected' : ''}>T1 Non-business</option>
             <option value="Tc" ${r.bucket === 'Tc' ? 'selected' : ''}>Tc Common capital goods</option>
           </select>
@@ -2049,7 +2059,7 @@ function renderLedgerSummary() {
   });
   const keys = Object.keys(g).sort((a, b) => g[b].tax - g[a].tax);
   window._ledgerKeys = keys;
-  const opts = [['C2', 'C2 Common credit'], ['T4', 'T4 Exclusive taxable / export'], ['T2', 'T2 Exclusive exempt'], ['T3', 'T3 Blocked u/s 17(5)'], ['T1', 'T1 Non-business'], ['Tc', 'Tc Common capital goods']];
+  const opts = [['C2', 'C2 Common credit'], ['T4', 'T4 Exclusive taxable / export'], ['T2', 'T2 Exclusive exempt'], ['T3', 'T3 Blocked, section 17(5)'], ['T1', 'T1 Non-business'], ['Tc', 'Tc Common capital goods']];
   const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const aiSug = window._aiSug || {};
   const aiHas = keys.some(k => aiSug[k]);
@@ -3528,7 +3538,7 @@ function workingModel() {
   Object.values(ledgers).forEach(o => { if (!o.why) o.why = BTXT[Object.keys(o.b)[0]] || ''; });
   const L = Object.values(ledgers).sort((a, b) => b.itc - a.itc).map(o => ({ ...o, bucket: Object.keys(o.b).join(' + '), refs: (typeof kbRefsFor === 'function' ? kbRefsFor(o.name, Object.keys(o.b)[0], o.rcm) : []).map(x => kbSrcName(x.ch)).filter((x, i, a) => a.indexOf(x) === i).join('; ') }));
   const notes = [];
-  if (c.blocked) notes.push(impTurnoverMissing ? 'Turnover missing: the Rule 42 reversal is not worked out. ' + (window._src2B ? 'Type the 3.1 figures of GSTR-3B on the Import tab.' : 'Export GSTR-3B in Nature View.') : 'No sales this period: the Rule 42 reversal is not worked out. Import the last month with sales.');
+  if (c.blocked) notes.push(impTurnoverMissing ? 'Turnover missing: the Rule 42 reversal is not worked out. ' + (window._src2B ? 'Type the 3.1 figures of GSTR-3B on the Review tab.' : 'Export GSTR-3B in Nature View.') : 'No sales this period: the Rule 42 reversal is not worked out. Import the last month with sales.');
   else if (c.T > 0 && !c.F && !c.isBank) notes.push('No turnover this period, but there is no common credit, so the reversal is complete.');
   if (window._proviso) notes.push(`E and F are those of ${window._proviso.label}, the last month with sales (second proviso to Rule 42(1)(i)).`);
   const nCheck = L.filter(o => o.check).length;
@@ -4227,7 +4237,7 @@ function applyProviso(found) {
   const withT = found.filter(r => r.t);
   if (!withT.length) {
     const cond = found.some(r => r.condensed);
-    say('bad', cond ? '<b>That GSTR-3B is in condensed form</b>, so its turnover cannot be split. Export it in Nature View (step 1 on the Import tab) and import it again.' : '<b>No GSTR-3B turnover found in that file.</b> Import the GSTR-3B of the last month with sales, exported from Tally in Nature View.');
+    say('bad', cond ? '<b>That GSTR-3B is in condensed form</b>, so its turnover cannot be split. Export it in Nature View (step 1 on the Review tab) and import it again.' : '<b>No GSTR-3B turnover found in that file.</b> Import the GSTR-3B of the last month with sales, exported from Tally in Nature View.');
     return;
   }
   // Latest month first; only months before the current period count
@@ -5691,7 +5701,7 @@ function calc1() {
   if (pe) msgs += `<div class="alert ${pe.cls}">${pe.html}</div>`;
   if (pv && Math.abs(num('E') - pv.E) < 0.01 && Math.abs(num('F') - pv.F) < 0.01) msgs += `<div class="alert ok"><b>E and F are from ${pv.label}</b>, the last month with sales (${pv.file}), because this month had none. Second proviso to Rule 42(1)(i). Exempt share ${(pv.F ? pv.E / pv.F * 100 : 0).toFixed(2)}%.</div>`;
   else if (T > 0 && F === 0 && !isBank && C2 <= 0.005 && Tm_total <= 0.005) msgs += `<div class="alert ok"><b>No turnover for this period, but none is needed:</b> there is no common credit (C2 is ₹ 0) and no capital goods to apportion, so the exempt share does not change anything. The reversal below is complete. Check that T1 to T4 are right.</div>`;
-  else if (T > 0 && F === 0 && !isBank && impTurnoverMissing) msgs += `<div class="alert bad"><b>Turnover missing, so the reversal is not worked out.</b> The GSTR-3B file for this month is in condensed form (Return View) and does not split taxable and exempt sales. Export this month's GSTR-3B in <b>Nature View</b> (Import tab, step 1) and drop it with the other files, or type 3.1(a) to (e) on the Import tab.</div>`;
+  else if (T > 0 && F === 0 && !isBank && impTurnoverMissing) msgs += `<div class="alert bad"><b>Turnover missing, so the reversal is not worked out.</b> The GSTR-3B file for this month is in condensed form (Return View) and does not split taxable and exempt sales. Export this month's GSTR-3B in <b>Nature View</b> (Review tab, step 1) and drop it with the other files, or type 3.1(a) to (e) on the Review tab.</div>`;
   else if (T > 0 && F === 0 && !isBank) msgs += `<div class="alert bad"><b>No sales this period, so the reversal is not worked out.</b> There is common credit to share, and Rule 42 needs the exempt share. When a month has no sales, the second proviso to Rule 42(1)(i) uses E and F of the last month that had sales. Import that month's GSTR-3B:${provisoGuideHtml()}<div style="margin-top:6px"><button class="sm p" onclick="$('provisoFile').click()">Import last month with sales</button></div><div class="hint" style="margin-top:6px">A new registration with no earlier month: type E and F above from the client's sales so far, and keep the working.</div></div>`;
   if (C1 < 0) msgs += `<div class="alert bad"><b>ITC Pool Error:</b> T1 + T2 + T3 (₹ ${fmt(T1 + T2 + T3)}) exceeds Total ITC T (₹ ${fmt(T)}).</div>`;
   if (C2 < 0) msgs += `<div class="alert bad"><b>Common Credit Error:</b> Exclusive Taxable ITC T4 (₹ ${fmt(T4)}) exceeds Net Credit C1 (₹ ${fmt(C1)}).</div>`;
@@ -5809,7 +5819,7 @@ function calc1() {
         <div class="hero-label">Reversal to report in GSTR-3B Table 4(B)(1)</div>
         <div class="big">${blocked ? '<span style="color:var(--bad)">Not worked out</span>' : '₹ ' + fmt(rev4B1)}</div>
         <div class="hint" style="margin-top:4px">
-          ${badInput ? (E > F + 0.005 ? 'Exempt turnover E is more than total turnover F. Correct the turnover (F includes E) before a figure is given.' : 'T4 and the other buckets add up to more than total ITC T, so common credit would be negative. Correct the figures first.') : blocked ? (impTurnoverMissing ? (window._src2B ? 'Turnover missing: type the month\'s sales from GSTR-3B Table 3.1 in the turnover boxes on the Import tab.' : 'Turnover missing: export this month\'s GSTR-3B in Nature View (see below).') + ' Until then no figure is given, so a wrong reversal cannot be filed.' : 'No sales this period: import the last month with sales (see below). Until then no figure is given, so a wrong reversal cannot be filed.') : isBank
+          ${badInput ? (E > F + 0.005 ? 'Exempt turnover E is more than total turnover F. Correct the turnover (F includes E) before a figure is given.' : 'T4 and the other buckets add up to more than total ITC T, so common credit would be negative. Correct the figures first.') : blocked ? (impTurnoverMissing ? (window._src2B ? 'Turnover missing: type the month\'s sales from GSTR-3B Table 3.1 in the turnover boxes on the Review tab.' : 'Turnover missing: export this month\'s GSTR-3B in Nature View (see below).') + ' Until then no figure is given, so a wrong reversal cannot be filed.' : 'No sales this period: import the last month with sales (see below). Until then no figure is given, so a wrong reversal cannot be filed.') : isBank
             ? `Includes <b>₹ ${fmt(hardIneligible)}</b> not taken at all (T1 + T3) + <b>₹ ${fmt(bankRev)}</b> being 50% of the remaining credit (Sec 17(4) / Rule 38)`
             : `Includes <b>₹ ${fmt(hardIneligible)}</b> not available (T1 + T2 + T3) + <b>₹ ${fmt(D1 + D2)}</b> Rule 42 (D1 + D2) + <b>₹ ${fmt(Te)}</b> Rule 43 (Te)${Tie ? ` + <b>₹ ${fmt(Tie)}</b> Rule 43 change of use (Tie)` : ''}`}
         </div>
@@ -5896,7 +5906,7 @@ function calc1() {
 const rnd = (a, b) => a + Math.random() * (b - a);
 const round100 = v => Math.round(v / 100) * 100;
 // Example on Single period: made-up purchases and sales put through the same path as an import,
-// so the Import tab and Single period always show the same client
+// so the Review tab and Single period always show the same client
 function loadEx1() {
   const T = round100(rnd(5e5, 1.2e7));
   const T1 = Math.random() < 0.4 ? round100(T * rnd(0.005, 0.03)) : 0;
@@ -5949,7 +5959,7 @@ function loadEx1() {
   notify('Example figures filled in on both tabs. They are made up; click Load example again for another set.');
 }
 
-// Clear on Single period empties the Import tab too, so the two never disagree
+// Clear on Single period empties the Review tab too, so the two never disagree
 function clr1() {
   ['T', 'T1', 'T2', 'T3', 'T4', 'E', 'F', 'X', 'FD', 'Tc', 'YR', 'AR', 'DAYS', 'PD', 'AP', 'adj_rcm', 'adj_sec', 'adj_land', 'adj_dfs', 'adj_scrip', 'imp_31a', 'imp_31b', 'imp_31c', 'imp_31e', 'imp_fd'].forEach(k => { if ($(k)) $(k).value = ''; });
   PARAMS.forEach(p => HEADS.forEach(h => { if ($(p + '_' + h)) $(p + '_' + h).value = ''; }));
@@ -5983,7 +5993,9 @@ const COLS = [
 function buildMonths() {
   const y = parseInt($('FY').value) || 2026;
   $('tu_deadline').value = `September ${y + 1} return (Rule 42(2))`;
-  let h = '<thead><tr><th>Month</th>' + COLS.map(c => `<th>${c[1]}</th>`).join('') +
+  // Banded group headings over the columns; both heading rows stay in view while the table scrolls
+  const grp = [['Turnover, GSTR-3B 3.1', 4], ['Credit by bucket', 6], ['Filed', 1], ['Working', 8], ['Shortfall and interest', 4]];
+  let h = '<thead><tr class="mgrp"><th rowspan="2" class="mcorner">Month</th>' + grp.map(([t, n], k) => `<th colspan="${n}" class="g${k % 2}">${t}</th>`).join('') + '</tr><tr class="mhead">' + COLS.map(c => `<th>${c[1]}</th>`).join('') +
     '<th>E</th><th>F</th><th>E ÷ F</th><th>C2</th><th>D1</th><th>D2</th><th>Te, Rule 43</th><th>Needed 4(B)(1)</th><th>Shortfall</th><th>Due date</th><th>Days</th><th>Interest</th></tr></thead><tbody>';
   for (let i = 0; i < 12; i++) {
     const yy = i < 9 ? y : y + 1;
@@ -6383,7 +6395,7 @@ function renderTallyVoucher(d) {
     <div class="tally-screen" style="margin-top:${n ? 14 : 0}px">
       <div class="tally-hdr"><span>Voucher ${n + 1}: ${v.title}</span><span>Journal (F7), Alt+J</span></div>
       <div class="tally-meta">
-        <div><b>Type of duty/tax</b>GST</div>
+        <div><b>Type of Duty/Tax</b>GST</div>
         <div><b>Nature of Adjustment</b>Reversal of Input Tax Credit</div>
         <div><b>Additional Nature of Adjustment</b>${v.add}</div>
         <div><b>Date</b>Last day of ${period}</div>
@@ -6420,8 +6432,8 @@ function renderTallyVoucher(d) {
       </div>
       <div class="tally-meta">
         <div><b>Nature of Adjustment</b>Reversal of Input Tax Credit</div>
-        <div><b>Additional Details</b>Non-payment to the Supplier – Rule 37(2)</div>
-        <div><b>Ledger Group</b>Current Assets (credit to be taken back)</div>
+        <div><b>Additional Nature of Adjustment</b>Non-payment to the Supplier – Rule 37(2)</div>
+        <div><b>Ledger group</b>Current Assets (credit to be taken back)</div>
         <div><b>Why not an expense?</b>The credit comes back when the supplier is paid (Rule 37(2))</div>
       </div>
       <div class="scroll">
@@ -6429,7 +6441,7 @@ function renderTallyVoucher(d) {
           <thead>
             <tr>
               <th style="width:70px">Dr / Cr</th>
-              <th>Particulars (Tally Ledger Name &amp; Group)</th>
+              <th>Particulars (ledger name and group in Tally)</th>
               <th style="width:170px">Debit (₹)</th>
               <th style="width:170px">Credit (₹)</th>
             </tr>
@@ -6437,13 +6449,13 @@ function renderTallyVoucher(d) {
           <tbody>
             <tr>
               <td><span class="pill Tc">Dr</span></td>
-              <td><b>GST ITC Reversal &amp; Reclaim (Rule 37 — 180 Days) A/c</b> <span class="hint">(Under: Current Assets — Table 4(B)(2), from the 180-day tracker)</span></td>
+              <td><b>GST ITC Reversal &amp; Reclaim (Rule 37 — 180 Days) A/c</b> <span class="hint">(under Current Assets; Table 4(B)(2), from the 180-day tracker)</span></td>
               <td><b>${fmt(r37Totals.revTotal)}</b></td>
               <td>—</td>
             </tr>
             <tr>
               <td><span class="pill T4">Cr</span></td>
-              <td style="padding-left:28px"><b>To Input IGST / CGST / SGST Ledgers</b> <span class="hint">(Reverse this entry in the month the supplier is paid)</span></td>
+              <td style="padding-left:28px"><b>To the input IGST, CGST and SGST ledgers</b> <span class="hint">(Reverse this entry in the month the supplier is paid)</span></td>
               <td>—</td>
               <td><b>${fmt(r37Totals.revTotal)}</b></td>
             </tr>
@@ -6451,7 +6463,7 @@ function renderTallyVoucher(d) {
         </table>
       </div>
       <div class="tally-narration">
-        <b>Re-claim in the month of payment (Alt+J, Increase of Input Tax Credit):</b> Debit <b>Input IGST/CGST/SGST A/c</b> and Credit <b>GST ITC Reversal &amp; Reclaim A/c</b> (Current Assets) by <b>₹ ${fmt(r37Totals.reclaimTotal)}</b> (reported in GSTR-3B Table 4(A)(5) and Table 4(D)(1); Rule 37(2), Circular 170/02/2022-GST).
+        <b>Re-claim in the month of payment (Alt+J, Increase of Input Tax Credit):</b> Debit <b>the input IGST, CGST and SGST ledgers</b> and credit <b>GST ITC Reversal &amp; Reclaim A/c</b> (Current Assets) by <b>₹ ${fmt(r37Totals.reclaimTotal)}</b> (reported in GSTR-3B Table 4(A)(5) and Table 4(D)(1); Rule 37(2), Circular 170/02/2022-GST).
       </div>
     </div>` : '');
 }
@@ -6587,7 +6599,18 @@ function exportTallyXMLVoucher() {
 }
 
 /* ---------- BULK RULE 37 (180-DAY NON-PAYMENT TRACKER) ---------- */
-function computeR37Row(b, cutoffDate, utilMode) {
+// Rule 37(1) reverses only credit that was taken. A bill not in GSTR-2B had no credit taken (section 16(2)(aa),
+// Rule 36(4)), so it is skipped: marked so in the tracker, or the same bill is "Not in 2B yet" among the imported bills
+// (same party, and the same bill number, or the same date and tax).
+const r37Key = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, '');
+function r37Not2BRows() { return (typeof importedRows !== 'undefined' ? importedRows : []).filter(r => r && r.in2B === false && !r.barred); }
+function r37Not2B(b, rows) {
+  if (b.statusOverride === 'not2b' || b.in2B === false) return true;
+  const p = r37Key(b.party), n = r37Key(b.billNo); if (!p) return false;
+  return (rows || r37Not2BRows()).some(r => r37Key(r.party) === p && ((n && [r.inv, r.docNo, r.vno].some(x => r37Key(x) === n))
+    || (normDate(r.date) === b.invDate && Math.abs(Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0) + (r.cess || 0)) - (parseFloat(b.itc) || 0)) < 1)));
+}
+function computeR37Row(b, cutoffDate, utilMode, n2bRows) {
   // Whole calendar days: both dates at UTC midnight, so the time zone cannot shift the 180-day boundary
   const day0 = v => { if (/^\d{4}-\d{2}-\d{2}$/.test(String(v || ''))) return new Date(v + 'T00:00:00Z'); const x = new Date(v); return new Date(Date.UTC(x.getFullYear(), x.getMonth(), x.getDate())); };
   const invDate = day0(b.invDate || '2026-03-01');
@@ -6602,7 +6625,8 @@ function computeR37Row(b, cutoffDate, utilMode) {
   const isOver180 = ageDays > 180;
 
   let propRev = 0, reclaimAmt = 0, interest = 0, status = 'within';
-  if (b.statusOverride === 'reclaim') {
+  if (r37Not2B(b, n2bRows)) status = 'not2b';
+  else if (b.statusOverride === 'reclaim') {
     status = 'reclaim';
     reclaimAmt = gross > 0 ? itc * (unpaid > 0 ? unpaid / gross : 1) : itc;
   } else if (isOver180 && unpaid > 0) {
@@ -6620,8 +6644,9 @@ function getR37Totals() {
   const cutoff = $('r37_cutoff') && $('r37_cutoff').value ? new Date($('r37_cutoff').value) : new Date(todayIso());
   const utilMode = $('r37_util') ? $('r37_util').value : 'fromAvail';
   let revTotal = 0, intTotal = 0, reclaimTotal = 0, overdueCount = 0, unpaidSum = 0;
+  const n2b = r37Not2BRows();
   r37Bills.forEach(b => {
-    const m = computeR37Row(b, cutoff, utilMode);
+    const m = computeR37Row(b, cutoff, utilMode, n2b);
     revTotal += m.propRev;
     intTotal += m.interest;
     reclaimTotal += m.reclaimAmt;
@@ -6657,8 +6682,10 @@ function renderR37Table() {
   r37Bills.forEach(b => { if (b.itcEst) b.itc = estRate > 0 ? +(b.gross * estRate / (100 + estRate)).toFixed(2) : 0; });
   const nNoItc = r37Bills.filter(b => b.itcEst && !(estRate > 0)).length;
 
+  const n2b = r37Not2BRows(), skipped = [];
   const rowsHtml = r37Bills.map((b, i) => {
-    const m = computeR37Row(b, cutoff, utilMode);
+    const m = computeR37Row(b, cutoff, utilMode, n2b);
+    if (m.status === 'not2b') skipped.push(b);
     totGross += m.gross;
     totItc += m.itc;
     totPaid += m.paid180;
@@ -6673,7 +6700,8 @@ function renderR37Table() {
     if (filter === 'reclaim' && m.status !== 'reclaim') return '';
 
     let badgeHtml = '';
-    if (m.status === 'overdue') badgeHtml = `<span class="pill T1">Over 180 days: reverse in 4(B)(2)</span>`;
+    if (m.status === 'not2b') badgeHtml = `<span class="pill" style="background:var(--bg);color:var(--mut)">Not in GSTR-2B: no credit taken, skipped</span>`;
+    else if (m.status === 'overdue') badgeHtml = `<span class="pill T1">Over 180 days: reverse in 4(B)(2)</span>`;
     else if (m.status === 'reclaim') badgeHtml = `<span class="pill T4">Paid: reclaim in 4(D)(1), ₹ ${fmt(m.reclaimAmt)}</span>`;
     else if (m.status === 'paid') badgeHtml = `<span class="pill T4">Paid within 180 days</span>`;
     else badgeHtml = `<span class="pill C2">Within 180d (${180 - m.ageDays}d left)</span>`;
@@ -6690,9 +6718,10 @@ function renderR37Table() {
         <td><b>${fmt(m.unpaid)}</b></td>
         <td style="color:${m.isOver180 && m.unpaid > 0 ? 'var(--bad)' : 'var(--ink)'};font-weight:700">${m.ageDays}d ${m.isOver180 ? `<span class="hint">(+${m.overdueDays}d &gt;180)</span>` : ''}</td>
         <td>
-          <select onchange="r37Bills[${i}].statusOverride=(this.value==='reclaim'?'reclaim':'auto');renderR37Table();saveState()" style="min-width:140px;font-size:12px" title="Auto: worked out from the invoice date and payments. Paid: reclaim, when the supplier was paid after the credit was reversed (Table 4(D)(1))." aria-label="Rule 37 status">
-            <option value="auto" ${b.statusOverride !== 'reclaim' ? 'selected' : ''}>Auto: ${m.status === 'overdue' ? 'reverse' : m.status === 'paid' ? 'paid' : 'not yet due'}</option>
+          <select onchange="r37Bills[${i}].statusOverride=(['reclaim','not2b'].includes(this.value)?this.value:'auto');renderR37Table();saveState()" style="min-width:140px;font-size:12px" title="Auto: worked out from the invoice date and payments. Paid: reclaim, when the supplier was paid after the credit was reversed (Table 4(D)(1)). Not in GSTR-2B: no credit was taken on the bill, so Rule 37 has nothing to reverse." aria-label="Rule 37 status">
+            <option value="auto" ${b.statusOverride !== 'reclaim' && b.statusOverride !== 'not2b' ? 'selected' : ''}>Auto: ${m.status === 'not2b' ? 'not in GSTR-2B' : m.status === 'overdue' ? 'reverse' : m.status === 'paid' ? 'paid' : 'not yet due'}</option>
             <option value="reclaim" ${b.statusOverride === 'reclaim' ? 'selected' : ''}>Paid: reclaim</option>
+            <option value="not2b" ${b.statusOverride === 'not2b' ? 'selected' : ''}>Not in GSTR-2B</option>
           </select>
           <div style="margin-top:3px">${badgeHtml}</div>
         </td>
@@ -6720,7 +6749,9 @@ function renderR37Table() {
     </tr>
   `;
 
-  sumBox.innerHTML = (oldRule && utilMode === 'from181' ? `<div class="alert warn" style="margin:0 0 10px">${oldRule} bill(s) passed 180 days before 01-10-2022. For them the old Rule 37(3) applied: interest at the section 50(1) rate from the date the credit was taken, not from day 181 (omitted from 01-10-2022 by Notification 19/2022-CT). For their interest, set Interest basis to "Utilised: conservative (from invoice or availment date)".</div>` : '') + (nNoItc ? `<div class="alert warn" style="margin:0 0 10px">${nNoItc} bill(s) have no ITC yet (red cells), so their reversal shows ₹ 0.00. Type the ITC on each bill (0 for exempt goods), or a GST rate above, or use Auto mode, which reads it from the purchase vouchers.</div>` : '') + `
+  const skippedHtml = skipped.length ? `<div class="alert warn" style="margin:0 0 10px"><b>${skipped.length} bill${skipped.length > 1 ? 's' : ''} skipped:</b> Not in GSTR-2B, so no credit was taken; nothing to reverse under Rule 37. If a filed return claimed it anyway, reverse it in Table 4(B)(2) (see the not-in-2B warning).
+    <ul style="margin:6px 0 0 18px;padding:0">${skipped.slice(0, 30).map(b => `<li>${escA(b.party || '')}, ${escA(fmtDate(b.invDate))}, tax ₹ ${fmt(parseFloat(b.itc) || 0)}</li>`).join('')}${skipped.length > 30 ? `<li>and ${skipped.length - 30} more</li>` : ''}</ul></div>` : '';
+  sumBox.innerHTML = skippedHtml + (oldRule && utilMode === 'from181' ? `<div class="alert warn" style="margin:0 0 10px">${oldRule} bill(s) passed 180 days before 01-10-2022. For them the old Rule 37(3) applied: interest at the section 50(1) rate from the date the credit was taken, not from day 181 (omitted from 01-10-2022 by Notification 19/2022-CT). For their interest, set Interest basis to "Utilised: conservative (from invoice or availment date)".</div>` : '') + (nNoItc ? `<div class="alert warn" style="margin:0 0 10px">${nNoItc} bill(s) have no ITC yet (red cells), so their reversal shows ₹ 0.00. Type the ITC on each bill (0 for exempt goods), or a GST rate above, or use Auto mode, which reads it from the purchase vouchers.</div>` : '') + `
     <div class="tiles" style="margin:0">
       <div class="tile"><div class="l">Bills over 180 days</div><div class="v" style="color:var(--bad)">${overdueBills} of ${r37Bills.length}</div><div class="s">Unpaid: ₹ ${fmt(totUnpaid)}</div></div>
       <div class="tile"><div class="l">Reversal in Table 4(B)(2)</div><div class="v" style="color:var(--bad)">₹ ${fmt(totRev)}</div><div class="s">ITC on the unpaid part</div></div>
@@ -7856,7 +7887,7 @@ function autoStepsRender() {
   if ($('auto_go') && !pOk) $('auto_go').title = 'Choose the month in step 1 first';
 }
 
-/* ---------- The month's path, shown on every tab: Auto (or Import) > Review > Single period > Capital goods > Post in Tally ----------
+/* ---------- The month's path, shown on every tab: Auto (or dropped files) > Review > Single period > Capital goods > Post in Tally ----------
    Staff follow it in order; a step not needed this month is struck out with the reason, and Next always goes to the right place. */
 const FLOW = { mode: (() => { try { return localStorage.getItem('itc_mode') === 'manual' ? 'manual' : 'auto'; } catch (e) { return 'auto'; } })(), seen: {}, posted: false, key: '' };
 function flowSetMode(m) {
@@ -7864,7 +7895,7 @@ function flowSetMode(m) {
   try { localStorage.setItem('itc_mode', FLOW.mode); } catch (e) {}
   document.body.classList.toggle('mode-auto', FLOW.mode === 'auto');
   document.body.classList.toggle('mode-manual', FLOW.mode === 'manual');
-  if ($('t0lab')) { $('t0lab').textContent = FLOW.mode === 'auto' ? 'Review' : 'Import'; $('t0sub').textContent = FLOW.mode === 'auto' ? 'ledgers and buckets' : 'files, then review'; }
+  if ($('t0lab')) { $('t0lab').textContent = 'Review'; $('t0sub').textContent = FLOW.mode === 'auto' ? 'ledgers and buckets' : 'files, ledgers, buckets'; }
   const onTab = [0, 1, 2, 3, 4, 5, 6, 7].find(i => $('p' + i) && !$('p' + i).classList.contains('hide'));
   if (FLOW.mode === 'manual' && onTab === 6) showTab(0);
   else if (FLOW.mode === 'auto' && onTab === 0 && !importedRows.length) showTab(6);
