@@ -417,6 +417,9 @@ tr.notax td { color: var(--mut); }
 .rcmsugg button { font-size: 12.5px; padding: 4px 10px; box-shadow: none; border-radius: 14px; }
 .rcmsugg button.top { background: var(--acc-fill); border-color: var(--acc); color: #fff; }
 
+.sitefoot { text-align: center; font-size: 12px; color: var(--mut); padding: 22px 16px 28px; }
+.privacy { display: inline-block; margin-top: 6px; padding: 2px 8px; border: 1px solid var(--ok); border-radius: 999px; color: var(--ok); font-size: 11px; font-weight: 600; }
+.privacy.off { border-color: var(--bad); color: var(--bad); }
 .rcmhow { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 6px; font-size: 12.5px; }
 .rcmhow summary { cursor: pointer; color: var(--acc); font-weight: 600; }
 .rcmhow .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
@@ -1078,17 +1081,17 @@ table.dense input[type=date] { width: 124px; }
           <div>
             <label for="adj_sec"><b>Sale of securities or shares</b> (total sale value) (₹)</label>
             <input type="number" id="adj_sec" oninput="calc1();saveState()">
-            <div class="hint">Section 17(3): only <b>1% of the sale value</b> is added to E and F</div>
+            <div class="hint">Section 17(3): only <b>1% of the sale value</b> is added to E and F.</div>
           </div>
           <div>
             <label for="adj_land"><b>Sale of land or completed building</b> (stamp duty value) (₹)</label>
             <input type="number" id="adj_land" oninput="calc1();saveState()">
-            <div class="hint">Section 17(3): stamp duty value added to E and F</div>
+            <div class="hint">Section 17(3): stamp duty value added to E and F.</div>
           </div>
           <div>
             <label for="adj_dfs"><b>Sales at an arrival duty-free shop</b> (₹)</label>
             <input type="number" id="adj_dfs" oninput="calc1();saveState()">
-            <div class="hint">Explanation 3 to Rule 43 (Notification 38/2023-CT, from 01-10-2023): added to E and F</div>
+            <div class="hint">Explanation 3 to Rule 43 (Notification 38/2023-CT, from 01-10-2023): added to E and F.</div>
           </div>
           <div>
             <label for="FD"><b>Interest and discount earned on deposits and loans</b> (₹)</label>
@@ -1709,25 +1712,25 @@ function computeGSTPenalty(shortfallTax, mode, fy) {
   const win = legacy ? '30 days' : '60 days';
   if (tax <= 0 || !mode || mode === 'none') {
     return { penalty: 0, label: legacy
-      ? 'Nil (paid before notice or within 30 days of notice, Sec 73(5)/(8))'
-      : 'Nil (paid before notice or within 60 days of notice, Sec 74A(8))' };
+      ? 'Nil (paid before notice or within 30 days of notice, section 73(5)/(8))'
+      : 'Nil (paid before notice or within 60 days of notice, section 74A(8))' };
   }
   // Minimum penalty Rs 10,000 under each Act (CGST + SGST) = Rs 20,000
   if (mode === '74A_nonfraud' || mode === '73_legacy') {
-    return { penalty: Math.max(tax * 0.10, 20000), label: `Higher of 10% of tax or ₹20,000 (CGST+SGST) [${legacy ? 'Sec 73(9)' : 'Sec 74A(5)(i)'}]` };
+    return { penalty: Math.max(tax * 0.10, 20000), label: `Higher of 10% of tax or ₹20,000 (CGST + SGST) [${legacy ? 'section 73(9)' : 'section 74A(5)(i)'}]` };
   }
   if (mode === '74A_fraud_pre') {
-    return { penalty: tax * 0.15, label: `15% of tax, paid before notice [${legacy ? 'Sec 74(5)' : 'Sec 74A(9)(i)'}]` };
+    return { penalty: tax * 0.15, label: `15% of tax, paid before notice [${legacy ? 'section 74(5)' : 'section 74A(9)(i)'}]` };
   }
   if (mode === '74A_fraud_60d') {
-    return { penalty: tax * 0.25, label: `25% of tax, paid within ${win} of notice [${legacy ? 'Sec 74(8)' : 'Sec 74A(9)(ii)'}]` };
+    return { penalty: tax * 0.25, label: `25% of tax, paid within ${win} of notice [${legacy ? 'section 74(8)' : 'section 74A(9)(ii)'}]` };
   }
   if (mode === '74A_fraud_50') {
-    return { penalty: tax * 0.50, label: `50% of tax, paid within ${win} of order [${legacy ? 'Sec 74(11)' : 'Sec 74A(9)(iii)'}]` };
+    return { penalty: tax * 0.50, label: `50% of tax, paid within ${win} of order [${legacy ? 'section 74(11)' : 'section 74A(9)(iii)'}]` };
   }
   if (mode === '74A_fraud_ord' || mode === '74A_fraud_100') {
     // Section 74A(5)(ii): penalty equal to the tax, no minimum. Up to FY 2023-24, section 122(2)(b): the tax or ₹10,000 under each Act, whichever is higher
-    return { penalty: legacy ? Math.max(tax, 20000) : tax, label: legacy ? '100% of tax or ₹20,000 (CGST+SGST), whichever is higher, fraud order [Sec 74(9), 122(2)(b)]' : '100% of tax, fraud order [Sec 74A(5)(ii)]' };
+    return { penalty: legacy ? Math.max(tax, 20000) : tax, label: legacy ? '100% of tax or ₹20,000 (CGST + SGST), whichever is higher, fraud order [sections 74(9) and 122(2)(b)]' : '100% of tax, fraud order [section 74A(5)(ii)]' };
   }
   return { penalty: 0, label: 'Nil' };
 }
@@ -4053,7 +4056,7 @@ function savePdfReport() {
   const fail = e => { notify('Could not write the PDF here (' + ((e && e.message) || e) + '); opening the print window instead: choose Save as PDF.'); printReport(); };
   try {
     notify(bills.length > 2000 ? `Writing the PDF (${bills.length} bills); this can take a few seconds…` : 'Writing the PDF…');
-    Promise.resolve(pdfMake.createPdf(dd).download(name)).then(() => notify(`Saved ${name}`), fail);
+    Promise.resolve(pdfMake.createPdf(dd).download(name)).then(() => notify(`Saved ${name} in Downloads.`), fail);
   } catch (e) { fail(e); }
 }
 
@@ -6717,7 +6720,7 @@ function renderR37Table() {
     </tr>
   `;
 
-  sumBox.innerHTML = (oldRule && utilMode === 'from181' ? `<div class="alert warn" style="margin:0 0 10px">${oldRule} bill(s) passed 180 days before 01-10-2022. For them the old Rule 37(3) applied: interest at the section 50(1) rate from the date the credit was taken, not from day 181 (omitted from 01-10-2022 by Notification 19/2022-CT). For their interest, set Interest basis to "Utilised: conservative (from invoice or availment date)".</div>` : '') + (nNoItc ? `<div class="alert warn" style="margin:0 0 10px">${nNoItc} bill(s) have no ITC yet (red cells), so their reversal shows ₹0. Type the ITC on each bill (0 for exempt goods), or a GST rate above, or use Auto mode, which reads it from the purchase vouchers.</div>` : '') + `
+  sumBox.innerHTML = (oldRule && utilMode === 'from181' ? `<div class="alert warn" style="margin:0 0 10px">${oldRule} bill(s) passed 180 days before 01-10-2022. For them the old Rule 37(3) applied: interest at the section 50(1) rate from the date the credit was taken, not from day 181 (omitted from 01-10-2022 by Notification 19/2022-CT). For their interest, set Interest basis to "Utilised: conservative (from invoice or availment date)".</div>` : '') + (nNoItc ? `<div class="alert warn" style="margin:0 0 10px">${nNoItc} bill(s) have no ITC yet (red cells), so their reversal shows ₹ 0.00. Type the ITC on each bill (0 for exempt goods), or a GST rate above, or use Auto mode, which reads it from the purchase vouchers.</div>` : '') + `
     <div class="tiles" style="margin:0">
       <div class="tile"><div class="l">Bills over 180 days</div><div class="v" style="color:var(--bad)">${overdueBills} of ${r37Bills.length}</div><div class="s">Unpaid: ₹ ${fmt(totUnpaid)}</div></div>
       <div class="tile"><div class="l">Reversal in Table 4(B)(2)</div><div class="v" style="color:var(--bad)">₹ ${fmt(totRev)}</div><div class="s">ITC on the unpaid part</div></div>
@@ -7035,7 +7038,7 @@ function importJSON(ev) {
   ev.target.value = ''; // the same file can be loaded again
   reader.onload = e => {
     let sv;
-    try { sv = JSON.parse(e.target.result); } catch (err) { notify('This file is not a backup: it could not be read as JSON.'); return; }
+    try { sv = JSON.parse(e.target.result); } catch (err) { notify('This file is not an ITC Desk backup: it could not be read. Nothing was changed.'); return; }
     if (!isBackup(sv)) { notify('This file is not an ITC Desk backup. Nothing was changed. (GSTR-2B or GSTR-3B JSON goes in the Import area.)'); return; }
     try { applyState(sv, true); unsavedWork = false; notify('Backup loaded.'); }
     catch (err) { notify('The backup could not be loaded fully (' + err.message + '). Check the figures, or load it again.'); }
