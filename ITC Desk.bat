@@ -1,7 +1,7 @@
 @echo off
 rem ITC Desk launcher: double-click to open ITC Desk. It also starts the Tally link in the background,
-rem so Auto mode can read from TallyPrime on this computer. The link only reads: it refuses anything
-rem that would change Tally. Stop it from ITC Desk (Auto > Stop link) or restart the PC.
+rem so Auto mode can read from TallyPrime on this computer. The link reads from Tally, and writes only
+rem new Journal vouchers you choose to push from the Vouchers tab. Stop it from ITC Desk (Auto > Stop link) or restart the PC.
 setlocal
 title ITC Desk
 cd /d "%~dp0"
@@ -51,10 +51,10 @@ set "LINKPS=%INST%\ITC Desk link.ps1"
 set "LINKLOG=%TEMP%\ITC Desk link.log"
 rem Ask the link itself (/ping). A link that holds the port but does not answer (stuck, or an older copy started
 rem with Windows) is stopped and started fresh. Another program on port 9800 is named, not stopped.
-powershell -NoProfile -Command "try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 'http://127.0.0.1:9800/ping'; if ($r.Content -match 'ITC Tally link') { exit 0 } } catch { }; $h = @(Get-NetTCPConnection -LocalPort 9800 -State Listen -ErrorAction SilentlyContinue); if (-not $h.Count) { exit 1 }; foreach ($c in $h) { $p = Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue; if ($p -and $p.ProcessName -match '^(powershell|pwsh)$') { Stop-Process -Id $p.Id -Force } else { Write-Host ('  Port 9800 is used by another program: ' + $p.ProcessName); exit 3 } }; Start-Sleep -Milliseconds 800; exit 2"
+powershell -NoProfile -Command "try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 'http://127.0.0.1:9800/ping'; if ($r.Content -match 'ITC Tally link' -and $r.Content -match 'push\W+true') { exit 0 }; if ($r.Content -match 'ITC Tally link') { try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 'http://127.0.0.1:9800/quit' | Out-Null } catch { }; Start-Sleep -Milliseconds 800; exit 2 } } catch { }; $h = @(Get-NetTCPConnection -LocalPort 9800 -State Listen -ErrorAction SilentlyContinue); if (-not $h.Count) { exit 1 }; foreach ($c in $h) { $p = Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue; if ($p -and $p.ProcessName -match '^(powershell|pwsh)$') { Stop-Process -Id $p.Id -Force } else { Write-Host ('  Port 9800 is used by another program: ' + $p.ProcessName); exit 3 } }; Start-Sleep -Milliseconds 800; exit 2"
 if errorlevel 3 goto portbusy
 if not errorlevel 1 goto linkok
-if errorlevel 2 echo  An older Tally link was not answering: it was stopped.
+if errorlevel 2 echo  An older Tally link (not answering, or an earlier version) was stopped.
 echo  Starting the Tally link in the background...
 powershell -NoProfile -Command "$s = [IO.File]::ReadAllText($env:BATFILE); [IO.File]::WriteAllText($env:LINKPS, $s.Substring($s.LastIndexOf('#' + 'PS-START')))"
 start "" /min powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command "& $env:LINKPS *> $env:LINKLOG"
@@ -130,6 +130,29 @@ function Send($stream, [int]$code, [string]$origin, [byte[]]$body, [string]$type
   if ($body.Length) { $stream.Write($body, 0, $body.Length) }
 }
 function Json($o) { [Text.Encoding]::UTF8.GetBytes(($o | ConvertTo-Json -Compress -Depth 5)) }
+# PUSH-FILTER-START: the only writes the link lets through (ITC Desk's tests read these patterns)
+$PushNeed = @('(?i)<TALLYREQUEST>\s*Import Data\s*</TALLYREQUEST>', '(?i)<REPORTNAME>\s*Vouchers\s*</REPORTNAME>')
+$PushForbid = '(?i)<!|<\?xml-stylesheet|<TDL|<(LEDGER|GROUP|STOCKITEM|STOCKGROUP|STOCKCATEGORY|UNIT|GODOWN|COSTCENTRE|COSTCATEGORY|CURRENCY|VOUCHERTYPE|COMPANY|BUDGET|EMPLOYEE|EMPLOYEEGROUP|ATTENDANCETYPE|SCENARIO|TAXUNIT|TAXCLASSIFICATION|PAYHEAD|PRICELEVEL)[\s/>]|<TALLYREQUEST>\s*(Export|Execute)'
+$PushMsg = '(?is)<TALLYMESSAGE\b[^>]*>(.*?)</TALLYMESSAGE>'
+$PushOne = '(?is)^\s*<VOUCHER\b[^>]*>.*</VOUCHER>\s*$'
+$PushVch = '(?i)<VOUCHER\b[^>]*>'
+$PushJournalCreate = '(?i)^<VOUCHER\b(?=[^>]*\bVCHTYPE\s*=\s*"Journal")(?=[^>]*\bACTION\s*=\s*"Create")[^>]*>$'
+$PushAction = '(?i)\bACTION\s*=\s*"([^"]*)"'
+$PushVtName = '(?i)<VOUCHERTYPENAME>\s*([^<]*?)\s*</VOUCHERTYPENAME>'
+# PUSH-FILTER-END
+function PushWhy([string]$x) {
+  foreach ($n in $PushNeed) { if ($x -notmatch $n) { return 'not an import of vouchers' } }
+  if ($x -match $PushForbid) { return 'only Journal vouchers may be written: no masters and no other requests' }
+  $msgs = [regex]::Matches($x, $PushMsg)
+  if ($msgs.Count -lt 1) { return 'no voucher in the request' }
+  foreach ($m in $msgs) { $c = $m.Groups[1].Value; if ($c -notmatch $PushOne -or [regex]::Matches($c, '(?i)<VOUCHER\b').Count -ne 1) { return 'each message must hold one voucher and nothing else' } }
+  $vs = [regex]::Matches($x, $PushVch)
+  if ($vs.Count -ne $msgs.Count) { return 'a voucher outside a message' }
+  foreach ($v in $vs) { if ($v.Value -notmatch $PushJournalCreate) { return 'only new Journal vouchers (ACTION Create) may be written' } }
+  foreach ($a in [regex]::Matches($x, $PushAction)) { if ($a.Groups[1].Value -cne 'Create') { return 'only ACTION Create is allowed' } }
+  foreach ($t in [regex]::Matches($x, $PushVtName)) { if ($t.Groups[1].Value -cne 'Journal') { return 'only Journal vouchers may be written' } }
+  return ''
+}
 
 while ($true) {
   $client = $listener.AcceptTcpClient()
@@ -166,7 +189,7 @@ while ($true) {
     $route = $path.Split('?')[0]
 
     if ($route -eq '/quit') { Send $s 200 $ao (Json @{ ok = $true; stopped = $true }) 'application/json'; $client.Close(); $listener.Stop(); return }
-    if ($route -eq '/ping') { Send $s 200 $ao (Json @{ ok = $true; name = 'ITC Tally link'; version = 1 }) 'application/json'; continue }
+    if ($route -eq '/ping') { Send $s 200 $ao (Json @{ ok = $true; name = 'ITC Tally link'; version = 2; push = $true }) 'application/json'; continue }
 
     if ($route -eq '/scan') {
       $from = 9000; $to = 9010
@@ -189,6 +212,28 @@ while ($true) {
         } else { $tc.Close() }
       }
       Send $s 200 $ao (Json @{ ports = @($found) }) 'application/json'; continue
+    }
+
+    if ($route -eq '/push' -and $method -eq 'POST') {
+      # Writes: new Journal vouchers only, from ITC Desk itself, after the user confirmed them on the page
+      if (-not $origin) { Send $s 403 $null (Json @{ error = 'Refused: a push must come from ITC Desk.' }) 'application/json'; Write-Host ' Refused a push with no page origin'; continue }
+      $tp = 9000; if ($q['port']) { $tp = [int]$q['port'] }
+      $xml = [Text.Encoding]::UTF8.GetString($bodyBytes)
+      $why = PushWhy $xml
+      if ($why) { Send $s 403 $ao (Json @{ error = "Refused: $why." }) 'application/json'; Write-Host " Refused a push: $why"; continue }
+      $nv = [regex]::Matches($xml, $PushVch).Count
+      try {
+        $r = [System.Net.HttpWebRequest]::Create("http://127.0.0.1:$tp/"); $r.Proxy = $null
+        $r.Method = 'POST'; $r.ContentType = 'text/xml;charset=utf-8'; $r.Timeout = 120000; $r.ReadWriteTimeout = 120000
+        $rs = $r.GetRequestStream(); $rs.Write($bodyBytes, 0, $bodyBytes.Length); $rs.Close()
+        $resp = $r.GetResponse(); $out = New-Object IO.MemoryStream; $resp.GetResponseStream().CopyTo($out); $resp.Close()
+        Send $s 200 $ao $out.ToArray() 'application/octet-stream'
+        Write-Host (" {0} Pushed {1} Journal voucher(s) to Tally on port {2}" -f (Get-Date -Format 'dd-MM-yyyy HH:mm'), $nv, $tp)
+      } catch {
+        Send $s 502 $ao (Json @{ error = "Tally on port $tp did not answer: $($_.Exception.Message)" }) 'application/json'
+        Write-Host (" Push to Tally on port {0} failed: {1}" -f $tp, $_.Exception.Message)
+      }
+      continue
     }
 
     if ($route -eq '/tally' -and $method -eq 'POST') {
