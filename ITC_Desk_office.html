@@ -908,6 +908,62 @@ code { border-radius: 6px; background: var(--soft); border-color: var(--line); }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
 [data-theme="dark"] tbody tr:hover td { background: #22191C; }
+/* --- UI polish (agent-ui): alignment, contrast, menus, dark theme. CSS only; no hooks changed. --- */
+/* Small grey labels (hero label, tile labels, "Working from", footer) reach WCAG AA 4.5:1 on white, ivory and the soft grey */
+:root { --meta: #76686B; }
+/* Banner: every label sits on the same top line, figures and notes share the bottom line, dividers run full height */
+.kband { align-items: stretch; }
+.kband .k { display: flex; flex-direction: column; }
+.kband .k .kv { margin-top: auto; padding-top: 3px; }
+/* More menu (top right): one width, labels left-aligned on one line */
+.topmore-pop { min-width: 200px; }
+.topmore-pop button { text-align: left; white-space: nowrap; justify-content: flex-start; }
+/* Steps ribbon: only step 1's note (the client's name, also shown in the banner) is cut with an ellipsis, so the five
+   steps stay on one line at 1366 to 1536 px; notes with a figure (the reversal) are never cut */
+.fsteps li small { white-space: nowrap; }
+.fsteps li:first-child small { max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1600px) {
+  .fsteps li + li { margin-left: 14px; }
+  .fsteps li + li::after { left: -13px; width: 11px; }
+  .fsteps li:first-child small { max-width: 150px; }
+}
+@media (max-width: 1440px) {
+  .flowbar { column-gap: 10px; }
+  .fmode button { padding: 6px 10px; }
+  .fsteps li { padding: 5px 8px 5px 4px; gap: 6px; }
+  .fsteps li + li { margin-left: 12px; }
+  .fsteps li + li::after { left: -11px; width: 10px; }
+  .fsteps li:first-child small { max-width: 104px; }
+}
+/* More tab: when a page from the menu is open, its label says which; the menu's hint is not repeated beside it */
+#tmore.on #tmoresub { display: none !important; }
+/* RCM guide: the "All reverse charge cases" heading reads as a card title like the others */
+.card-title .rcmall-t { font-family: var(--serif); font-weight: 400; font-size: 20px; }
+.card-title .rcmall-t .hint { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; }
+/* Notes: the "Treatment" column is text, so it reads from the left */
+#p5 table:not(.man-tbl) td:nth-child(3), #p5 table:not(.man-tbl) th:nth-child(3) { text-align: left; }
+/* Review: one double rule under the GSTR-2B total, not a second one under the bucket tiles */
+tr.bucket-sum td { border-bottom: 0; }
+/* Keyboard focus on the Single Period / Full Year switch is clearly visible */
+.uv-radio .uv-radio-opt input:focus-visible + .uv-radio-name { box-shadow: 0 0 0 2px var(--acc); }
+/* Dark theme: the editorial palette above had replaced the dark colours (white cards, dark text on dark fields).
+   Put the dark palette back with a stronger selector; white on the crimson fill stays at 5:1. */
+:root[data-theme="dark"] {
+  --bg: #111214; --card: #1A1C1F; --ink: #ECEDEF; --mut: #A9AEB7; --line: #2E3137; --rule: #ECEDEF;
+  --acc: #F0667B; --acc-fill: #C93A52; --acc-hover: #B5344A; --acc-edge: #6E1625; --acc-bg: #3A1820; --acc-border: #5C2531;
+  --ok: #6CC08E; --ok-bg: #16291E; --warn: #E0B15A; --warn-bg: #30260F; --bad: #F08A80; --bad-bg: #3A1A18;
+  --inp-line: #3A3E45; --edge: #3A3E45; --soft: #202227; --meta: #A3A9B2;
+  --shadow-card: none;
+}
+[data-theme="dark"] tr.tot td { background: #202227; }
+[data-theme="dark"] .as.now { border-color: #5C2531 !important; box-shadow: 0 0 0 3px #3A1820; }
+[data-theme="dark"] .fsteps li.now { box-shadow: 0 0 0 1px #5C2531, 0 0 0 4px #3A1820; }
+[data-theme="dark"] .privacy { border-color: #2C5A3D; }
+[data-theme="dark"] .uv-radio { background-color: var(--soft); box-shadow: 0 0 0 1px var(--line); }
+[data-theme="dark"] .uv-radio .uv-radio-name { color: var(--mut); }
+[data-theme="dark"] .uv-radio .uv-radio-opt input:checked + .uv-radio-name { background-color: var(--card); color: var(--ink); }
+[data-theme="dark"] .topbar #sealBtn { background: #fff; color: #800020; }
+@media print { .fsteps li:first-child small { max-width: none; } }
 </style>
 </head>
 <body>
