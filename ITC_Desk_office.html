@@ -647,14 +647,7 @@ summary:hover { color: var(--acc); }
 .lvl-proved{color:var(--ok);border-color:var(--ok)}
 .lvl-ask{color:#9a6200;border-color:#E8A317;background:color-mix(in srgb,#E8A317 10%,transparent)}
 .lvl-chosen{color:var(--acc);border-color:var(--acc)}
-.askbox{border:1px solid #E8A317;border-radius:8px;padding:10px 12px;margin:0 0 12px;background:color-mix(in srgb,#E8A317 5%,transparent)}
-.askbox.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 5%,transparent);font-size:13px}
-.askh{margin-bottom:6px}
-.askq{padding:9px 0;border-top:1px solid var(--line)}
-.askt{font-size:13px;max-width:110ch}
-.askw{font-size:12.5px;font-weight:600;margin-right:4px}
-.askb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
-.askb button.sm{padding:4px 9px;font-size:12px}
+
 body.on-year #flowbar{display:none}
 
 /* UX review: one accent fill for buttons and tabs (white text on it passes WCAG AA in both themes) */
@@ -908,6 +901,62 @@ code { border-radius: 6px; background: var(--soft); border-color: var(--line); }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
 [data-theme="dark"] tbody tr:hover td { background: #22191C; }
+/* --- UI polish (agent-ui): alignment, contrast, menus, dark theme. CSS only; no hooks changed. --- */
+/* Small grey labels (hero label, tile labels, "Working from", footer) reach WCAG AA 4.5:1 on white, ivory and the soft grey */
+:root { --meta: #76686B; }
+/* Banner: every label sits on the same top line, figures and notes share the bottom line, dividers run full height */
+.kband { align-items: stretch; }
+.kband .k { display: flex; flex-direction: column; }
+.kband .k .kv { margin-top: auto; padding-top: 3px; }
+/* More menu (top right): one width, labels left-aligned on one line */
+.topmore-pop { min-width: 200px; }
+.topmore-pop button { text-align: left; white-space: nowrap; justify-content: flex-start; }
+/* Steps ribbon: only step 1's note (the client's name, also shown in the banner) is cut with an ellipsis, so the five
+   steps stay on one line at 1366 to 1536 px; notes with a figure (the reversal) are never cut */
+.fsteps li small { white-space: nowrap; }
+.fsteps li:first-child small { max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1600px) {
+  .fsteps li + li { margin-left: 14px; }
+  .fsteps li + li::after { left: -13px; width: 11px; }
+  .fsteps li:first-child small { max-width: 150px; }
+}
+@media (max-width: 1440px) {
+  .flowbar { column-gap: 10px; }
+  .fmode button { padding: 6px 10px; }
+  .fsteps li { padding: 5px 8px 5px 4px; gap: 6px; }
+  .fsteps li + li { margin-left: 12px; }
+  .fsteps li + li::after { left: -11px; width: 10px; }
+  .fsteps li:first-child small { max-width: 104px; }
+}
+/* More tab: when a page from the menu is open, its label says which; the menu's hint is not repeated beside it */
+#tmore.on #tmoresub { display: none !important; }
+/* RCM guide: the "All reverse charge cases" heading reads as a card title like the others */
+.card-title .rcmall-t { font-family: var(--serif); font-weight: 400; font-size: 20px; }
+.card-title .rcmall-t .hint { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; }
+/* Notes: the "Treatment" column is text, so it reads from the left */
+#p5 table:not(.man-tbl) td:nth-child(3), #p5 table:not(.man-tbl) th:nth-child(3) { text-align: left; }
+/* Review: one double rule under the GSTR-2B total, not a second one under the bucket tiles */
+tr.bucket-sum td { border-bottom: 0; }
+/* Keyboard focus on the Single Period / Full Year switch is clearly visible */
+.uv-radio .uv-radio-opt input:focus-visible + .uv-radio-name { box-shadow: 0 0 0 2px var(--acc); }
+/* Dark theme: the editorial palette above had replaced the dark colours (white cards, dark text on dark fields).
+   Put the dark palette back with a stronger selector; white on the crimson fill stays at 5:1. */
+:root[data-theme="dark"] {
+  --bg: #111214; --card: #1A1C1F; --ink: #ECEDEF; --mut: #A9AEB7; --line: #2E3137; --rule: #ECEDEF;
+  --acc: #F0667B; --acc-fill: #C93A52; --acc-hover: #B5344A; --acc-edge: #6E1625; --acc-bg: #3A1820; --acc-border: #5C2531;
+  --ok: #6CC08E; --ok-bg: #16291E; --warn: #E0B15A; --warn-bg: #30260F; --bad: #F08A80; --bad-bg: #3A1A18;
+  --inp-line: #3A3E45; --edge: #3A3E45; --soft: #202227; --meta: #A3A9B2;
+  --shadow-card: none;
+}
+[data-theme="dark"] tr.tot td { background: #202227; }
+[data-theme="dark"] .as.now { border-color: #5C2531 !important; box-shadow: 0 0 0 3px #3A1820; }
+[data-theme="dark"] .fsteps li.now { box-shadow: 0 0 0 1px #5C2531, 0 0 0 4px #3A1820; }
+[data-theme="dark"] .privacy { border-color: #2C5A3D; }
+[data-theme="dark"] .uv-radio { background-color: var(--soft); box-shadow: 0 0 0 1px var(--line); }
+[data-theme="dark"] .uv-radio .uv-radio-name { color: var(--mut); }
+[data-theme="dark"] .uv-radio .uv-radio-opt input:checked + .uv-radio-name { background-color: var(--card); color: var(--ink); }
+[data-theme="dark"] .topbar #sealBtn { background: #fff; color: #800020; }
+@media print { .fsteps li:first-child small { max-width: none; } }
 </style>
 </head>
 <body>
@@ -1903,7 +1952,7 @@ code { border-radius: 6px; background: var(--soft); border-color: var(--line); }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.34 · Last updated 17 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.35 · Last updated 17 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -2122,12 +2171,30 @@ let imp3B = null;
 let impTurnoverMissing = false; // a GSTR-3B export without the 3.1(a)-(e) lines (condensed view)              // Table 4 of an imported GSTR-3B report (ITC claimed and reversed)
 const ROW_CAP = 200;
 let customLedgerMemory = (() => { try { return JSON.parse(localStorage.getItem('r42_ledger_memory') || '{}'); } catch (e) { return {}; } })();
+// Words that mean carrying goods (a service), not owning or running a passenger vehicle. Section 17(5)(a) and (b)(i) block
+// only motor vehicles for carrying persons (13 seats or fewer), their repair and insurance, and their renting; goods transport is not blocked.
+const GOODS_SVC = /\b(goods|truck|lorry|tempo|delivery|carrier|porter|parcels?|courier|cargo|freight|transport(ation)?|logistics?|shifting|movers|packers|consignment|gta|smartshift|dunzo|shadowfax|borzo|wefast|lalamove|cartage|carriage)\b/;
+const GOODS_MOVE = new RegExp(GOODS_SVC.source.replace('(goods|', '(goods|commercial|tractor|loading|unloading|hamali|'));
+// Rapido runs bike taxis and autos (passengers) and Rapido Parcel (goods); Roppen Transportation Services is its company name
+const RAPIDO = /\b(rapido|roppen)\b/;
+const PAX_WORDS = /\b(taxi|cabs?|rides?|auto|travel\w*|conveyance|passengers?)\b/;
+// Buying or keeping up a car or two-wheeler stays blocked even if it delivers goods: a two-wheeler is a vehicle for persons (section 17(5)(a), (ab))
+const VEH_UPKEEP = /\b(purchased?|repairs?|maintenance|servicing|insurance|spares?|spare\s+parts|tyres?|tires?|battery|emi)\b/;
+const PERS_VEH = /\b(two[\s-]?wheelers?|bikes?|scooters?|motor\s*cycles?|motorbikes?|cars?(?!go))\b/;
+function transportKind(name) {
+  const k = String(name || '').toLowerCase();
+  if (RAPIDO.test(k)) return /\b(parcels?|goods|delivery|courier)\b/.test(k) ? 'goods' : PAX_WORDS.test(k) ? 'pax' : 'rapido';
+  if (GOODS_SVC.test(k) && !/\b(staff|employees?|workers?|labou?r|passengers?)\b/.test(k) && !(PERS_VEH.test(k) && VEH_UPKEEP.test(k))) return 'goods';
+  return null;
+}
+const RAPIDO_WHY = 'Rapido: goods or a passenger ride? Rapido Parcel carries goods: credit allowed, not blocked by section 17(5). A Rapido bike taxi or auto ride carries persons: credit is blocked as hiring of a motor vehicle (section 17(5)(b)(i)), and the tax on it is paid by Rapido itself under section 9(5) (Notification 17/2017-CT(R)), not by you under reverse charge. Treated as common credit; if the bills are rides, move them to T3.';
+const GOODS_WHY = 'Goods transport (such as Porter, a parcel or tempo service, freight or courier). Its credit is not blocked: section 17(5)(a) and (b)(i) cover only motor vehicles for carrying persons, their repair and insurance, and their hire. It serves the whole business, so common credit.';
 // Section 17(5) items, clause by clause (ICAI Handbook on Blocked Credit). Each has exceptions, so every match is marked Check.
 const BLOCKED = [
-  [/\b(rent[\s-]?a[\s-]?cab|cab\s+(hire|charges?|rent)|taxi|car\s+(hire|rental|rent)|vehicle\s+(hire|rental|rent)|hiring\s+of\s+(car|vehicle)|leasing\s+of\s+(car|vehicle)|renting\s+of\s+(motor\s+)?vehicle|ola\b|uber\b)/, '17(5)(b)(i)', 'renting or hiring of motor vehicles', 'Allowed if the vehicle itself would qualify (for example a goods carrier), or if the employer must provide it by law.'],
-  [/^(?!.*\b(goods|truck|lorry|tempo|commercial|delivery|carrier|tractor)\b).*\b(motor\s*(car|vehicle)s?|cars?\b(?!go)|car\s+(repair|maintenance|insurance|purchase)|vehicle\s+(repair|maintenance|insurance|purchase|servicing)|two[\s-]?wheeler|bike|scooter)/, '17(5)(a) and (ab)', 'motor vehicles for passengers (13 seats or fewer), and their repair, maintenance and insurance', 'Allowed only if the vehicle is used to supply such vehicles, to carry passengers, or to train drivers; repair and insurance also by a maker of such vehicles or an insurer of them. Goods vehicles are not covered at all.'],
-  [/\b(vessel|aircraft|yacht|boat)s?\b/, '17(5)(aa) and (ab)', 'vessels and aircraft, and their repair, maintenance and insurance', 'Allowed if used for further supply, passenger transport, training, or carrying goods.'],
-  [/\b(food|beverages?|refreshments?|staff\s+tea|tea\s+(and|&)\s+coffee|office\s+tea|meals?|lunch|dinner|canteen|catering|caterers?|snacks|hotel\s+food|restaurant\s+bills?)\b/, '17(5)(b)(i)', 'food and beverages, outdoor catering', 'Allowed only when used to make the same kind of supply, or provided to staff because a law requires it.'],
+  [/^(?!.*\b(goods|cargo|parcels?|courier|freight|lorry|truck|tempo|porter|logistics?|consignment)\b).*\b(rent[\s-]?a[\s-]?cab|cab\s+(hire|charges?|rent)|taxi|car\s+(hire|rental|rent)|vehicle\s+(hire|rental|rent)|hiring\s+of\s+(car|vehicle)|leasing\s+of\s+(car|vehicle)|renting\s+of\s+(motor\s+)?vehicle|ola\b|uber\b|(rapido|roppen)\s+(rides?|auto|cab|taxi))/, '17(5)(b)(i)', 'renting or hiring of motor vehicles', 'Allowed if the vehicle itself would qualify (for example a goods carrier), or if the employer must provide it by law.'],
+  [{ test: k => /\b(motor\s*(car|vehicle)s?|cars?\b(?!go)|car\s+(repair|maintenance|insurance|purchase)|vehicle\s+(repair|maintenance|insurance|purchase|servicing)|two[\s-]?wheeler|bike|scooter)/.test(k) && !RAPIDO.test(k) && (!GOODS_MOVE.test(k) || (PERS_VEH.test(k) && VEH_UPKEEP.test(k) && !/\b(truck|lorry|tempo|tractor|goods|carrier)\b/.test(k))) }, '17(5)(a) and (ab)', 'motor vehicles for passengers (13 seats or fewer), and their repair, maintenance and insurance', 'Allowed only if the vehicle is used to supply such vehicles, to carry passengers, or to train drivers; repair and insurance also by a maker of such vehicles or an insurer of them. Goods vehicles are not covered at all.'],
+  [/^(?!.*\b(speakers?|headphones?|earphones?|earbuds?|airdopes|neckband|smart\s*watch|chargers?|electronics|audio)\b).*\b(vessel|aircraft|yacht|boat)s?\b/, '17(5)(aa) and (ab)', 'vessels and aircraft, and their repair, maintenance and insurance', 'Allowed if used for further supply, passenger transport, training, or carrying goods.'],
+  [/^(?!.*\b(fssai|licen[cs]es?|registration|testing)\b).*\b(food|beverages?|refreshments?|staff\s+tea|tea\s+(and|&)\s+coffee|office\s+tea|meals?|lunch|dinner|canteen|catering|caterers?|snacks|hotel\s+food|restaurant\s+bills?)\b/, '17(5)(b)(i)', 'food and beverages, outdoor catering', 'Allowed only when used to make the same kind of supply, or provided to staff because a law requires it.'],
   [/\b(beauty|salon|parlour|cosmetic|plastic\s+surgery|health\s+services?|medical\s+(expenses|treatment)|hospital\s+bills?)\b/, '17(5)(b)(i)', 'beauty treatment, health services, cosmetic and plastic surgery', 'Allowed only when used to make the same kind of supply, or required by law.'],
   [/\b(life\s+insurance|health\s+insurance|medical\s+insurance|mediclaim|group\s+(health|medical|term)\s+(insurance|policy)|term\s+insurance)\b/, '17(5)(b)(i)', 'life and health insurance', 'Allowed only when the law requires the employer to provide it, or when used to supply insurance.'],
   [/\b(club|gym|fitness|health\s+club|sports\s+club|club\s+membership)\b/, '17(5)(b)(ii)', 'membership of a club, health or fitness centre', 'No exception except where required by law.'],
@@ -2164,7 +2231,8 @@ function autoClassifyLedger(ledgerName) {
     return 'T1';
   }
   // 4. Tc: Capital Goods (Rule 43)
-  if (/\b(machinery|plant|capital\s+goods?|computers?|laptops?|servers?|air\s+conditioners?|furniture|equipments?|generators?|dies?|moulds?|fixed\s+assets?)\b/.test(key)) {
+  // Repairs, upkeep, hire and consumables of such items are expenses, not capital goods
+  if (/\b(machinery|plant|capital\s+goods?|computers?|laptops?|servers?|air\s+conditioners?|furniture|equipments?|generators?|dies?|moulds?|fixed\s+assets?)\b/.test(key) && !/\b(repairs?|maintenance|amc|servicing|service\s+charges?|stationery|consumables?|rent(al)?|hire|hiring|spares?|cartridges?|toner)\b/.test(key)) {
     return 'Tc';
   }
   // 5. T4: Exclusively Taxable / Export Direct Inputs (only when explicitly identifiable as direct manufacturing/export input)
@@ -2277,19 +2345,9 @@ function renderImporterTable() {
 
 
 /* ---------- How sure each bucket is, and the questions only the client can answer ---------- */
-const LVL_TXT = { proved: ['Proved', 'Decided from Tally\'s own records (items sold, the purchase a load carried, Ineligible ITC on the bill) or from the month\'s sales.'], presumed: ['Presumed', 'Decided by the usual rule of law for such a ledger. Nothing in Tally contradicts it.'], chosen: ['Chosen', 'Answered by you for this client, and remembered.'], ask: ['Ask', 'Tally cannot show this. Answer the question above the table.'] };
+const LVL_TXT = { proved: ['Proved', 'Decided from Tally\'s own records (items sold, the purchase a load carried, Ineligible ITC on the bill) or from the month\'s sales.'], presumed: ['Presumed', 'Decided by the usual rule of law for such a ledger. Nothing in Tally contradicts it.'], chosen: ['Chosen', 'Answered by you for this client, and remembered.'], ask: ['Ask', 'Tally cannot show this. The bucket shown is the usual one for such a ledger: check the bills and change it in this row if needed.'] };
 function lvlBadge(l) { return l && LVL_TXT[l] ? ` <span class="lvl lvl-${l}" title="${LVL_TXT[l][1].replace(/"/g, '&quot;')}">${LVL_TXT[l][0]}</span>` : ''; }
-const ASK_OPTS = [['T4', 'Only for sales with GST'], ['C2', 'For both kinds of sales'], ['T2', 'Only for sales without GST'], ['T3', 'Blocked: food, car, building, gifts'], ['T1', 'Personal, not business']];
-function askPanelHtml(g, keys) {
-  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const list = keys.map((k, i) => [k, i]).filter(([k]) => g[k].check && !/\u0001inelig$/.test(k) && !g[k].allNoTax && Math.abs(g[k].tax) >= 0.005);
-  if (!list.length) return importedRows.some(r => r.in2B !== false && Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0)) >= 0.005) ? `<div class="askbox done"><b>No questions for this client.</b> Every ledger is decided from Tally's records, a rule of law, or an earlier answer.</div>` : '';
-  const total = list.reduce((a, [k]) => a + g[k].tax, 0);
-  return `<div class="askbox" id="askBox"><div class="askh"><b>${list.length} question${list.length > 1 ? 's' : ''} for this client</b> <span class="hint">credit ₹ ${fmt(total)}. Tally cannot show these. Each answer is remembered for this client, monthly and full year.</span></div>
-  ${list.map(([k, i]) => { const o = g[k], lead = String(o.askTxt || o.why || '').replace(/<[^>]+>/g, ''), cut = lead.length > 260 ? lead.slice(0, 257).replace(/\s+\S*$/, '') + '…' : lead;
-    const opts = ASK_OPTS;
-    return `<div class="askq"><div class="askt"><b>${esc(o.name)}</b> <span class="hint">₹ ${fmt(o.tax)} on ${o.n} bill${o.n > 1 ? 's' : ''}</span><div class="hint">${esc(cut)}</div></div><div class="askb"><span class="askw">What is it used for?</span>${opts.map(([b, t]) => `<button class="sm${o.askB === b ? ' p' : ''}" onclick="setLedgerBucket(${i}, '${b}')" title="${b}">${t}</button>`).join('')}</div></div>`; }).join('')}</div>`;
-}
+// The ledger summary asks no questions: each ledger's bucket is decided by the tool, and staff change it in the table if needed
 function renderLedgerSummary() {
   const box = $('impLedgerSummary');
   if (!box) return;
@@ -2332,7 +2390,6 @@ function renderLedgerSummary() {
       const ex = ['imp_31c', 'imp_31e'].reduce((a, id) => a + (+($(id) || {}).value || 0), 0);
       return ntv >= 1 && ex < 1 ? `<div class="alert warn" style="margin:0 0 10px"><b>Purchases without GST ₹ ${fmt(ntv)}, but no exempt sales this month.</b> If these goods (exempt or nil-rated, for example loose food grains or papad) are sold, those sales are exempt and belong in GSTR-3B 3.1(c). Then Rule 42 reverses part of the common credit, and the reversal shown now (no exempt sales) would be too low. Check the sales of these goods in Tally, and that their stock items are marked Exempt or Nil rated. If they are only in stock and not yet sold, or were bought for a taxable product, nothing changes.</div>` : '';
     })()}
-    ${askPanelHtml(g, keys)}
     <div class="scroll" style="margin-bottom:12px"><table>
       <thead><tr><th>Ledger</th><th>Rows</th><th>ITC (₹)</th><th>Bucket for every row of this ledger</th><th style="text-align:left;min-width:300px">Why</th>${aiHas ? '<th style="text-align:left;min-width:260px">Assistant</th>' : ''}</tr></thead>
       <tbody>${keys.slice(0, 80).map((k, i) => setupInject(SN, SNshown, k, ((k, i) => {
@@ -2341,9 +2398,10 @@ function renderLedgerSummary() {
 const heldWhy = o => `<b>Not counted: ${o.heldN} reverse charge payment${o.heldN > 1 ? 's' : ''}, tax ₹ ${fmt(o.heldTax)}</b> (${[...new Set(o.heldDates)].slice(0, 4).join(', ')}${o.heldDates.length > 4 ? '…' : ''}). Tally's GSTR-3B leaves ${o.heldN > 1 ? 'them' : 'it'} out, so no credit. In Tally: if it is reverse charge, fill the party details on the payment; if not, remove the reverse charge mark.`;
         if (/\u0001inelig$/.test(k) && importedRows.some(r => r.inelig && r.eligFix && String(r.ledger || '').trim().toLowerCase() + '\u0001inelig' === k)) return `<tr><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill ${Object.keys(o.buckets)[0]}">${Object.keys(o.buckets)[0]}</span> <span class="hint">counted as eligible</span></td><td class="why"><b>Counted as eligible: you confirmed Tally's "Ineligible ITC" mark is a mistake.</b> The reversal here is worked out as if Tally were correct. Until the ledger and these bills are fixed in Tally, Tally's own GSTR-3B still shows ₹ ${fmt(o.tax)} in 4(B)(1): fix Tally and read the month again, or file 4(B)(1) with ITC Desk's figure. <button class="sm" onclick="eligFixList(${escA(JSON.stringify(String(o.name)))})">Download the bills to fix in Tally</button> <button class="sm" style="margin-left:4px" onclick="eligFixSet(${escA(JSON.stringify(String(o.name)))}, false)">Undo</button></td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (/\u0001inelig$/.test(k) && looksTrading(o.name)) return `<tr class="setupbad"><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill T3">T3</span> <span class="hint">as Tally has it</span></td><td class="why"><div class="setupwarn"><b>Tally setup warning: ₹ ${fmt(o.tax)} of credit may be lost.</b> This looks like a purchase ledger for goods you trade, but its bills are marked "Ineligible ITC", so Tally reverses the whole credit in GSTR-3B 4(B)(1). If these goods are sold with GST, the credit is eligible. Fix in Tally:<br>1. Alter this ledger (and its stock items, if GST is set there). In the GST rate details, set <b>Eligible for Input Tax Credit</b> to Yes, in every "Applicable From" row.<br>2. Bills already entered keep their own setting. Open GSTR-3B, drill into these vouchers, select them all and use <b>Set Effective Date</b> (bottom right of that screen) so Tally applies the corrected ledger setting to them. The downloaded list helps you tick them off.<br>Then read the month again. If the goods really are for exempt sales or personal use, leave it as it is.<div style="margin-top:8px"><button class="sm p" onclick="eligFixSet(${escA(JSON.stringify(String(o.name)))}, true)">Tally's mark is wrong: count as eligible</button> <span class="hint">Remembered for this client; Undo any time.</span> <button class="sm" onclick="eligFixList(${escA(JSON.stringify(String(o.name)))})">Download the bills to fix in Tally</button></div></div></td>${aiHas ? '<td></td>' : ''}</tr>`;
+        if (/\u0001inelig$/.test(k) && !looksTrading(o.name) && transportKind(o.name) === 'goods') return `<tr class="setupbad"><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill T3">T3</span> <span class="hint">as Tally has it</span></td><td class="why"><div class="setupwarn"><b>Tally setup warning: ₹ ${fmt(o.tax)} of credit may be lost.</b> This is goods transport (freight, Porter, parcel, tempo, courier), but its bills are marked "Ineligible ITC", so Tally reverses the whole credit in GSTR-3B 4(B)(1). Credit on goods transport, including tax paid under reverse charge, is not blocked: section 17(5)(a) and (b)(i) cover only motor vehicles for carrying persons, their repair and insurance, and their hire. Fix in Tally:<br>1. Alter this ledger (and its stock items, if GST is set there). In the GST rate details, set <b>Eligible for Input Tax Credit</b> to Yes, in every "Applicable From" row.<br>2. Bills already entered keep their own setting. Open GSTR-3B, drill into these vouchers, select them all and use <b>Set Effective Date</b> (bottom right of that screen) so Tally applies the corrected ledger setting to them. The downloaded list helps you tick them off.<br>Then read the month again. If the bills are passenger rides (cab, bike taxi) or the goods carried are only for exempt sales, leave it as it is.<div style="margin-top:8px"><button class="sm p" onclick="eligFixSet(${escA(JSON.stringify(String(o.name)))}, true)">Tally's mark is wrong: count as eligible</button> <span class="hint">Remembered for this client; Undo any time.</span> <button class="sm" onclick="eligFixList(${escA(JSON.stringify(String(o.name)))})">Download the bills to fix in Tally</button></div></div></td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (/\u0001inelig$/.test(k)) return `<tr class="notax"><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill T3">T3</span> <span class="hint">fixed</span></td><td class="why">Marked "Ineligible ITC" on the bill in Tally. Tally reverses it itself in GSTR-3B 4(B)(1), so it stays T3 and is left out of ITC Desk's journal. If the mark is right, there is nothing more to do here; if it was put by mistake, see the note above.</td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (o.allNoTax && !o.buckets.IGN && o.heldN === o.n) return `<tr class="notax"><td>${esc(o.name)}</td><td>${o.n}</td><td>0.00</td><td><span class="pill T3">Check</span> <span class="hint">Not counted</span></td><td class="why">${heldWhy(o)}</td>${aiHas ? '<td></td>' : ''}</tr>`;
-        if (o.allNoTax && !o.buckets.IGN) return `<tr class="notax"><td>${esc(o.name)}</td><td>${o.n}</td><td>0.00</td><td><span class="hint">No GST on these bills</span></td><td class="why"><b>No input tax credit, so nothing to reverse.</b> These purchases (₹ ${fmt(o.val)}) carry no GST: exempt or nil-rated goods, or goods bought from a supplier who does not charge GST. They are listed only so the purchases agree with Tally's Purchase Register. Rule 42 is worked out on credit taken, so they do not change the reversal. If GST was in fact charged on any of these bills, the tax ledger is missing from the voucher in Tally: correct the voucher there.</td>${aiHas ? '<td></td>' : ''}</tr>`;
+        if (o.allNoTax && !o.buckets.IGN) return `<tr class="notax"><td>${esc(o.name)}</td><td>${o.n}</td><td>0.00</td><td><span class="hint">No GST on these bills</span></td><td class="why"><b>No input tax credit, so nothing to reverse.</b> These purchases (₹ ${fmt(o.val)}) carry no GST: exempt or nil-rated goods, or goods bought from a supplier who does not charge GST. They are listed only so the purchases agree with Tally's Purchase Register. Rule 42 is worked out on credit taken, so they do not change the reversal. If GST was in fact charged on any of these bills, the tax ledger is missing from the voucher in Tally: correct the voucher there.${rcmMissingNote(o)}</td>${aiHas ? '<td></td>' : ''}</tr>`;
         return `<tr><td>${esc(o.name)}${lvlBadge(o.lvl)}</td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><select onchange="setLedgerBucket(${i}, this.value)" style="min-width:210px">${cur ? '' : '<option value="" selected disabled>Mixed (see why)</option>'}${(canIgn(k) || o.buckets.IGN ? optsIgn : opts).map(([v, t]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td class="why">${coachOn() ? `<button class="sm coachbtn" onclick="coachOpen(${i})" title="Answer a few questions: bucket and reverse charge, with the reason">Coach</button>` : ''}${!cur && o.bt ? `<div class="dnwhy">${(() => { const tl = Object.values(o.bt).reduce((x, v) => x + v.tally, 0), tlT = (o.bt.T3 || { t: 0 }).t, other = Object.entries(o.bt).filter(([b]) => b !== 'T3' || !tl);
   return tl && Object.keys(o.bt).length === 2 && o.bt.T3 && o.bt.T3.tally === o.bt.T3.n
     ? `<b>Mixed is correct here. Nothing to do.</b> ${o.bt.T3.n} bill${o.bt.T3.n > 1 ? 's are' : ' is'} marked "Ineligible ITC" in Tally (₹ ${fmt(tlT)}): Tally reverses ${o.bt.T3.n > 1 ? 'them' : 'it'} itself, so ${o.bt.T3.n > 1 ? 'they stay' : 'it stays'} in T3. The other ${other.map(([b, v]) => `${v.n} bill${v.n > 1 ? 's' : ''} (₹ ${fmt(v.t)}) ${v.n > 1 ? 'are' : 'is'} in ${b}`).join(', ')}. Changing the bucket here moves only those.`
@@ -2716,7 +2774,7 @@ function ledgerRate(name, rows) {
   const eff = tx / tv * 100;
   return STD_RATES.reduce((a, b) => Math.abs(b - eff) < Math.abs(a - eff) ? b : a, STD_RATES[0]);
 }
-const isStockLedger = n => /\bpur(?:c|\b)|\bstock\b|\bgoods\b|traded|resale|raw\s*material/i.test(n) && !/return|freight|transport|expense|service|repair|rent/i.test(n);
+const isStockLedger = n => /\bpur(?:c|\b)|\bstock\b|\bgoods\b|traded|resale|raw\s*material/i.test(n) && !/return|freight|transport|expense|service|repair|rent|hire/i.test(n);
 
 function judgeBuckets() {
   ignoreUnapply();
@@ -2769,17 +2827,25 @@ function judgeBuckets0() {
       if (ef === 0) return set('C2', 'All sales this month are taxable, so common credit carries no Rule 42 reversal. GSTR-2B does not say what was bought: move this supplier to T3 if the credit is blocked (food, motor vehicles, building works) or to T1 if it is personal.', false);
       return set('C2', `GSTR-2B shows the supplier, not what was bought, so this is treated as common credit until you choose: stock for taxable sales is T4, for exempt sales only T2, blocked credit T3.${rs[0].rate ? ' Rate on the bills: ' + rs[0].rate + '%.' : ''} Your choice is remembered for this supplier next month.`, true);
     }
-    const kw = autoClassifyLedger(name);
+    const kw = autoClassifyLedger(name), tk = transportKind(name);
+    if (!rs[0].rcm && kw === 'C2' && tk === 'rapido') return set('C2', RAPIDO_WHY, true);
+    if (!rs[0].rcm && kw === 'C2' && tk === 'goods' && !isStockLedger(name)) return set('C2', GOODS_WHY, false);
     if (kw !== 'C2' && !rs[0].rcm) {
       const lab = { T1: 'used for non-business purposes', T2: 'used only for exempt supplies', T3: 'blocked under section 17(5)', T4: 'used only for taxable supplies', Tc: 'a capital good' }[kw];
       const bc = kw === 'T3' ? blockedClause(name) : null;
       // A food, hotel or health business uses these to make the same kind of supply, so the block does not apply
       if (bc && bc.clause === '17(5)(b)(i)' && !/renting/.test(bc.what) && /food|hotel|restaurant|cater|bakery|sweets|hospital|clinic|salon|spa|beauty/.test(cname)) return set('C2', `Section ${bc.clause} blocks ${bc.what}, but not when used to make the same kind of supply, as this business does. Treated as common credit.`, true);
       if (bc) return set('T3', `Blocked under section ${bc.clause}: ${bc.what}. ${bc.unless}`, true);
+      if (kw === 'T3' && /staff\s+welfare/i.test(name)) return set('T3', 'Staff welfare: treated as blocked, as it is mostly food, refreshments, club or health membership and staff outings (section 17(5)(b)). Items such as uniforms, safety gear or first aid are not blocked: move those bills to C2.', true);
       return set(kw, `The ledger name shows it is ${lab}.`, kw === 'Tc');
     }
     if (rs[0].rcm) {
       if (/rent of premises/.test(name)) return set('C2', 'Rent of the godown or premises serves the whole business, so it is common credit.', false);
+      const bcR = blockedClause(name);
+      if (tk !== 'goods' && tk !== 'rapido' && /\b(rapido|roppen|ola|uber)\b/i.test(name)) return set('T3', 'A ride booked on an app (Rapido, Ola, Uber): the app itself pays the tax under section 9(5) (Notification 17/2017-CT(R)), so no reverse charge was due from you, and credit on a passenger ride is blocked anyway (section 17(5)(b)(i)). Treated as blocked. Remove the reverse charge mark in Tally.', true);
+      if (tk !== 'goods' && tk !== 'rapido' && bcR && bcR.idx === 0 && !/renting of motor vehicle/.test(name)) return set('T3', 'Hire of a cab or car, paid under reverse charge (Notification 13/2017-CT(R), entry 15). Credit is blocked under section 17(5)(b)(i) unless the vehicle itself would qualify (a goods carrier, or used to carry passengers for hire) or the law requires it. The tax still has to be paid.', true);
+      if (tk === 'rapido') return set('C2', RAPIDO_WHY + ' Rapido does not come under reverse charge for a ride; for a parcel, only if it acts as a goods transport agency (issues a consignment note).', true);
+      if (tk === 'goods' && !/freight/.test(name) && !(/\bcourier\b/i.test(name) && !/\b(gta|lorry|truck|transport)\b/i.test(name))) return set('C2', 'Goods transport paid under reverse charge (section 9(3); Notification 13/2017-CT(R), entry 1, goods transport agency). The credit is not blocked: section 17(5)(a) and (b)(i) cover only motor vehicles for carrying persons, their repair and insurance, and their hire. It serves the whole business, so common credit.' + (ef === 0 ? ' All sales this month are taxable, so none of it is reversed.' : ' If a load carried only exempt goods, move it to T2.'), ef !== null && ef > 0.01);
       if (/freight/.test(name) && ef === 0) return set('C2', 'Freight serves the whole business, so it is common credit. All sales this month are taxable (no exempt or non-GST sales), so none of it is reversed.', false);
       if (/freight/.test(name)) return set('C2', 'Freight carries stock for both taxable and exempt sales, so it is common credit. If a load carried only exempt goods, move it to T2; freight on some exempt goods (such as foodgrains) may not attract reverse charge at all.', ef !== null && ef > 0.01);
       if (/renting of motor vehicle/.test(name)) return set('T3', 'Renting of a motor vehicle, paid under reverse charge. Credit is blocked under section 17(5)(b)(i) unless the vehicle itself would qualify (a goods carrier, or used to carry passengers for hire) or the law requires it. The tax still has to be paid.', true);
@@ -2908,7 +2974,8 @@ function kpiRender() {
   put('k_rev', T > 0 && rv ? rv : '', 'Table 4(B)(1): Rules 42, 43 and section 17(5)');
   const r37 = tileV('p4', /4\(B\)\(2\)/);
   put('k_r37', r37 && r37 !== '₹ 0.00' ? r37 : (r37 ? r37 : ''), 'Table 4(B)(2): unpaid after 180 days');
-  put('k_net', T > 0 ? tileV('res1', /Net ITC/i) : '', 'Table 4(C): stays in the credit ledger');
+  // Net ITC only when the reversal itself is worked out: with wrong buckets or turnover (or no sales) it is not known
+  put('k_net', T > 0 && /\d/.test(rv) ? tileV('res1', /Net ITC/i) : '', 'Table 4(C): stays in the credit ledger');
   const eye = $('k_eye');
   if (eye) {
     const ps = $('meta_period'), fy = $('FY'), nm = (($('meta_name') || {}).value || '').trim();
@@ -3238,9 +3305,9 @@ function processUploadedFiles(fileList) {
       r.readAsText(file);
     } else if (ext === 'xml') {
       const r = new FileReader();
-      r.onload = e => { parseTallyXML(e.target.result, file.name); done(); };
+      r.onload = e => { parseTallyXML(tallyText(new Uint8Array(e.target.result)), file.name); done(); };
       r.onerror = () => { impNotes.push(`${file.name}: could not be read.`); done(); };
-      r.readAsText(file);
+      r.readAsArrayBuffer(file);
     } else if (ext === 'csv' || ext === 'txt') {
       // CSV / Tally ASCII: own reader, so Indian day-month dates are never read as month-day
       const r = new FileReader();
@@ -3732,7 +3799,24 @@ function rcmFreightNote(o) {
   pts.push('<b>GTA carrying agricultural produce, food grains, flour, pulses, rice, milk, salt or organic manure</b>: exempt (entry 21). Small freight amounts are not exempt any more (removed from 18-07-2022)' + (exBuy ? '. This month has purchases without GST, so some freight may be on such goods' : '') + '.');
   return `<div class="dnwhy"><span class="pill T3" style="margin-right:6px">Check</span><b>Reverse charge on freight: ₹ ${fmt(o.frTax)} on ${o.frN} line${o.frN > 1 ? 's' : ''}. Was it payable at all?</b><ul style="margin:4px 0 0;padding-left:18px">${pts.map(x => '<li>' + x + '</li>').join('')}</ul>If none applies, it is correct as it is. If one applies, no GST was due: correct the entry in Tally (remove the reverse charge mark); the credit and its Rule 42 share then go too. Notification 12/2017-CT(Rate).</div>`;
 }
+// A service on the reverse charge list, booked with no GST at all: the tax may be due from the business itself
+function rcmMissingNote(o) {
+  const n = String(o.name || '');
+  if (o.rcm || /\b(rcm|reverse\s*charge)\b/i.test(n)) return '';
+  const say = (what, law) => `<div class="dnwhy"><span class="pill T3" style="margin-right:6px">Check</span><b>Reverse charge may be due.</b> ${what} If it applies, the business pays the tax itself in GSTR-3B 3.1(d) and takes the same amount as credit (${law}). Book it in Tally as a reverse charge purchase.</div>`;
+  if (/\b(advocates?|legal|lawyers?|law\s+firm)\b/i.test(n)) return say('Legal fees of an advocate or a firm of advocates are under reverse charge when paid by a business entity.', 'section 9(3); Notification 13/2017-CT(R), entry 2; a business with turnover up to the registration limit in the earlier year is exempt, Notification 12/2017-CT(R), entry 45');
+  if (/\b(security|guards?)\b/i.test(n) && !/\bdeposit\b/i.test(n)) return say('Security services from a supplier who is not a company (an individual or a firm) to a registered business are under reverse charge.', 'section 9(3); Notification 13/2017-CT(R), entry 14');
+  if (/\b(director'?s?|sitting\s+fees?)\b/i.test(n) && !/salary|remuneration/i.test(n)) return say("A director's sitting fees or commission paid by a company are under reverse charge.", 'section 9(3); Notification 13/2017-CT(R), entry 6');
+  if (/\bsponsor/i.test(n)) return say('Sponsorship paid by a company or a firm is under reverse charge.', 'section 9(3); Notification 13/2017-CT(R), entry 4');
+  if (/\b(rent|renting|lease)\b/i.test(n) && !/\b(cab|car|vehicle|machine\w*|equipment|generator)\b/i.test(n)) return say('Rent of a building from a landlord without GST registration is under reverse charge: commercial property from 10-10-2024, a residential building rented to a registered person from 18-07-2022.', 'section 9(3); Notification 13/2017-CT(R), entries 5AB and 5AA, inserted by Notification 09/2024-CT(R) and 05/2022-CT(R)');
+  if (/\b(freight|lorry|truck|gta|cartage)\b|goods\s+transport|\bporter\b|transport(ation)?\s+charges?/i.test(n)) return say('Freight paid to a goods transport agency (one that issues a consignment note or lorry receipt) and not charging GST is under reverse charge at 5%. Without a consignment note it is plain road transport and exempt (Notification 12/2017-CT(R), entry 18): then nothing is due.', 'section 9(3); Notification 13/2017-CT(R), entry 1');
+  return '';
+}
 function rcmDoubt(o) {
+  // Rides booked on an app: the app pays the tax under section 9(5), so the rider pays no reverse charge
+  if (o.rcm && /\b(rapido|roppen|ola|uber)\b/i.test(o.name) && transportKind(o.name) !== 'goods') return '<div class="dnwhy"><b>Check this entry:</b> a ride booked on Rapido, Ola or Uber is taxed in the hands of the app itself under section 9(5) (Notification 17/2017-CT(R)); you do not pay it under reverse charge. If it is marked reverse charge in Tally, the tax was not payable: remove the reverse charge mark in Tally. Rapido Parcel (goods) is under reverse charge only if Rapido acts as a goods transport agency and issues a consignment note; otherwise transport of goods by road is exempt (Notification 12/2017-CT(R), entry 18).</div>';
+  // Courier is not on the reverse charge list: a registered courier charges GST on its own bill
+  if (o.rcm && /\bcourier\b/i.test(o.name) && !/\b(gta|freight|lorry|truck|transport)\b/i.test(o.name)) return '<div class="dnwhy"><b>Check this entry:</b> courier service is <b>not</b> under reverse charge (Notification 13/2017-CT(R) lists a goods transport agency, not a courier agency). A registered courier charges GST on its own bill; an unregistered one charges none. If it is marked reverse charge in Tally, the tax was not payable: remove the mark in Tally.</div>';
   // Brokerage, commission and vehicle repair are not on the reverse charge list (Notification 13/2017-CT(R)) either
   if (o.rcm && /broke?ra?ge|commission|\bdalali\b|\bdalal\b/i.test(o.name) && !/insurance|recovery|direct selling|business (facilitator|correspondent)|director/i.test(o.name)) return '<div class="dnwhy"><b>Check this entry:</b> brokerage and commission are <b>not</b> under reverse charge, except an insurance agent\'s, a recovery agent\'s, or a direct selling agent\'s or business facilitator\'s for a bank or NBFC (Notification 13/2017-CT(R)). A registered broker charges GST on his bill; an unregistered one charges none. A commission agent\'s service for sale or purchase of agricultural produce is exempt (Notification 12/2017-CT(R) entry 54(g)). If the reverse charge was not payable, its credit is doubtful too. See the RCM guide tab.</div>';
   if (o.rcm && /repair|maintenance|servicing|spares|service charges?/i.test(o.name) && !/rent|hire|security|manpower/i.test(o.name)) return '<div class="dnwhy"><b>Check this entry:</b> repair and maintenance (of vehicles or anything else) is <b>not</b> under reverse charge (Notification 13/2017-CT(R)). A registered workshop charges GST on its bill; an unregistered one charges none. If the reverse charge was not payable, its credit is doubtful too; and credit on repair of a car or other passenger vehicle is blocked anyway (section 17(5)(ab)). See the RCM guide tab.</div>';
@@ -4021,7 +4105,7 @@ function basisOfWorking(L) {
     ['Proved', 'From Tally\'s records: how the items were sold, the purchase a freight or loading bill carried, bills marked Ineligible ITC, or the period\'s sales', by.proved],
     ['Presumed', 'By the usual rule of law for the ledger (for example a service used by the whole business is common credit); nothing in Tally contradicts it', by.presumed],
     ['Chosen', 'Answered for this client by the person preparing the working, and remembered', by.chosen],
-    ['Open question', 'Tally cannot show it; to be answered before filing', by.ask]
+    ['Check the bill', 'Tally cannot show it; to be answered before filing', by.ask]
   ].filter(x => x[2][0]);
   const lines = [];
   if (style) lines.push('Books: ' + style);
@@ -4278,7 +4362,7 @@ function exportExcel() {
     put(Lw, 'B' + n, M.bills.length ? { t: 'n', f: `SUMPRODUCT(--(${rng('C')}=A${n}))`, v: o.n, z: '0' } : { t: 'n', v: o.n, z: '0' }, S.num);
     put(Lw, 'C' + n, M.bills.length ? fv(`SUMPRODUCT((${rng('C')}=A${n})*(${rng('I')}="Yes")*${rng('H')})`, o.itc) : nv(o.itc), S.num);
     put(Lw, 'D' + n, sv(o.bucket), S.tdC); put(Lw, 'E' + n, sv(o.setup ? 'Check: ' + o.setup : o.check ? 'Check' : ''), o.setup ? S.how : S.chk);
-    put(Lw, 'F' + n, sv(o.why), S.how); put(Lw, 'G' + n, sv(o.lvl ? (o.lvl === 'ask' ? 'Open question' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''), S.tdC);
+    put(Lw, 'F' + n, sv(o.why), S.how); put(Lw, 'G' + n, sv(o.lvl ? (o.lvl === 'ask' ? 'Check the bill' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''), S.tdC);
   });
   const nl = Math.max(2, M.ledgers.length + 1);
   if (M.ledgers.length) {
@@ -4474,7 +4558,7 @@ function savePdfReport() {
   const span = ds.length ? ` (bills dated ${dmy(ds[0])} to ${dmy(ds[ds.length - 1])})` : '';
   if (M.ledgers.length) content.push(land(), { text: 'Ledgers' + span, style: 'h1' }, small('Each purchase and expense ledger with its Rule 42 bucket and the reason for it.'),
     table([95, 28, 62, 40, M.ledgers.some(o => o.setup) ? 120 : 32, '*', 60], ['Ledger', R('Bills', { bold: true }), R('ITC (₹)', { bold: true }), 'Bucket', 'Check', 'Reason', 'Basis'],
-      M.ledgers.map(o => [o.name, R(o.n), R(money(o.itc)), o.bucket, o.setup ? { text: 'Check: ' + o.setup, fontSize: 6.6 } : o.check ? 'Check' : '', { text: o.why || '', fontSize: 7.2 }, o.lvl ? (o.lvl === 'ask' ? 'Open question' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''])
+      M.ledgers.map(o => [o.name, R(o.n), R(money(o.itc)), o.bucket, o.setup ? { text: 'Check: ' + o.setup, fontSize: 6.6 } : o.check ? 'Check' : '', { text: o.why || '', fontSize: 7.2 }, o.lvl ? (o.lvl === 'ask' ? 'Check the bill' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''])
         .concat([[B('Total'), R(M.ledgers.reduce((s, o) => s + o.n, 0), { bold: true }), R(money(M.ledgers.reduce((s, o) => s + o.itc, 0)), { bold: true }), '', '', '', '']]), { tot: true, fs: 7.6 }));
   const itcOf = r => (Number(r.igst) || 0) + (Number(r.cgst) || 0) + (Number(r.sgst) || 0);
   const FYM = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
@@ -4646,7 +4730,7 @@ function printReport() {
   const span = ds.length ? (full ? ` (bills dated ${dmy(ds[0])} to ${dmy(ds[ds.length - 1])})` : '') : '';
   const ledHtml = M.ledgers.length ? `<section class="rp-land"><h2>Ledgers${span}</h2><p class="rp-small">Each purchase and expense ledger with its Rule 42 bucket and the reason for it.</p>
     <table class="rp-t rp-led"><thead><tr><th style="width:17%">Ledger</th><th class="n" style="width:5%">Bills</th><th class="n" style="width:11%">ITC (₹)</th><th style="width:7%">Bucket</th><th style="width:6%">Check</th><th>Reason</th><th style="width:10%">Basis</th></tr></thead><tbody>
-    ${M.ledgers.map(o => `<tr><td>${esc(o.name)}</td><td class="n">${o.n}</td><td class="n">${money(o.itc)}</td><td>${esc(o.bucket)}</td><td${o.setup ? ' class="m"' : ''}>${o.setup ? 'Check: ' + esc(o.setup) : o.check ? 'Check' : ''}</td><td class="m">${esc(o.why)}</td><td class="m">${o.lvl ? (o.lvl === 'ask' ? 'Open question' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''}</td></tr>`).join('')}
+    ${M.ledgers.map(o => `<tr><td>${esc(o.name)}</td><td class="n">${o.n}</td><td class="n">${money(o.itc)}</td><td>${esc(o.bucket)}</td><td${o.setup ? ' class="m"' : ''}>${o.setup ? 'Check: ' + esc(o.setup) : o.check ? 'Check' : ''}</td><td class="m">${esc(o.why)}</td><td class="m">${o.lvl ? (o.lvl === 'ask' ? 'Check the bill' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''}</td></tr>`).join('')}
     <tr class="tot"><td>Total</td><td class="n">${M.ledgers.reduce((s, o) => s + o.n, 0)}</td><td class="n">${money(M.ledgers.reduce((s, o) => s + o.itc, 0))}</td><td colspan="4"></td></tr></tbody></table></section>` : '';
   const sum = k => bills.reduce((s, r) => s + (Number(r[k]) || 0), 0);
   const billHtml = bills.length ? `<section class="rp-land"><h2>Bills${span}</h2><p class="rp-small">Purchase and reverse-charge bills read, with their input tax credit and bucket.</p>
@@ -5121,10 +5205,12 @@ function parseTallySheetRows(rows, fileName) {
     }
     if (isRcmSheet) {
       const nat = (partyTxt + ' ' + String(row.join(' '))).toLowerCase();
-      ledgerTxt = /rent|godown|premises|warehouse|building|shop/.test(nat) ? 'Reverse charge: rent of premises'
+      const goodsNat = /porter|smartshift|logistic|transport|lorry|truck|freight|cargo|roadway|carrier|movers|courier|tempo|parcel|hamali/.test(nat);
+      ledgerTxt = !goodsNat && /rent[\s-]?a[\s-]?cab|\bcabs?\b|taxi|car\s+(hire|rent(al)?)|(rapido|roppen)\s+(rides?|auto|cab|taxi)/.test(nat) ? 'Reverse charge: renting of motor vehicle'
+        : /rent|godown|premises|warehouse|building|shop/.test(nat) ? 'Reverse charge: rent of premises'
         : /porter|smartshift|logistic|transport|lorry|truck|freight|cargo|roadway|carrier|movers|courier|tempo|parcel|hamali|delhivery|dtdc|blue ?dart|gati\b|safexpress|shadowfax|rivigo|\btci\b|\bvrl\b/.test(nat) ? 'Reverse charge: freight and transport'
         : /advocate|legal|lawyer|law firm/.test(nat) ? 'Reverse charge: legal fees'
-        : /rent[\s-]?a[\s-]?cab|cab|taxi|travels|car\s+hire|vehicle\s+hire|tours\s+and\s+travels/.test(nat) ? 'Reverse charge: renting of motor vehicle'
+        : /rent[\s-]?a[\s-]?cab|\bcabs?\b|taxi|travels|car\s+hire|vehicle\s+hire|tours\s+and\s+travels/.test(nat) ? 'Reverse charge: renting of motor vehicle'
         : /sponsor/.test(nat) ? 'Reverse charge: sponsorship'
         : /arbitra/.test(nat) ? 'Reverse charge: legal fees'
         : /google|facebook|meta\s+platforms|amazon\s+web|microsoft|linkedin|zoom|import\s+of\s+service|foreign/.test(nat) ? 'Reverse charge: import of services'
@@ -5298,7 +5384,7 @@ function parse2BJson(obj, fname) {
     st.cn++;
   }));
   (dd.isd || []).forEach(sp => (sp.doclist || []).forEach(doc => {
-    p2bPush(st, { gstin: sp.ctin, name: sp.trdnm, ledger: 'ISD: ' + (sp.trdnm || sp.ctin), no: doc.docnum, date: doc.docdt, i: cleanNum(doc.igst), c: cleanNum(doc.cgst), s: cleanNum(doc.sgst), avail: yes(doc.itcelg), neg: /cn|credit/i.test(doc.doctyp || '') });
+    p2bPush(st, { gstin: sp.ctin, name: sp.trdnm, ledger: 'ISD: ' + (sp.trdnm || sp.ctin || 'Input Service Distributor'), no: doc.docnum, date: doc.docdt, i: cleanNum(doc.igst), c: cleanNum(doc.cgst), s: cleanNum(doc.sgst), avail: yes(doc.itcelg), neg: /cn|credit/i.test(doc.doctyp || '') });
     st.isd++;
   }));
   [].concat(dd.impg || [], dd.impgsez || []).forEach(b => {
@@ -5346,7 +5432,8 @@ function parseGSTJson(rawText, fileName) {
 function allocTaxByRate(lines, taxL) {
   const rateOf = n => { n = String(n || ''); if (/ex[ae]?m?pte?d?|exempt|nil[\s-]*rated|non[\s-]*gst|without\s*(gst|tax)|tax[\s-]*free|\bnil\b|@\s*0\s*%|\b0\s*%/i.test(n)) return 0; const m = n.match(/(\d+(?:\.\d+)?)\s*%/); return m ? +m[1] : null; };
   const rts = lines.map(l => rateOf(l.led)), P = { i: lines.map(() => 0), c: lines.map(() => 0), s: lines.map(() => 0) }, pool = { i: 0, c: 0, s: 0 };
-  const spread = (h, p, ks, w) => { const W = ks.reduce((a, k) => a + w(k), 0); let left = p; ks.forEach((k, n) => { const q = n === ks.length - 1 ? left : Math.round(p * (W ? w(k) / W : 1 / ks.length)); P[h][k] += q; left -= q; }); };
+  // Paise shared by running total, so the shares add up to the tax and none goes below zero
+  const spread = (h, p, ks, w) => { const W = ks.reduce((a, k) => a + w(k), 0); let cum = 0, prev = 0; ks.forEach((k, n) => { cum += W ? w(k) : 1; const to = n === ks.length - 1 ? p : Math.round(p * cum / (W || ks.length)); P[h][k] += to - prev; prev = to; }); };
   taxL.forEach(t => { const p = Math.round(t.amt * 100), m = String(t.name).match(/(\d+(?:\.\d+)?)\s*%/), tr = m ? (t.h === 'i' ? +m[1] : +m[1] * 2) : null;
     const ks = tr == null ? [] : lines.map((_, k) => rts[k] != null && Math.abs(rts[k] - tr) < 0.01 ? k : -1).filter(k => k >= 0);
     if (ks.length) spread(t.h, p, ks, k => lines[k].amt); else pool[t.h] += p; });
@@ -5357,7 +5444,7 @@ function allocTaxByRate(lines, taxL) {
 function parseTallyXML(xmlText, fileName) {
   try {
     const parser = new DOMParser();
-    const doc = parser.parseFromString(xmlSafe(xmlText), 'text/xml');
+    const doc = parser.parseFromString(tallyText(new TextEncoder().encode(String(xmlText))), 'text/xml');
     const vchs = Array.from(doc.getElementsByTagName('VOUCHER'));
     if (!vchs.length) return;
     // Voucher types defined in the file (exported with the masters): a type's parent, e.g. "Purchase Return" under Debit Note
@@ -5969,9 +6056,9 @@ function renderCGCatchup() {
   box.innerHTML = `<div class="card-title"><span>Earlier months not reversed (Rule 43 catch-up)</span></div>
     <p class="hint" style="margin-bottom:10px">For every asset in the register, Te should have been reversed in each month of its 60 months: Tm (Tc ÷ 60) × E ÷ F of that month. If the full credit was taken and Te was not reversed, each missed month is a short reversal, with interest from that month's GSTR-3B due date. Type E ÷ F for each financial year (from that year's returns), and the total Te already reversed in earlier returns, if any.</p>
     <div class="grid lined" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:10px">
-      ${fys.map(fy => `<div><label for="cgfy_${fy}">E ÷ F, FY ${fy}-${String(fy + 1).slice(2)} (%)</label><input type="number" step="0.01" id="cgfy_${fy}" value="${vals[fy]}" placeholder="type %" oninput="window._cgKeep['cgfy_${fy}']=this.value;renderCGCatchupSoon()"></div>`).join('')}
-      <div><label for="cg_done">Te already reversed earlier (₹)</label><input type="number" id="cg_done" value="${done}" oninput="window._cgKeep.cg_done=this.value;renderCGCatchupSoon()"></div>
-      <div><label for="cg_upto">Interest up to</label><input type="date" id="cg_upto" value="${upto}" onchange="window._cgKeep.cg_upto=this.value;renderCGCatchup()"></div>
+      ${fys.map(fy => `<div><label for="cgfy_${fy}">E ÷ F, FY ${fy}-${String(fy + 1).slice(2)} (%)</label><input type="number" step="0.01" id="cgfy_${fy}" value="${escA(vals[fy])}" placeholder="type %" oninput="window._cgKeep['cgfy_${fy}']=this.value;renderCGCatchupSoon()"></div>`).join('')}
+      <div><label for="cg_done">Te already reversed earlier (₹)</label><input type="number" id="cg_done" value="${escA(done)}" oninput="window._cgKeep.cg_done=this.value;renderCGCatchupSoon()"></div>
+      <div><label for="cg_upto">Interest up to</label><input type="date" id="cg_upto" value="${escA(upto)}" onchange="window._cgKeep.cg_upto=this.value;renderCGCatchup()"></div>
       <div><label for="cg_rate">Interest rate, % a year</label><input type="number" id="cg_rate" value="${rate}" oninput="window._cgKeep.cg_rate=this.value;renderCGCatchupSoon()"></div>
     </div>
     ${missingRatio ? '<div class="alert warn" style="margin-bottom:10px">Type E ÷ F for every financial year above: months of a year without it are not counted yet.</div>' : ''}
@@ -7820,6 +7907,11 @@ function applyState(sv, fresh) {
   if (sv.meta_period && $('meta_period')) {
     buildPeriodDropdown(sv.meta_period);
   }
+  // Rule 43 catch-up inputs (E ÷ F of each year, Te already reversed, interest date and rate) are drawn only when the
+  // assets are, so they are kept for the redraw; numbers and dates only
+  { const ck = Object.keys(sv).filter(k => /^cg(fy_\d{4}|_done|_upto|_rate)$/.test(k)).map(k => [k, String(sv[k] == null ? '' : sv[k]).trim()])
+      .filter(([k, v]) => k === 'cg_upto' ? /^(\d{4}-\d{2}-\d{2})?$/.test(v) : /^-?\d*\.?\d*$/.test(v));
+    if (ck.length) window._cgKeep = Object.assign({}, window._cgKeep || {}, Object.fromEntries(ck)); }
   toggleHeadMode();
   renderImporterTable();
   renderCG();
@@ -9446,7 +9538,8 @@ function autoPurchaseRows(V, L, base) {
     const rts = exp.map(l => { const r = lineRate(l); if (r != null) return r; const g = info(l.led).gr; if (!g || !g.length) return null; let e = g[0]; g.forEach(x => { if (x.f <= dYmd) e = x; }); return /exempt|nil|non.?gst/i.test(e.tax) ? 0 : e.rate > 0 ? e.rate : null; });
     const taxRate = t => { const fi = info(t.led), m = String(t.led).match(/(\d+(?:\.\d+)?)\s*%/), p = fi.trate > 0 ? fi.trate : m ? +m[1] : 0; if (!p) return null; return fi.head === 'i' ? p : (fi.head === 'c' || fi.head === 's') ? p * 2 : null; };
     const paise = { i: exp.map(() => 0), c: exp.map(() => 0), s: exp.map(() => 0), z: exp.map(() => 0) }, pool = { i: 0, c: 0, s: 0, z: 0 };
-    const spread = (h, p, ks, w) => { const W = ks.reduce((a, k) => a + w(k), 0); let left = p; ks.forEach((k, n) => { const q = n === ks.length - 1 ? left : Math.round(p * (W ? w(k) / W : 1 / ks.length)); paise[h][k] += q; left -= q; }); };
+    // Paise shared by running total, so the shares add up to the tax and none goes below zero
+    const spread = (h, p, ks, w) => { const W = ks.reduce((a, k) => a + w(k), 0); let cum = 0, prev = 0; ks.forEach((k, n) => { cum += W ? w(k) : 1; const to = n === ks.length - 1 ? p : Math.round(p * cum / (W || ks.length)); paise[h][k] += to - prev; prev = to; }); };
     tax.forEach(t => { const h = info(t.led).head, p = Math.round(Math.abs(t.amt) * 100), tr = taxRate(t);
       const ks = tr == null ? [] : exp.map((l, k) => live[k] && rts[k] != null && Math.abs(rts[k] - tr) < 0.01 ? k : -1).filter(k => k >= 0);
       if (ks.length) spread(h, p, ks, k => Math.abs(exp[k].amt)); else pool[h] += p; });
@@ -9469,7 +9562,7 @@ function autoPurchaseRows(V, L, base) {
   const dnRows = rows.filter(r => r.dn);
   if (dnRows.length) {
     const dnTax = -dnRows.reduce((x, r) => x + (r.igst || 0) + (r.cgst || 0) + (r.sgst || 0), 0), led = [...new Set(dnRows.map(r => r.ledger))];
-    notes.push(`<b>Debit notes reduce the credit by ₹ ${fmt(dnTax)}</b> (${new Set(dnRows.map(r => r.vno || r.date)).size} purchase return(s), in ${led.slice(0, 3).join(', ')}${led.length > 3 ? '…' : ''}). Tally's Purchase Register lists purchases only, so its tax is higher by this amount; GSTR-3B Table 4(A) is net of them, as here. The ledger-wise summary shows the return under each ledger.`);
+    notes.push(`<b>Debit notes reduce the credit by ₹ ${fmt(dnTax)}</b> (${new Set(dnRows.map(r => r.vno || r.date)).size} purchase return(s), in ${led.slice(0, 3).map(escA).join(', ')}${led.length > 3 ? '…' : ''}). Tally's Purchase Register lists purchases only, so its tax is higher by this amount; GSTR-3B Table 4(A) is net of them, as here. The ledger-wise summary shows the return under each ledger.`);
   }
   if (skippedPay) notes.push(`${skippedPay} payment voucher(s) debiting only GST ledgers (₹ ${fmt(skippedPayAmt)}) were left out: they pay GST already due, they are not purchases. Voucher no. ${payNos.slice(0, 6).join(', ')}${payNos.length > 6 ? '…' : ''}.`);
   if (blind.length) notes.push(`${blind.length} bill(s) with more than one purchase or expense ledger had no GST rate on some line, so their tax was shared by value. Check: voucher no. ${blind.slice(0, 6).join(', ')}${blind.length > 6 ? '…' : ''}.`);
@@ -9478,7 +9571,7 @@ function autoPurchaseRows(V, L, base) {
 }
 // Reverse charge credit worked out from the vouchers: Tally computes the tax itself and posts no GST ledger line,
 // so the tax is the value on each reverse-charge line at the GST rate stored on it
-const INELIG_WHY = 'Marked "Ineligible ITC" on the bill in Tally, so Tally itself shows this credit as reversed in GSTR-3B Table 4(B)(1). ITC Desk counts it as fully reversed (T3) and leaves it out of the reversal journal, so it is not reversed twice.';
+const INELIG_WHY = 'Marked "Ineligible ITC" on the bill in Tally, so Tally itself shows this credit as reversed in GSTR-3B Table 4(B)(1). ITC Desk counts it as fully reversed (T3) and leaves it out of the reversal journal, so it is not reversed twice. If the credit is in fact allowed (for example goods transport, freight or stock for taxable sales), fix it in Tally: alter the ledger, open More Details, then GST Rate & Related Details (History), set Eligible for Input Tax Credit to Yes and save (Ctrl+A); bills already saved keep their old mark, so alter each bill, select the ledger again on that line and save; then read the month again.';
 // Reverse charge: inter-state (IGST) or within the state (CGST + SGST)
 function rcmInterstate(v, l, myGstin) {
   const me = String(myGstin || ($('meta_gstin') || {}).value || '').toUpperCase(), myState = GST_STATES[me.slice(0, 2)] || '';
@@ -9559,7 +9652,7 @@ const EV_NARR = [
   [/\b(owner|proprietor|partner|director|md)'?s?\s+(house|home|residence|flat|car|personal)\b|\bresidence\b|\bpersonal\b|\b(son|daughter|wife|husband)'?s?\b|\bmarriage\b|\bwedding\b/i, 'T1', 'personal or family use, not business'],
   [/\bgifts?\b|\bdiwali\b|\bdeepavali\b|\bsweets?\s*box/i, 'T3', 'gifts, blocked under section 17(5)(h)'],
   [/\bconstruction\b|\bcivil\s*works?\b|\bslab\b|\bcompound\s*wall\b|\bflooring\b|\broofing\b|\bwater\s*-?\s*proof|\bbuilding\s*works?\b|\bshed\s*(work|construction)\b/i, 'T3', 'building works, blocked under section 17(5)(c) or (d) when capitalised'],
-  [/\b(car|scooter|motor\s*cycle|motorbike|bike|jeep)\b/i, 'T3', 'a motor vehicle, blocked under section 17(5)(a)'],
+  [/^(?:(?=.*\b(repairs?|servicing|insurance|spares?|tyres?|purchased?)\b)|(?!.*\b(porter|parcels?|courier|transport\w*|deliver\w*|freight|goods|tempo|lorry|truck|cargo|rapido)\b)).*\b(car|scooter|motor\s*cycle|motorbike|bike|jeep)\b/i, 'T3', 'a motor vehicle, blocked under section 17(5)(a)'],
   [/\b(meals?|lunch|dinner|breakfast|catering|snacks|refreshments?)\b/i, 'T3', 'food and drinks, blocked under section 17(5)(b)']
 ];
 // The GST rates the business sells at, from its sales bills: the rate on the line, the rate in the sales ledger's
@@ -10216,7 +10309,7 @@ async function autoRunYear(c, onMonth) {
         F.forEach(f => { const id = 'm' + k + '_' + f; if (st[id] !== undefined && st[id] !== '') mf[id] = st[id]; });
         (r.checkNames || []).forEach(n => checkNames.add(n));
         ['ex', 'tx'].forEach(w => Object.entries((r.itemSales || {})[w] || {}).forEach(([n, a]) => { ySales[w][n] = (ySales[w][n] || 0) + a; }));
-        (r.notes || []).forEach(n => notes.push(`<b>${lbls[k]}</b>: ${n}`));
+        (r.notes || []).forEach(n => notes.push(`<b>${lbls[k]}</b>: ${/^<b>/.test(n) ? n : String(n).replace(/</g, '&lt;')}`));
         if (r._b1) { filed += (r._b1.i || 0) + (r._b1.c || 0) + (r._b1.s || 0) + (r._b1.z || 0); filedKnown++; }
         continue;
       }
@@ -10243,7 +10336,7 @@ async function autoRunYear(c, onMonth) {
       F.forEach(f => { const id = 'm' + k + '_' + f; if (st[id] !== undefined && st[id] !== '') mf[id] = st[id]; });
       (r.checkNames || []).forEach(n => checkNames.add(n));
       ['ex', 'tx'].forEach(w => Object.entries((r.itemSales || {})[w] || {}).forEach(([n, a]) => { ySales[w][n] = (ySales[w][n] || 0) + a; }));
-      (r.notes || []).forEach(n => notes.push(`<b>${lbls[k]}</b>: ${n}`));
+      (r.notes || []).forEach(n => notes.push(`<b>${lbls[k]}</b>: ${/^<b>/.test(n) ? n : String(n).replace(/</g, '&lt;')}`));
       if (imp3B && imp3B.b1) { filed += (imp3B.b1.i || 0) + (imp3B.b1.c || 0) + (imp3B.b1.s || 0) + (imp3B.b1.z || 0); filedKnown++; }
     }
   } finally { AUTO.yr = null; buildPeriodDropdown(fullLbl); AUTO.periodOk = null; autoPeriodSync(); const p = $('auto_prog'); if (p) p.textContent = ''; }

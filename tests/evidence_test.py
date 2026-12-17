@@ -1,4 +1,4 @@
-import asyncio, json, sys
+import asyncio, json, re, sys
 from playwright.async_api import async_playwright
 F = sys.argv[1] if len(sys.argv) > 1 else __import__('os').path.abspath(__import__('os').path.join(__import__('os').path.dirname(__file__), '..', 'index.html'))
 JS = r"""() => {
@@ -30,12 +30,13 @@ JS = r"""() => {
   $('imp_31a').value = 700000; $('imp_31c').value = 300000; $('imp_31b').value = 0; $('imp_31e').value = 0;
   judgeBuckets(); renderImporterTable();
   const out = importedRows.filter(r => Math.abs(r.cgst + r.sgst) > 0).map(r => ({ led: r.ledger, d: r.date, b: r.bucket, lvl: r.lvl, check: r.check, why: (r.why || '').slice(-230) }));
-  const ask = ($('askBox') || {}).innerText || '';
+  // v1.0.35: no ask box above the table; the question stays in the row's Why, and the tool keeps its own bucket
+  const ask = { box: !!document.getElementById('askBox') || !!document.querySelector('#impLedgerSummary .askbox'), text: $('impLedgerSummary').innerText, repairs: importedRows.filter(r => r.ledger === 'Office Repairs').map(r => [r.bucket, r.why || '']) };
   // Accounts-only, no exempt sales: nothing moves
   $('imp_31c').value = 0; importedRows.forEach(r => { r.how = 'auto'; }); judgeBuckets();
   const noEx = importedRows.filter(r => /Freight/.test(r.ledger)).map(r => r.bucket);
   const M = workingModel();
-  return { out, ask: ask.slice(0, 3000), noEx, basis: M.basis };
+  return { out, ask, noEx, basis: M.basis };
 }"""
 async def main():
     async with async_playwright() as p:
@@ -44,12 +45,15 @@ async def main():
         await pg.goto('file://' + F); await pg.wait_for_timeout(600)
         r = await pg.evaluate(JS)
         for o in r['out']: print(o['d'], o['led'], o['b'], o['lvl'], o['check'], '|', o['why'][-160:])
-        print('ASK:', r['ask'].replace('\n', ' / ')[:500]); print('noEx', r['noEx']); print('basis', json.dumps(r['basis'])[:700])
+        print('ASK:', json.dumps(r['ask']['repairs'])[:500]); print('noEx', r['noEx']); print('basis', json.dumps(r['basis'])[:700])
         exp = {('2026-09-03','Freight RCM'):'T4', ('2026-09-06','Freight RCM'):'T2', ('2026-09-07','Freight RCM'):'T4', ('2026-09-20','Freight RCM'):'C2'}
         bad = [(k, v) for k, v in exp.items() if not any(o['d']==k[0] and o['led']==k[1] and o['b']==v for o in r['out'])]
         assert not bad, bad
         assert all(x == 'C2' for x in r['noEx']), r['noEx']
-        assert 'Office Repairs' in r['ask'] and 'personal or family use' in r['ask'], r['ask']
+        A = r['ask']
+        assert not A['box'] and not re.search(r'questions? for this client|What is it used for', A['text']), A['text'][:400]
+        assert A['repairs'] and all(b in ('C2', 'T4', 'T2', 'T3', 'T1', 'Tc') for b, _ in A['repairs']), A['repairs']
+        assert any('personal or family use' in w for _, w in A['repairs']), A['repairs']
         assert not errs, errs
         print('PASS'); await b.close()
 asyncio.run(main())
