@@ -1665,7 +1665,7 @@ table.dense input[type=date] { width: 124px; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.30 · Last updated 14 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.31 · Last updated 17 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -5071,6 +5071,20 @@ function parseGSTJson(rawText, fileName) {
   }
 }
 
+// Share a bill's input tax between its lines by rate, from the ledger names (a file has no ledger masters): each tax
+// ledger ("CGST @ 2.5%", "IGST 18%") goes to the line at that combined rate, split by value between lines at the same
+// rate; an exempt, nil-rated or non-GST line gets none; tax that matches no line is shared by value × rate, else by value.
+function allocTaxByRate(lines, taxL) {
+  const rateOf = n => { n = String(n || ''); if (/ex[ae]?m?pte?d?|exempt|nil[\s-]*rated|non[\s-]*gst|without\s*(gst|tax)|tax[\s-]*free|\bnil\b|@\s*0\s*%|\b0\s*%/i.test(n)) return 0; const m = n.match(/(\d+(?:\.\d+)?)\s*%/); return m ? +m[1] : null; };
+  const rts = lines.map(l => rateOf(l.led)), P = { i: lines.map(() => 0), c: lines.map(() => 0), s: lines.map(() => 0) }, pool = { i: 0, c: 0, s: 0 };
+  const spread = (h, p, ks, w) => { const W = ks.reduce((a, k) => a + w(k), 0); let left = p; ks.forEach((k, n) => { const q = n === ks.length - 1 ? left : Math.round(p * (W ? w(k) / W : 1 / ks.length)); P[h][k] += q; left -= q; }); };
+  taxL.forEach(t => { const p = Math.round(t.amt * 100), m = String(t.name).match(/(\d+(?:\.\d+)?)\s*%/), tr = m ? (t.h === 'i' ? +m[1] : +m[1] * 2) : null;
+    const ks = tr == null ? [] : lines.map((_, k) => rts[k] != null && Math.abs(rts[k] - tr) < 0.01 ? k : -1).filter(k => k >= 0);
+    if (ks.length) spread(t.h, p, ks, k => lines[k].amt); else pool[t.h] += p; });
+  const lk = lines.map((_, k) => k).filter(k => rts[k] !== 0), known = lk.length > 1 && lk.every(k => rts[k] != null), ks = lk.length ? lk : lines.map((_, k) => k);
+  ['i', 'c', 's'].forEach(h => { if (pool[h]) spread(h, pool[h], ks, k => lines[k].amt * (known ? rts[k] : 1)); });
+  return { i: P.i.map(x => x / 100), c: P.c.map(x => x / 100), s: P.s.map(x => x / 100) };
+}
 function parseTallyXML(xmlText, fileName) {
   try {
     const parser = new DOMParser();
@@ -5094,7 +5108,9 @@ function parseTallyXML(xmlText, fileName) {
       const date = normDate((v.getElementsByTagName('DATE')[0]?.textContent || '').trim());
       let entries = Array.from(v.getElementsByTagName('ALLLEDGERENTRIES.LIST'));
       if (!entries.length) entries = Array.from(v.getElementsByTagName('LEDGERENTRIES.LIST')).concat(Array.from(v.getElementsByTagName('ACCOUNTINGALLOCATIONS.LIST')));
-      let expLedger = '', taxable = 0, igst = 0, cgst = 0, sgst = 0;
+      // Every purchase or expense line and every input tax line of the bill; each tax ledger then goes to the line at its
+      // own rate (as in Auto): "CGST @ 2.5%" to the 5% line, an exempt line gets none
+      const expL = [], taxL = [];
       entries.forEach(en => {
         const lName = (en.getElementsByTagName('LEDGERNAME')[0]?.textContent || '').trim();
         const signed = cleanNum(en.getElementsByTagName('AMOUNT')[0]?.textContent || 0), amt = Math.abs(signed);
@@ -5103,29 +5119,26 @@ function parseTallyXML(xmlText, fileName) {
         const low = lName.toLowerCase();
         const tax = !/output|payable|liabilit/.test(low);
         if (!tax && /gst|integrated\s*tax|central\s*tax|state\s*(\/\s*ut\s*)?tax|\but\s*tax/.test(low)) return; // output tax: neither credit nor a purchase
-        if (tax && /igst|integrated\s*tax/.test(low)) igst += amt;
-        else if (tax && /cgst|central\s*tax/.test(low)) cgst += amt;
-        else if (tax && /sgst|utgst|state\s*(\/\s*ut\s*)?tax|\but\s*tax/.test(low)) sgst += amt;
-        else if (lName !== party && !expLedger && !NOT_SUPPLY_LINE.test(low)) {
-          expLedger = lName;
-          taxable += amt;
-        }
+        if (tax && /igst|integrated\s*tax/.test(low)) taxL.push({ h: 'i', amt, name: lName });
+        else if (tax && /cgst|central\s*tax/.test(low)) taxL.push({ h: 'c', amt, name: lName });
+        else if (tax && /sgst|utgst|state\s*(\/\s*ut\s*)?tax|\but\s*tax/.test(low)) taxL.push({ h: 's', amt, name: lName });
+        else if (lName !== party && !NOT_SUPPLY_LINE.test(low)) expL.push({ led: lName, amt });
       });
-      if (vType.includes('payment') && !expLedger) return; // paying GST itself, not a purchase
-      if (igst + cgst + sgst > 0) {
-        const sg = isDN ? -1 : 1;
-        importedRows.push({
+      if (vType.includes('payment') && !expL.length) return; // paying GST itself, not a purchase
+      if (taxL.length) {
+        const sg = isDN ? -1 : 1, lines = expL.length ? expL : [{ led: party, amt: 0 }], sh = allocTaxByRate(lines, taxL);
+        lines.forEach((l, k) => importedRows.push({
           date,
           party,
-          ledger: expLedger || party,
-          taxable: sg * taxable || 0,
-          igst: sg * igst || 0,
-          cgst: sg * cgst || 0,
-          sgst: sg * sgst || 0,
+          ledger: l.led,
+          taxable: sg * l.amt || 0,
+          igst: sg * sh.i[k] || 0,
+          cgst: sg * sh.c[k] || 0,
+          sgst: sg * sh.s[k] || 0,
           in2B: true,
           dn: isDN || undefined,
-          bucket: autoClassifyLedger(expLedger || party)
-        });
+          bucket: autoClassifyLedger(l.led)
+        }));
       }
     });
   } catch (e) {}
@@ -8855,7 +8868,7 @@ function autoVerifyMaths() {
 // the history; its Alter Ledger screen shows only the latest). If Tally refuses that or sends no ledgers, the plain
 // request of earlier versions is sent, and everything works as before without the dated entries.
 const LED_FETCH = 'Name, Parent, TaxType, GSTDutyHead, AppropriateFor';
-const LED_FETCH_GST = LED_FETCH + ', GSTApplicable, GSTTypeOfSupply, IsReverseChargeApplicable, GSTDetails.*, GSTDetails.StateWiseDetails.*, GSTDetails.StateWiseDetails.RateDetails.*';
+const LED_FETCH_GST = LED_FETCH + ', RateOfTaxCalculation, GSTApplicable, GSTTypeOfSupply, IsReverseChargeApplicable, GSTDetails.*, GSTDetails.StateWiseDetails.*, GSTDetails.StateWiseDetails.RateDetails.*';
 async function autoLedgers(c) {
   const ask = f => tallyAsk(c.port, tReqCollection('ITCDeskLedgers', c.name, `<COLLECTION NAME="ITCDeskLedgers" ISMODIFY="No"><TYPE>Ledger</TYPE><FETCH>${f}</FETCH><COMPUTE>PrimaryGroup:$_PrimaryGroup</COMPUTE></COLLECTION>`), 'ledgers');
   let doc = null;
@@ -8887,6 +8900,13 @@ async function autoLedgers(c) {
         .filter(x => x.f.length === 8).sort((a, b) => a.f.localeCompare(b.f));
       if (gh.some(x => x.i) && gh.some(x => !x.i)) L[name.toLowerCase()].gh = gh;
     }
+    // Dated GST rate and taxability, to match each tax ledger to the purchase line at its own rate
+    if (!head) {
+      const gr = kids(l, 'GSTDETAILS.LIST').map(x => { const o = { f: kid(x, 'APPLICABLEFROM').replace(/\D/g, ''), tax: kid(x, 'TAXABILITY'), rate: 0 }; let c = 0, s2 = 0, i2 = 0;
+        kids(x, 'STATEWISEDETAILS.LIST').forEach(sw => kids(sw, 'RATEDETAILS.LIST').forEach(rd => { const hh = kid(rd, 'GSTRATEDUTYHEAD').toLowerCase(), r = parseFloat(kid(rd, 'GSTRATE')) || 0; if (/igst|integrated/.test(hh)) i2 = r; else if (/cgst|central/.test(hh)) c = r; else if (/sgst|utgst|state/.test(hh) && !/cess/.test(hh)) s2 = r; }));
+        o.rate = i2 || (c + s2); return o; }).filter(x => x.f.length === 8 && (x.rate > 0 || /exempt|nil|non.?gst/i.test(x.tax))).sort((a, b) => a.f.localeCompare(b.f));
+      if (gr.length) L[name.toLowerCase()].gr = gr;
+    } else { const rc = parseFloat(kid(l, 'RATEOFTAXCALCULATION')) || 0; if (rc > 0) L[name.toLowerCase()].trate = rc; }
   }
   return L;
 }
@@ -9112,7 +9132,7 @@ function autoPurchaseRows(V, L, base) {
     if (R.i > 0) return R.i;
     if (R.c > 0 || R.s > 0) return (R.c || 0) + (R.s || 0);
     const n = String(l.led || '');
-    if (/exempt|nil[\s-]*rated|non[\s-]*gst|without\s*(gst|tax)|tax[\s-]*free|\bnil\b|@\s*0\s*%|\b0\s*%/i.test(n)) return 0;
+    if (/ex[ae]?m?pte?d?|exempt|nil[\s-]*rated|non[\s-]*gst|without\s*(gst|tax)|tax[\s-]*free|\bnil\b|@\s*0\s*%|\b0\s*%/i.test(n)) return 0;
     const m = n.match(/(\d+(?:\.\d+)?)\s*%/);
     return m ? +m[1] : null;
   };
@@ -9150,13 +9170,25 @@ function autoPurchaseRows(V, L, base) {
     // discount and short/excess lines: they only adjust the bill's total and are not a supply of anything.
     const isNog = exp.map(l => { const f = info(l.led); return (!f.head && /duties/.test(f.prim || '')) || /\bt\.?\s*[cd]\.?\s*s\b|\bapmc\b|market\s*(fee|cess)|\bmandi\b|\brmc\b/i.test(l.led) || NOT_SUPPLY_LINE.test(l.led); });
     const live = exp.map((_, k) => !(isNog[k] && isNog.some(x => !x))), nLive = live.filter(Boolean).length;
-    const rts = exp.map(lineRate), known = nLive > 1 && rts.every((r, k) => !live[k] || r != null) && rts.some((r, k) => live[k] && r > 0);
-    const wt = exp.map((l, k) => live[k] ? Math.abs(l.amt) * (known ? rts[k] : 1) : 0);
-    const tot = wt.reduce((a, x) => a + x, 0);
-    if (nLive > 1 && !known) blind.push(v.no || v.date);
-    const lastK = wt.reduce((m, x, k) => x > 0 ? k : m, wt.length - 1);
-    const share = {}; // split each head exactly: the last line that carries tax takes the paise left over
-    ['i', 'c', 's', 'z'].forEach(h => { let left = Math.round(heads[h] * 100); const sh = wt.map((x, k) => { if (k === lastK) return 0; const p = Math.round(heads[h] * 100 * (tot ? x / tot : 1 / wt.length)); left -= p; return p / 100; }); sh[lastK] = left / 100; share[h] = sh; });
+    // Each tax ledger goes to the purchase line at its own rate: "CGST @ 2.5%" to the 5% line, "CGST @ 9%" to the 18% line,
+    // "IGST @ 18%" to the 18% line; lines at the same rate share it by value; an exempt or nil-rated line gets none.
+    // The line's rate is the one Tally stores on it, else its ledger's GST rate in force on the bill date, else its name.
+    const dYmd = String(v.date || '').replace(/\D/g, '');
+    const rts = exp.map(l => { const r = lineRate(l); if (r != null) return r; const g = info(l.led).gr; if (!g || !g.length) return null; let e = g[0]; g.forEach(x => { if (x.f <= dYmd) e = x; }); return /exempt|nil|non.?gst/i.test(e.tax) ? 0 : e.rate > 0 ? e.rate : null; });
+    const taxRate = t => { const fi = info(t.led), m = String(t.led).match(/(\d+(?:\.\d+)?)\s*%/), p = fi.trate > 0 ? fi.trate : m ? +m[1] : 0; if (!p) return null; return fi.head === 'i' ? p : (fi.head === 'c' || fi.head === 's') ? p * 2 : null; };
+    const paise = { i: exp.map(() => 0), c: exp.map(() => 0), s: exp.map(() => 0), z: exp.map(() => 0) }, pool = { i: 0, c: 0, s: 0, z: 0 };
+    const spread = (h, p, ks, w) => { const W = ks.reduce((a, k) => a + w(k), 0); let left = p; ks.forEach((k, n) => { const q = n === ks.length - 1 ? left : Math.round(p * (W ? w(k) / W : 1 / ks.length)); paise[h][k] += q; left -= q; }); };
+    tax.forEach(t => { const h = info(t.led).head, p = Math.round(Math.abs(t.amt) * 100), tr = taxRate(t);
+      const ks = tr == null ? [] : exp.map((l, k) => live[k] && rts[k] != null && Math.abs(rts[k] - tr) < 0.01 ? k : -1).filter(k => k >= 0);
+      if (ks.length) spread(h, p, ks, k => Math.abs(exp[k].amt)); else pool[h] += p; });
+    if (['i', 'c', 's', 'z'].some(h => pool[h])) {
+      // Tax that could not be matched by rate: shared by value × rate where every line's rate is known, else by value
+      const lk = exp.map((_, k) => k).filter(k => live[k] && rts[k] !== 0), known = lk.length > 1 && lk.every(k => rts[k] != null);
+      const ks = lk.length ? lk : exp.map((_, k) => k).filter(k => live[k]);
+      if (ks.length > 1 && !known) blind.push(v.no || v.date);
+      ['i', 'c', 's', 'z'].forEach(h => { if (pool[h]) spread(h, pool[h], ks.length ? ks : [0], k => Math.abs(exp[k].amt) * (known ? rts[k] : 1)); });
+    }
+    const share = { i: paise.i.map(x => x / 100), c: paise.c.map(x => x / 100), s: paise.s.map(x => x / 100), z: paise.z.map(x => x / 100) };
     exp.forEach((l, k) => {
       const f = info(l.led);
       const its = (v.inv || []).filter(x => x.item && (!x.led || x.led.toLowerCase() === l.led.toLowerCase())).map(x => x.item);
