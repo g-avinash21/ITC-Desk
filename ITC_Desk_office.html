@@ -898,6 +898,28 @@ code { border-radius: 6px; background: var(--soft); border-color: var(--line); }
 .kband .kmain .kv { font-size: 38px; line-height: 1.1; }
 .kband .kmain .kl { color: #fff; }
 @media (max-width: 1100px) { .kband { grid-template-columns: 1fr 1fr; } }
+/* v1.0.36: More menu as a clean list; ICAI notes folded to one line */
+.topmore-pop, .topbar .topmore-pop { gap: 2px; padding: 6px; min-width: 190px; border-radius: 12px; }
+.topmore-pop button, .topbar .topmore-pop button { border: 0; background: none; box-shadow: none; border-radius: 8px; padding: 8px 12px; font-weight: 500; color: var(--ink); text-align: left; white-space: nowrap; }
+.topmore-pop button:hover, .topbar .topmore-pop button:hover { background: var(--acc-bg); color: var(--acc); border: 0; }
+.topmore-pop button.danger, .topbar .topmore-pop button.danger { color: var(--bad); margin-top: 4px; position: relative; }
+.topmore-pop button.danger::before { content: ""; position: absolute; left: 6px; right: 6px; top: -4px; border-top: 1px solid var(--line); }
+.topmore-pop button.danger:hover { background: var(--bad-bg); color: var(--bad); }
+details.icai { margin: 6px 0 0; padding: 0; border: 0; border-left: 2px solid var(--acc-border); background: none; border-radius: 0; box-shadow: none; }
+details.icai > summary { list-style: none; cursor: pointer; padding: 3px 10px; font-size: 12px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+details.icai > summary::-webkit-details-marker { display: none; }
+details.icai > summary::after { content: "Read \25BE"; float: right; margin-left: 8px; font-size: 11px; font-weight: 600; color: var(--acc); }
+details.icai[open] > summary::after { content: "Close \25B4"; }
+details.icai[open] > summary .icai-lead { visibility: hidden; }
+details.icai > .icai-body { padding: 2px 10px 6px; font-size: 12.5px; line-height: 1.55; color: var(--ink); }
+details.icai:hover { border-left-color: var(--acc); }
+@media print { details.icai > summary::after { content: none; } }
+.kbref details.icai, .kbref details.icai[open] { display: block; margin: 6px 0 0; max-width: 100%; }
+details.icai > summary { display: flex; align-items: baseline; gap: 6px; white-space: normal; overflow: visible; }
+details.icai > summary .icai-h { flex: none; }
+details.icai > summary .icai-lead { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+details.icai > summary::after { float: none; flex: none; }
+details.icai[open] > summary .icai-lead { visibility: visible; color: transparent; }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
 [data-theme="dark"] tbody tr:hover td { background: #22191C; }
@@ -1011,7 +1033,6 @@ tr.bucket-sum td { border-bottom: 0; }
           <button data-sealok onclick="exportJSON()" title="Save this client's figures as a backup file">Save backup</button>
           <button onclick="$('importFile').click()" title="Open a saved backup file">Load backup</button>
           <input type="file" id="importFile" accept=".json" class="hide" onchange="importJSON(event)">
-          <button data-sealok onclick="autoDownloadLink()" title="Download ITC Desk.bat: it opens ITC Desk and starts the Tally link">Download launcher</button>
           <button data-sealok onclick="toggleTheme()" id="themeBtn">Dark theme</button>
           <button onclick="uxClear('all')" class="danger" title="Remove every figure on every tab">Clear all</button>
         </div></details>
@@ -3976,10 +3997,11 @@ function icaiHtml(blocks) {
     const easy = ICAI_PLAIN ? b.s.map(x => ICAI_PLAIN.easy(x)) : b.s;
     const terms = ICAI_PLAIN ? ICAI_PLAIN.terms(b.s.join(' ')) : [];
     const same = easy.join(' ') === b.s.join(' ');
-    return `<div class="icai"><span class="icai-h">ICAI says</span>${e(easy.join(' '))}`
+    const lead = easy.join(' '), short = lead.length > 120 ? lead.slice(0, 117).replace(/\s+\S*$/, '') + '…' : lead;
+    return `<details class="icai"><summary><span class="icai-h">ICAI says</span><span class="icai-lead">${e(short)}</span></summary><div class="icai-body">${e(lead)}`
       + (terms.length ? `<div class="icai-terms">${terms.slice(0, 3).map(([t, m]) => `<span><b>${e(t)}</b>: ${e(m)}.</span>`).join(' ')}${terms.length > 3 ? `<details><summary>More terms (${terms.length - 3})</summary>${terms.slice(3).map(([t, m]) => `<span><b>${e(t)}</b>: ${e(m)}.</span>`).join(' ')}</details>` : ''}</div>` : '')
       + `<span class="kbsrc">${e(b.src.join('; '))}</span>`
-      + (same ? '' : `<details class="icai-exact"><summary>ICAI's exact words</summary>${b.s.map(x => `<q>${e(x)}</q>`).join(' ')}</details>`) + '</div>';
+      + (same ? '' : `<details class="icai-exact"><summary>ICAI's exact words</summary>${b.s.map(x => `<q>${e(x)}</q>`).join(' ')}</details>`) + '</div></details>';
   }).join('');
 }
 function kbRefHtml(name, bucket, rcm, why) {
