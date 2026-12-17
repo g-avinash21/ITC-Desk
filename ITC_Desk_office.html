@@ -356,14 +356,12 @@ td input, td select { min-width: 0; }
 .as.now button { background: var(--acc-fill); color: #fff; border-color: var(--acc); }
 .as.done .asn { border-color: #1f8a4c; background: #1f8a4c; color: #fff; font-size: 0; }
 .as.done .asn::after { content: "\2713"; font-size: 13px; }
-@media (max-width: 1100px) { .asteps { grid-template-columns: 1fr 1fr 1fr; } }
 .as select { width: 100%; font-size: 12.5px; padding: 4px 6px; margin: 0 0 6px; }
 .anext { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); }
 .anext > div { padding: 12px 16px; font-size: 12.5px; line-height: 1.55; color: var(--mut); }
 .anext > div + div { border-left: 1px solid var(--line); }
 .anext b { color: var(--ink); }
 .anext > div > b:first-child { display: block; margin-bottom: 3px; font-size: 13px; }
-@media (max-width: 900px) { .anext { grid-template-columns: 1fr; } .anext > div + div { border-left: 0; border-top: 1px solid var(--line); } }
 /* GSTR-3B Table 4, as on the portal */
 .stack-2 { display: grid; grid-template-columns: 1fr; gap: 18px; }
 table.t4 td:not(:first-child), table.t4 th:not(:first-child) { text-align: right; white-space: nowrap; }
@@ -396,7 +394,6 @@ input.ledname:hover, input.ledname:focus { border-style: solid; border-color: va
 .man-tbl td { padding: 4px 8px; text-align: left; border-bottom: 1px solid var(--line); }
 .man-tbl td:first-child { width: 42px; }
 .man-foot { max-width: none !important; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
-@media (max-width: 900px) { .man-flow { grid-template-columns: repeat(2, 1fr); } .man-flow > div::after { display: none; } }
 
 .voucher { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; font-size: 12.5px; line-height: 1.55; overflow-x: auto; }
 .tally-screen { border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; background: var(--card); margin-top: 8px; }
@@ -448,7 +445,6 @@ tr.notax td { color: var(--mut); }
 .rcmhow summary { cursor: pointer; color: var(--acc); font-weight: 600; }
 .rcmhow .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
 .rcmhow ol { margin: 4px 0 0; padding-left: 18px; } .rcmhow li { margin: 2px 0; }
-@media (max-width: 720px) { .rcmhow .cols { grid-template-columns: 1fr; } }
 .rcmchat:empty { display: none; }
 .rcmchat { margin: 0 0 14px; display: flex; flex-direction: column; gap: 8px; }
 .rcmchat .me { align-self: flex-end; max-width: 75%; background: var(--acc-fill); color: #fff; padding: 7px 12px; border-radius: 14px 14px 3px 14px; font-size: 13.5px; }
@@ -461,7 +457,6 @@ tr.notax td { color: var(--mut); }
 .rcmchat .bub .tl { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); font-size: 12.5px; }
 .rcmchat .ft { font-size: 11.5px; color: var(--mut); margin-left: 39px; }
 .rcmchk { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(300px, 1.2fr); gap: 18px; align-items: start; }
-@media (max-width: 900px) { .rcmchk { grid-template-columns: 1fr; } }
 .rcmq select { width: 100%; margin: 4px 0 12px; }
 .rcmq .rq { margin: 0 0 12px; }
 .rcmq .rq > b { display: block; font-size: 13px; margin-bottom: 5px; }
@@ -506,7 +501,6 @@ tr.notax td.why b { color: var(--ink); }
 .fsteps li.here b { text-decoration: underline; text-underline-offset: 3px; }
 .fnext button { white-space: nowrap; }
 .fsay { grid-column: 1 / -1; font-size: 13px; color: var(--ink); border-top: 1px dashed var(--line); padding-top: 8px; }
-@media (max-width: 1100px) { .flowbar { grid-template-columns: 1fr; } }
 .dnwhy { margin: 6px 0 0; padding: 6px 9px; border-left: 3px solid var(--warn); background: var(--bg); font-size: 12.5px; line-height: 1.45; }
 #tallyDropzone { flex: none; padding: 14px 18px; min-height: 0; }
 #tallyDropzone .hint { margin: 2px 0 0; }
@@ -585,20 +579,6 @@ summary:hover { color: var(--acc); }
 .kbsrc { margin-top: 6px; font-size: 11px; color: var(--mut); }
 .kbref details div { margin: 4px 0 6px; padding: 8px 10px; background: var(--bg); border-left: 2px solid var(--info); color: var(--ink); font-size: 12px; line-height: 1.5; }
 
-@media (max-width: 1100px) {
-  .side { gap: 16px; padding: 0 14px; }
-  .brand-mark .ref, .tab small, .side-foot span + span { display: none; }
-}
-@media (max-width: 760px) {
-  .side { flex-wrap: wrap; gap: 0; }
-  .brand-mark { padding: 10px 0 0; }
-  .tabs { width: 100%; }
-  .side-foot { display: none; }
-  .wrap { padding: 18px 14px 48px; }
-  .grid-2 { grid-template-columns: 1fr; }
-  .side-note { border-left: 0; padding-left: 0; }
-  .hero .big { font-size: 28px; }
-}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {
   .side, .top-actions, .no-print, button, .toast { display: none !important; }
@@ -734,8 +714,6 @@ td, th { border-color: var(--line); }
 .as.done .asn::after { content: "\2713  Done"; font-size: 11.5px; font-family: -apple-system, "Segoe UI", sans-serif; font-weight: 600; background: var(--ok-bg); color: var(--ok); border-radius: 999px; padding: 2px 8px; }
 .as button { margin-top: 6px; }
 .as select { min-height: 34px; }
-@media (max-width: 1100px) { .asteps { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 680px) { .asteps { grid-template-columns: 1fr; } }
 .anext { gap: 16px; border: 0; background: none; }
 .anext > div { background: var(--card); border: 1px solid var(--line) !important; border-radius: 12px; box-shadow: var(--shadow-card); }
 .anext > div + div { border-left: 1px solid var(--line); }
@@ -863,7 +841,6 @@ code { border-radius: 6px; background: var(--soft); border-color: var(--line); }
 .kband .kv { font-family: var(--serif); font-size: 28px; margin-top: 6px; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 .kband .ks { font-size: 12px; color: rgba(255,255,255,.72); margin-top: 3px; }
 .kband .kv.none { color: rgba(255,255,255,.5); }
-@media (max-width: 1100px) { .kband { grid-template-columns: repeat(2, 1fr); } .kband .k:nth-child(3) { border-left: 0; padding-left: 0; } }
 @media print {
   .topbar { background: none !important; box-shadow: none !important; clip-path: none !important; color: var(--ink) !important; padding-top: 0 !important; }
   .topbar .brand h1 { color: #000 !important; font-size: 22px !important; }
@@ -897,7 +874,114 @@ code { border-radius: 6px; background: var(--soft); border-color: var(--line); }
 .kband { grid-template-columns: 1.5fr 1fr 1fr 1fr; align-items: end; }
 .kband .kmain .kv { font-size: 38px; line-height: 1.1; }
 .kband .kmain .kl { color: #fff; }
-@media (max-width: 1100px) { .kband { grid-template-columns: 1fr 1fr; } }
+/* v1.0.36: More menu as a clean list; ICAI notes folded to one line */
+.topmore-pop, .topbar .topmore-pop { gap: 2px; padding: 6px; min-width: 190px; border-radius: 12px; }
+.topmore-pop button, .topbar .topmore-pop button { border: 0; background: none; box-shadow: none; border-radius: 8px; padding: 8px 12px; font-weight: 500; color: var(--ink); text-align: left; white-space: nowrap; }
+.topmore-pop button:hover, .topbar .topmore-pop button:hover { background: var(--acc-bg); color: var(--acc); border: 0; }
+.topmore-pop button.danger, .topbar .topmore-pop button.danger { color: var(--bad); margin-top: 4px; position: relative; }
+.topmore-pop button.danger::before { content: ""; position: absolute; left: 6px; right: 6px; top: -4px; border-top: 1px solid var(--line); }
+.topmore-pop button.danger:hover { background: var(--bad-bg); color: var(--bad); }
+details.icai { margin: 6px 0 0; padding: 0; border: 0; border-left: 2px solid var(--acc-border); background: none; border-radius: 0; box-shadow: none; }
+details.icai > summary { list-style: none; cursor: pointer; padding: 3px 10px; font-size: 12px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+details.icai > summary::-webkit-details-marker { display: none; }
+details.icai > summary::after { content: "Read \25BE"; float: right; margin-left: 8px; font-size: 11px; font-weight: 600; color: var(--acc); }
+details.icai[open] > summary::after { content: "Close \25B4"; }
+details.icai[open] > summary .icai-lead { visibility: hidden; }
+details.icai > .icai-body { padding: 2px 10px 6px; font-size: 12.5px; line-height: 1.55; color: var(--ink); }
+details.icai:hover { border-left-color: var(--acc); }
+@media print { details.icai > summary::after { content: none; } }
+.kbref details.icai, .kbref details.icai[open] { display: block; margin: 6px 0 0; max-width: 100%; }
+details.icai > summary { display: flex; align-items: baseline; gap: 6px; white-space: normal; overflow: visible; }
+details.icai > summary .icai-h { flex: none; }
+details.icai > summary .icai-lead { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+details.icai > summary::after { float: none; flex: none; }
+details.icai[open] > summary .icai-lead { visibility: visible; color: transparent; }
+/* v1.0.36: Review ledger summary as card rows (editorial / Pinterest scannability, GitHub-style rows) */
+#impLedgerSummary .scroll { border: 0; background: none; overflow: visible; }
+#impLedgerSummary table { border-collapse: separate; border-spacing: 0 8px; margin-top: -8px; }
+#impLedgerSummary thead th { background: none; border: 0; padding-bottom: 0; }
+#impLedgerSummary tbody td { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-top: 14px; padding-bottom: 14px; vertical-align: middle; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease; }
+#impLedgerSummary tbody td:first-child { border-left: 1px solid var(--line); border-radius: 12px 0 0 12px; padding-left: 18px; font-weight: 600; color: var(--ink); }
+#impLedgerSummary tbody td:last-child { border-right: 1px solid var(--line); border-radius: 0 12px 12px 0; padding-right: 18px; }
+#impLedgerSummary tbody tr:hover td { background: #FFFCFB; border-color: #E9D3D8; }
+#impLedgerSummary tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--acc); }
+#impLedgerSummary tbody td:nth-child(3) { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+#impLedgerSummary tr.notax td { background: var(--soft); }
+#impLedgerSummary tr.setupbad td { background: var(--bad-bg); }
+/* Bucket choice shows its colour */
+#impLedgerSummary select { border-radius: 999px; padding-left: 30px; font-weight: 600; background-repeat: no-repeat; background-position: 12px 50%; background-size: 9px 9px; }
+#impLedgerSummary select:has(option[value="T4"]:checked) { background-image: radial-gradient(circle, #137333 60%, transparent 62%); border-color: #CDE7D6; }
+#impLedgerSummary select:has(option[value="C2"]:checked) { background-image: radial-gradient(circle, #1F5FBF 60%, transparent 62%); border-color: #D3E1F5; }
+#impLedgerSummary select:has(option[value="T2"]:checked) { background-image: radial-gradient(circle, #9A6700 60%, transparent 62%); border-color: #F1DFA6; }
+#impLedgerSummary select:has(option[value="Tc"]:checked) { background-image: radial-gradient(circle, #8A6D1E 60%, transparent 62%); border-color: #EADFB8; }
+#impLedgerSummary select:has(option[value="T3"]:checked), #impLedgerSummary select:has(option[value="T1"]:checked) { background-image: radial-gradient(circle, #B42318 60%, transparent 62%); border-color: #F5C9C3; }
+#impLedgerSummary select:has(option[value="IGN"]:checked) { background-image: radial-gradient(circle, #85777A 60%, transparent 62%); }
+/* Level chips: small caps */
+.lvl { border-radius: 999px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 0 8px; font-weight: 700; vertical-align: 2px; }
+.lvl-presumed { color: var(--meta); background: var(--soft); border-color: var(--line); }
+.lvl-proved { background: var(--ok-bg); border-color: #CDE7D6; }
+.lvl-chosen { background: var(--acc-bg); border-color: var(--acc-border); }
+/* Check note as a small card */
+#impLedgerSummary .dnwhy { background: var(--warn-bg); border: 1px solid #F1DFA6; border-left: 3px solid #D9A400; border-radius: 8px; padding: 8px 12px; color: var(--ink); }
+#impLedgerSummary .dnwhy .pill { background: var(--card); color: var(--warn); border: 1px solid #F1DFA6; }
+/* ICAI line: serif label, quiet italic quote, pill to open */
+details.icai > summary .icai-h { font-family: var(--serif); font-variant: small-caps; letter-spacing: .04em; font-size: 13px; font-weight: 700; color: var(--acc); }
+details.icai > summary .icai-lead { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--mut); }
+details.icai > summary::after { padding: 1px 9px; border-radius: 999px; background: var(--acc-bg); border: 1px solid var(--acc-border); transition: background .15s ease; }
+details.icai > summary:hover::after { background: #FDE8EC; }
+details.icai[open] { background: #FFFCFB; border-radius: 0 8px 8px 0; }
+@media print { #impLedgerSummary tbody td { background: none !important; border-radius: 0 !important; box-shadow: none !important; } #impLedgerSummary select { background-image: none !important; } }
+[data-theme="dark"] #impLedgerSummary tbody tr:hover td { background: #22191C; }
+[data-theme="dark"] #impLedgerSummary .dnwhy { background: #2A2412; border-color: #5A4A1A; }
+[data-theme="dark"] details.icai[open] { background: none; }
+/* Why column: one line, ▾ for details */
+details.whyd { border: 0; padding: 0; margin: 0; background: none; box-shadow: none; }
+details.whyd > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 13px; }
+details.whyd > summary::-webkit-details-marker { display: none; }
+details.whyd > summary .why1 { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+details.whyd > summary::after { content: "\25BE"; flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; border: 1px solid var(--line); color: var(--acc); font-size: 12px; transition: transform .2s ease, background .15s ease; }
+details.whyd > summary:hover::after { background: var(--acc-bg); border-color: var(--acc-border); }
+details.whyd[open] > summary::after { transform: rotate(180deg); }
+details.whyd[open] > summary .why1 { white-space: normal; }
+details.whyd > .whyb { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: var(--soft); color: var(--mut); line-height: 1.55; }
+details.whyd > .whyb .dnwhy { margin-top: 6px; }
+.whyflag { flex: none; }
+@media print { details.whyd > .whyb { display: block; background: none; } details.whyd > summary::after { content: none; } }
+/* v1.0.36: PC only. Laid out for office monitors 1280-1920 wide; narrower windows scroll sideways instead of stacking like a phone. */
+html, body { min-width: 1280px; }
+/* Craft: no looping glow on the privacy badge; named transitions on the Uiverse switch; flat bucket colour edge instead of gradient dots */
+.privacy::before { animation: none !important; box-shadow: none !important; }
+.uv-radio .uv-radio-name { transition: background-color .15s ease-in-out, color .15s ease-in-out; }
+#impLedgerSummary select { background-image: none !important; padding-left: 14px; }
+#impLedgerSummary select:has(option[value="T4"]:checked) { box-shadow: inset 4px 0 0 #137333; }
+#impLedgerSummary select:has(option[value="C2"]:checked) { box-shadow: inset 4px 0 0 #1F5FBF; }
+#impLedgerSummary select:has(option[value="T2"]:checked) { box-shadow: inset 4px 0 0 #9A6700; }
+#impLedgerSummary select:has(option[value="Tc"]:checked) { box-shadow: inset 4px 0 0 #8A6D1E; }
+#impLedgerSummary select:has(option[value="T3"]:checked), #impLedgerSummary select:has(option[value="T1"]:checked) { box-shadow: inset 4px 0 0 #B42318; }
+#impLedgerSummary select:has(option[value="IGN"]:checked) { box-shadow: inset 4px 0 0 #85777A; }
+#impLedgerSummary select:focus { box-shadow: 0 0 0 3px rgba(158,27,50,.14); }
+/* Less to read: the default level is not shown on every row */
+.lvl-presumed { display: none; }
+/* Playbook: pressed buttons give feedback; one accent colour; sentence-case headers */
+button:active:not(:disabled), .btnlike:active { transform: scale(.97); transition: transform 80ms ease-out; }
+:root { --info: #800020; }
+[data-theme="dark"] { --info: #F08FA0; }
+thead th { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+/* v1.0.36: crimson banner removed at the owner's request; the action buttons stay in their row */
+/* Header without the crimson: same text and figures, on the ivory page */
+.topbar { color: var(--ink); background: none; box-shadow: none; clip-path: none; padding: 26px 0 0; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.topbar .brand h1 { color: var(--ink); }
+.topbar .sub, .eyebrow { color: var(--mut); }
+.eyebrow { color: var(--acc); }
+.kband { border-top: 1px solid var(--line); }
+.kband .k + .k { border-left: 1px solid var(--line); }
+.kband .kl, .kband .ks, .kband .kmain .kl { color: var(--meta); }
+.kband .kmain .kl { color: var(--acc); }
+.kband .kv { color: var(--ink); }
+.kband .kmain .kv { color: var(--acc); }
+.kband .kv.none { color: var(--line); }
+.actrow { margin: 14px 0 14px; }
+[data-theme="dark"] .topbar { background: none; box-shadow: none; }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
 [data-theme="dark"] tbody tr:hover td { background: #22191C; }
@@ -1011,7 +1095,6 @@ tr.bucket-sum td { border-bottom: 0; }
           <button data-sealok onclick="exportJSON()" title="Save this client's figures as a backup file">Save backup</button>
           <button onclick="$('importFile').click()" title="Open a saved backup file">Load backup</button>
           <input type="file" id="importFile" accept=".json" class="hide" onchange="importJSON(event)">
-          <button data-sealok onclick="autoDownloadLink()" title="Download ITC Desk.bat: it opens ITC Desk and starts the Tally link">Download launcher</button>
           <button data-sealok onclick="toggleTheme()" id="themeBtn">Dark theme</button>
           <button onclick="uxClear('all')" class="danger" title="Remove every figure on every tab">Clear all</button>
         </div></details>
@@ -1952,7 +2035,7 @@ tr.bucket-sum td { border-bottom: 0; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.35 · Last updated 17 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.36 · Last updated 17 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -2405,9 +2488,33 @@ const heldWhy = o => `<b>Not counted: ${o.heldN} reverse charge payment${o.heldN
         return `<tr><td>${esc(o.name)}${lvlBadge(o.lvl)}</td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><select onchange="setLedgerBucket(${i}, this.value)" style="min-width:210px">${cur ? '' : '<option value="" selected disabled>Mixed (see why)</option>'}${(canIgn(k) || o.buckets.IGN ? optsIgn : opts).map(([v, t]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td class="why">${coachOn() ? `<button class="sm coachbtn" onclick="coachOpen(${i})" title="Answer a few questions: bucket and reverse charge, with the reason">Coach</button>` : ''}${!cur && o.bt ? `<div class="dnwhy">${(() => { const tl = Object.values(o.bt).reduce((x, v) => x + v.tally, 0), tlT = (o.bt.T3 || { t: 0 }).t, other = Object.entries(o.bt).filter(([b]) => b !== 'T3' || !tl);
   return tl && Object.keys(o.bt).length === 2 && o.bt.T3 && o.bt.T3.tally === o.bt.T3.n
     ? `<b>Mixed is correct here. Nothing to do.</b> ${o.bt.T3.n} bill${o.bt.T3.n > 1 ? 's are' : ' is'} marked "Ineligible ITC" in Tally (₹ ${fmt(tlT)}): Tally reverses ${o.bt.T3.n > 1 ? 'them' : 'it'} itself, so ${o.bt.T3.n > 1 ? 'they stay' : 'it stays'} in T3. The other ${other.map(([b, v]) => `${v.n} bill${v.n > 1 ? 's' : ''} (₹ ${fmt(v.t)}) ${v.n > 1 ? 'are' : 'is'} in ${b}`).join(', ')}. Changing the bucket here moves only those.`
-    : `<b>Mixed: this ledger's bills are in more than one bucket.</b> ${Object.entries(o.bt).map(([b, v]) => `${b} ₹ ${fmt(v.t)} on ${v.n} bill${v.n > 1 ? 's' : ''}${v.tally ? (v.tally === v.n ? ' (marked Ineligible ITC in Tally, stays T3)' : ` (${v.tally} marked Ineligible ITC in Tally, stay T3)`) : ''}`).join(' · ')}. Choosing a bucket here moves all the other bills.`; })()}</div>` : ''}${o.sus ? susNote(o.sus) : ''}${o.check ? '<span class="pill T3" style="margin-right:6px">Check</span>' : ''}${o.differs ? '<span class="pill Tc" style="margin-right:6px">Changed</span>' : ''}${esc(o.why)}${rcmDoubt(o)}${rcmFreightNote(o)}${coachFlags(k)}${/^(memory|user)$/.test(o.how) ? ` <button class="sm" style="margin-left:4px;padding:1px 8px;box-shadow:none" onclick="resetLedger(${i})">Use automatic${o.bt ? '' : ''}</button>` : ''}${kbRefHtml(o.name, cur || Object.keys(o.buckets)[0], o.rcm, o.why)}${o.heldN ? `<div class="dnwhy">${heldWhy(o)}</div>` : ''}${o.dnN ? `<div class="dnwhy"><b>Includes ${o.dnN} debit note${o.dnN > 1 ? 's' : ''}</b> (purchase return${o.dnN > 1 ? 's' : ''}, voucher no. ${esc([...new Set(o.dnNos)].slice(0, 5).join(', '))}${o.dnNos.length > 5 ? '…' : ''}): credit reduced by ₹ ${fmt(-o.dnTax)}. Tally's Purchase Register lists purchases only and shows ₹ ${fmt(o.tax - o.dnTax)}; GSTR-3B Table 4(A) is net of the return, as here.</div>` : ''}</td>${aiHas ? `<td class="why">${aiCell(k, cur, i)}</td>` : ''}</tr>`;
+    : `<b>Mixed: this ledger's bills are in more than one bucket.</b> ${Object.entries(o.bt).map(([b, v]) => `${b} ₹ ${fmt(v.t)} on ${v.n} bill${v.n > 1 ? 's' : ''}${v.tally ? (v.tally === v.n ? ' (marked Ineligible ITC in Tally, stays T3)' : ` (${v.tally} marked Ineligible ITC in Tally, stay T3)`) : ''}`).join(' · ')}. Choosing a bucket here moves all the other bills.`; })()}</div>` : ''}${o.sus ? susNote(o.sus) : ''}${o.check ? '<span class="pill T3" style="margin-right:6px">Check</span>' : ''}${o.differs ? '<span class="pill Tc" style="margin-right:6px">Changed</span>' : ''}${esc(o.why)}${rcmDoubt(o)}${rcmFreightNote(o)}${coachFlags(k)}${/^(memory|user)$/.test(o.how) ? ` <button class="sm" style="margin-left:4px;padding:1px 8px;box-shadow:none" onclick="resetLedger(${i})">Use automatic${o.bt ? '' : ''}</button>` : ''}${o.heldN ? `<div class="dnwhy">${heldWhy(o)}</div>` : ''}${o.dnN ? `<div class="dnwhy"><b>Includes ${o.dnN} debit note${o.dnN > 1 ? 's' : ''}</b> (purchase return${o.dnN > 1 ? 's' : ''}, voucher no. ${esc([...new Set(o.dnNos)].slice(0, 5).join(', '))}${o.dnNos.length > 5 ? '…' : ''}): credit reduced by ₹ ${fmt(-o.dnTax)}. Tally's Purchase Register lists purchases only and shows ₹ ${fmt(o.tax - o.dnTax)}; GSTR-3B Table 4(A) is net of the return, as here.</div>` : ''}</td>${aiHas ? `<td class="why">${aiCell(k, cur, i)}</td>` : ''}</tr>`;
       })(k, i))).join('')}</tbody>
     </table></div>`;
+  whyFold(box);
+}
+// Why column: one plain line, with a ▾ to open the full reasoning and any buttons
+function whyFold(box) {
+  if (!box) return;
+  box.querySelectorAll('td.why').forEach(td => {
+    if (td.querySelector('details.whyd')) return;
+    if (!td.textContent.trim()) {
+      const sel = td.parentElement && td.parentElement.querySelector('select'), v = sel ? sel.value : '';
+      const MEAN = { T4: 'Used only for sales with GST: kept in full, nothing reversed (Rule 42(1)(f)).', C2: 'Used for sales with and without GST: common credit, reversed in the exempt share (Rule 42(1)(h), (i)).', T2: 'Used only for sales without GST: reversed in full (section 17(2); Rule 42(1)(c)).', T3: 'Blocked credit: reversed in full (section 17(5); Rule 42(1)(d)).', T1: 'Non-business use: reversed in full (section 17(1); Rule 42(1)(b)).', Tc: 'Capital goods used for both kinds of sales: spread over 60 months (Rule 43).', IGN: 'Ignored: not a purchase (round off or similar).' };
+      if (!MEAN[v]) return;
+      td.textContent = MEAN[v];
+    }
+    const flag = td.querySelector('.pill.T3') && /\bCheck\b/.test(td.querySelector('.pill.T3').textContent) ? '<span class="pill T3 whyflag">Check</span>' : td.querySelector('.pill.Tc') ? '<span class="pill Tc whyflag">Changed</span>' : '';
+    const c = td.cloneNode(true); c.querySelectorAll('button, .pill, details').forEach(x => x.remove());
+    const txt = c.textContent.replace(/\s+/g, ' ').trim();
+    const m = txt.match(/^.*?[.:](?=\s|$)/), one = (m ? m[0] : txt).replace(/:$/, '.');
+    const d = document.createElement('details'); d.className = 'whyd';
+    const s = document.createElement('summary'); s.innerHTML = flag; const sp = document.createElement('span'); sp.className = 'why1'; sp.textContent = one; s.appendChild(sp);
+    const body = document.createElement('div'); body.className = 'whyb';
+    while (td.firstChild) body.appendChild(td.firstChild);
+    if (body.textContent.replace(/\s+/g, ' ').trim() === one && !body.querySelector('button, select, input')) { td.innerHTML = ''; td.appendChild(s.lastChild); if (flag) td.insertAdjacentHTML('afterbegin', flag + ' '); return; }
+    d.appendChild(s); d.appendChild(body); td.appendChild(d);
+  });
 }
 
 
@@ -3976,10 +4083,11 @@ function icaiHtml(blocks) {
     const easy = ICAI_PLAIN ? b.s.map(x => ICAI_PLAIN.easy(x)) : b.s;
     const terms = ICAI_PLAIN ? ICAI_PLAIN.terms(b.s.join(' ')) : [];
     const same = easy.join(' ') === b.s.join(' ');
-    return `<div class="icai"><span class="icai-h">ICAI says</span>${e(easy.join(' '))}`
+    const lead = easy.join(' '), short = lead.length > 120 ? lead.slice(0, 117).replace(/\s+\S*$/, '') + '…' : lead;
+    return `<details class="icai"><summary><span class="icai-h">ICAI says</span><span class="icai-lead">${e(short)}</span></summary><div class="icai-body">${e(lead)}`
       + (terms.length ? `<div class="icai-terms">${terms.slice(0, 3).map(([t, m]) => `<span><b>${e(t)}</b>: ${e(m)}.</span>`).join(' ')}${terms.length > 3 ? `<details><summary>More terms (${terms.length - 3})</summary>${terms.slice(3).map(([t, m]) => `<span><b>${e(t)}</b>: ${e(m)}.</span>`).join(' ')}</details>` : ''}</div>` : '')
       + `<span class="kbsrc">${e(b.src.join('; '))}</span>`
-      + (same ? '' : `<details class="icai-exact"><summary>ICAI's exact words</summary>${b.s.map(x => `<q>${e(x)}</q>`).join(' ')}</details>`) + '</div>';
+      + (same ? '' : `<details class="icai-exact"><summary>ICAI's exact words</summary>${b.s.map(x => `<q>${e(x)}</q>`).join(' ')}</details>`) + '</div></details>';
   }).join('');
 }
 function kbRefHtml(name, bucket, rcm, why) {
