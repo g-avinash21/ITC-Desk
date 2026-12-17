@@ -1952,7 +1952,7 @@ tr.bucket-sum td { border-bottom: 0; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.34 · Last updated 17 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.35 · Last updated 17 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -2193,7 +2193,7 @@ const GOODS_WHY = 'Goods transport (such as Porter, a parcel or tempo service, f
 const BLOCKED = [
   [/^(?!.*\b(goods|cargo|parcels?|courier|freight|lorry|truck|tempo|porter|logistics?|consignment)\b).*\b(rent[\s-]?a[\s-]?cab|cab\s+(hire|charges?|rent)|taxi|car\s+(hire|rental|rent)|vehicle\s+(hire|rental|rent)|hiring\s+of\s+(car|vehicle)|leasing\s+of\s+(car|vehicle)|renting\s+of\s+(motor\s+)?vehicle|ola\b|uber\b|(rapido|roppen)\s+(rides?|auto|cab|taxi))/, '17(5)(b)(i)', 'renting or hiring of motor vehicles', 'Allowed if the vehicle itself would qualify (for example a goods carrier), or if the employer must provide it by law.'],
   [{ test: k => /\b(motor\s*(car|vehicle)s?|cars?\b(?!go)|car\s+(repair|maintenance|insurance|purchase)|vehicle\s+(repair|maintenance|insurance|purchase|servicing)|two[\s-]?wheeler|bike|scooter)/.test(k) && !RAPIDO.test(k) && (!GOODS_MOVE.test(k) || (PERS_VEH.test(k) && VEH_UPKEEP.test(k) && !/\b(truck|lorry|tempo|tractor|goods|carrier)\b/.test(k))) }, '17(5)(a) and (ab)', 'motor vehicles for passengers (13 seats or fewer), and their repair, maintenance and insurance', 'Allowed only if the vehicle is used to supply such vehicles, to carry passengers, or to train drivers; repair and insurance also by a maker of such vehicles or an insurer of them. Goods vehicles are not covered at all.'],
-  [/\b(vessel|aircraft|yacht|boat)s?\b/, '17(5)(aa) and (ab)', 'vessels and aircraft, and their repair, maintenance and insurance', 'Allowed if used for further supply, passenger transport, training, or carrying goods.'],
+  [/^(?!.*\b(speakers?|headphones?|earphones?|earbuds?|airdopes|neckband|smart\s*watch|chargers?|electronics|audio)\b).*\b(vessel|aircraft|yacht|boat)s?\b/, '17(5)(aa) and (ab)', 'vessels and aircraft, and their repair, maintenance and insurance', 'Allowed if used for further supply, passenger transport, training, or carrying goods.'],
   [/^(?!.*\b(fssai|licen[cs]es?|registration|testing)\b).*\b(food|beverages?|refreshments?|staff\s+tea|tea\s+(and|&)\s+coffee|office\s+tea|meals?|lunch|dinner|canteen|catering|caterers?|snacks|hotel\s+food|restaurant\s+bills?)\b/, '17(5)(b)(i)', 'food and beverages, outdoor catering', 'Allowed only when used to make the same kind of supply, or provided to staff because a law requires it.'],
   [/\b(beauty|salon|parlour|cosmetic|plastic\s+surgery|health\s+services?|medical\s+(expenses|treatment)|hospital\s+bills?)\b/, '17(5)(b)(i)', 'beauty treatment, health services, cosmetic and plastic surgery', 'Allowed only when used to make the same kind of supply, or required by law.'],
   [/\b(life\s+insurance|health\s+insurance|medical\s+insurance|mediclaim|group\s+(health|medical|term)\s+(insurance|policy)|term\s+insurance)\b/, '17(5)(b)(i)', 'life and health insurance', 'Allowed only when the law requires the employer to provide it, or when used to supply insurance.'],
@@ -4105,7 +4105,7 @@ function basisOfWorking(L) {
     ['Proved', 'From Tally\'s records: how the items were sold, the purchase a freight or loading bill carried, bills marked Ineligible ITC, or the period\'s sales', by.proved],
     ['Presumed', 'By the usual rule of law for the ledger (for example a service used by the whole business is common credit); nothing in Tally contradicts it', by.presumed],
     ['Chosen', 'Answered for this client by the person preparing the working, and remembered', by.chosen],
-    ['Open question', 'Tally cannot show it; to be answered before filing', by.ask]
+    ['Check the bill', 'Tally cannot show it; to be answered before filing', by.ask]
   ].filter(x => x[2][0]);
   const lines = [];
   if (style) lines.push('Books: ' + style);
@@ -4362,7 +4362,7 @@ function exportExcel() {
     put(Lw, 'B' + n, M.bills.length ? { t: 'n', f: `SUMPRODUCT(--(${rng('C')}=A${n}))`, v: o.n, z: '0' } : { t: 'n', v: o.n, z: '0' }, S.num);
     put(Lw, 'C' + n, M.bills.length ? fv(`SUMPRODUCT((${rng('C')}=A${n})*(${rng('I')}="Yes")*${rng('H')})`, o.itc) : nv(o.itc), S.num);
     put(Lw, 'D' + n, sv(o.bucket), S.tdC); put(Lw, 'E' + n, sv(o.setup ? 'Check: ' + o.setup : o.check ? 'Check' : ''), o.setup ? S.how : S.chk);
-    put(Lw, 'F' + n, sv(o.why), S.how); put(Lw, 'G' + n, sv(o.lvl ? (o.lvl === 'ask' ? 'Open question' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''), S.tdC);
+    put(Lw, 'F' + n, sv(o.why), S.how); put(Lw, 'G' + n, sv(o.lvl ? (o.lvl === 'ask' ? 'Check the bill' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''), S.tdC);
   });
   const nl = Math.max(2, M.ledgers.length + 1);
   if (M.ledgers.length) {
@@ -4558,7 +4558,7 @@ function savePdfReport() {
   const span = ds.length ? ` (bills dated ${dmy(ds[0])} to ${dmy(ds[ds.length - 1])})` : '';
   if (M.ledgers.length) content.push(land(), { text: 'Ledgers' + span, style: 'h1' }, small('Each purchase and expense ledger with its Rule 42 bucket and the reason for it.'),
     table([95, 28, 62, 40, M.ledgers.some(o => o.setup) ? 120 : 32, '*', 60], ['Ledger', R('Bills', { bold: true }), R('ITC (₹)', { bold: true }), 'Bucket', 'Check', 'Reason', 'Basis'],
-      M.ledgers.map(o => [o.name, R(o.n), R(money(o.itc)), o.bucket, o.setup ? { text: 'Check: ' + o.setup, fontSize: 6.6 } : o.check ? 'Check' : '', { text: o.why || '', fontSize: 7.2 }, o.lvl ? (o.lvl === 'ask' ? 'Open question' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''])
+      M.ledgers.map(o => [o.name, R(o.n), R(money(o.itc)), o.bucket, o.setup ? { text: 'Check: ' + o.setup, fontSize: 6.6 } : o.check ? 'Check' : '', { text: o.why || '', fontSize: 7.2 }, o.lvl ? (o.lvl === 'ask' ? 'Check the bill' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''])
         .concat([[B('Total'), R(M.ledgers.reduce((s, o) => s + o.n, 0), { bold: true }), R(money(M.ledgers.reduce((s, o) => s + o.itc, 0)), { bold: true }), '', '', '', '']]), { tot: true, fs: 7.6 }));
   const itcOf = r => (Number(r.igst) || 0) + (Number(r.cgst) || 0) + (Number(r.sgst) || 0);
   const FYM = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
@@ -4730,7 +4730,7 @@ function printReport() {
   const span = ds.length ? (full ? ` (bills dated ${dmy(ds[0])} to ${dmy(ds[ds.length - 1])})` : '') : '';
   const ledHtml = M.ledgers.length ? `<section class="rp-land"><h2>Ledgers${span}</h2><p class="rp-small">Each purchase and expense ledger with its Rule 42 bucket and the reason for it.</p>
     <table class="rp-t rp-led"><thead><tr><th style="width:17%">Ledger</th><th class="n" style="width:5%">Bills</th><th class="n" style="width:11%">ITC (₹)</th><th style="width:7%">Bucket</th><th style="width:6%">Check</th><th>Reason</th><th style="width:10%">Basis</th></tr></thead><tbody>
-    ${M.ledgers.map(o => `<tr><td>${esc(o.name)}</td><td class="n">${o.n}</td><td class="n">${money(o.itc)}</td><td>${esc(o.bucket)}</td><td${o.setup ? ' class="m"' : ''}>${o.setup ? 'Check: ' + esc(o.setup) : o.check ? 'Check' : ''}</td><td class="m">${esc(o.why)}</td><td class="m">${o.lvl ? (o.lvl === 'ask' ? 'Open question' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''}</td></tr>`).join('')}
+    ${M.ledgers.map(o => `<tr><td>${esc(o.name)}</td><td class="n">${o.n}</td><td class="n">${money(o.itc)}</td><td>${esc(o.bucket)}</td><td${o.setup ? ' class="m"' : ''}>${o.setup ? 'Check: ' + esc(o.setup) : o.check ? 'Check' : ''}</td><td class="m">${esc(o.why)}</td><td class="m">${o.lvl ? (o.lvl === 'ask' ? 'Check the bill' : o.lvl[0].toUpperCase() + o.lvl.slice(1)) : ''}</td></tr>`).join('')}
     <tr class="tot"><td>Total</td><td class="n">${M.ledgers.reduce((s, o) => s + o.n, 0)}</td><td class="n">${money(M.ledgers.reduce((s, o) => s + o.itc, 0))}</td><td colspan="4"></td></tr></tbody></table></section>` : '';
   const sum = k => bills.reduce((s, r) => s + (Number(r[k]) || 0), 0);
   const billHtml = bills.length ? `<section class="rp-land"><h2>Bills${span}</h2><p class="rp-small">Purchase and reverse-charge bills read, with their input tax credit and bucket.</p>
