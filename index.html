@@ -968,8 +968,20 @@ button:active:not(:disabled), .btnlike:active { transform: scale(.97); transitio
 [data-theme="dark"] { --info: #F08FA0; }
 thead th { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
 /* v1.0.36: crimson banner removed at the owner's request; the action buttons stay in their row */
-.topbar { display: none !important; }
-.actrow { margin: 18px 0 14px; }
+/* Header without the crimson: same text and figures, on the ivory page */
+.topbar { color: var(--ink); background: none; box-shadow: none; clip-path: none; padding: 26px 0 0; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.topbar .brand h1 { color: var(--ink); }
+.topbar .sub, .eyebrow { color: var(--mut); }
+.eyebrow { color: var(--acc); }
+.kband { border-top: 1px solid var(--line); }
+.kband .k + .k { border-left: 1px solid var(--line); }
+.kband .kl, .kband .ks, .kband .kmain .kl { color: var(--meta); }
+.kband .kmain .kl { color: var(--acc); }
+.kband .kv { color: var(--ink); }
+.kband .kmain .kv { color: var(--acc); }
+.kband .kv.none { color: var(--line); }
+.actrow { margin: 14px 0 14px; }
+[data-theme="dark"] .topbar { background: none; box-shadow: none; }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
 [data-theme="dark"] tbody tr:hover td { background: #22191C; }
