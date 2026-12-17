@@ -45,7 +45,7 @@ SETUP = """([LED, VCH]) => {
 STATE = """() => { calcAll(); const c = window._calc1 || {}, r2 = x => Math.round((x || 0) * 100) / 100, tx = r => r2((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0) + (r.cess || 0));
   const rows = importedRows.filter(r => /Purchase 18%|Bank Charges/.test(r.ledger)).map(r => ({ l: r.ledger, v: r.vno, b: r.bucket, t: tx(r), c: r.cgst, s: r.sgst, why: r.why || '' }));
   return { T: r2(c.T), C2: r2(c.C2), T4: r2(c.T4), rev: r2(c.rev4B1), rows,
-    review: (Array.from(document.querySelectorAll('#impLedgerSummary tbody tr')).find(tr => /Bank Charges/.test(tr.innerText)) || {}).innerText || '',
+    review: (Array.from(document.querySelectorAll('#impLedgerSummary tbody tr')).find(tr => /Bank Charges/.test(tr.innerText)) || {}).textContent || '',
     sel: (Array.from(document.querySelectorAll('#impLedgerSummary tbody tr')).find(tr => /Bank Charges/.test(tr.innerText)) || document).querySelector('select') ? Array.from(Array.from(document.querySelectorAll('#impLedgerSummary tbody tr')).find(tr => /Bank Charges/.test(tr.innerText)).querySelector('select').options).map(o => o.value + (o.selected ? '*' : '')) : [] }; }"""
 
 async def edition(b, html):

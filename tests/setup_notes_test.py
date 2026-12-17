@@ -53,7 +53,7 @@ RUN = """async ([LED, VCH, oldTally]) => {
   $('FY').value = '2025'; buildMonths(); buildPeriodDropdown('September 2025'); AUTO.periodOk = 'September 2025';
   await autoRunSelected(); showTab(0);
   const c = window._calc1 || {}, r2 = x => Math.round((x || 0) * 100) / 100;
-  const rows = Array.from(document.querySelectorAll('#impLedgerSummary tbody tr')).map(tr => tr.innerText.replace(/\\s+/g, ' '));
+  const rows = Array.from(document.querySelectorAll('#impLedgerSummary tbody tr')).map(tr => tr.textContent.replace(/\\s+/g, ' '));
   return { reqs, T: r2(c.T), T3: r2(c.T3), E: r2(c.E), rev: r2(c.rev4B1), split: ($('revSplit') || {}).innerText || '', e0: ($('revE0') || {}).innerText || '',
     rows, notes: impNotes.filter(n => /Tally setup/.test(n)).join(' ').replace(/<[^>]+>/g, '') };
 }"""
