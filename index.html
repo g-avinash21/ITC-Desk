@@ -679,6 +679,179 @@ input[type=search]:not(.rcmask-in):focus { outline: none; border-color: var(--in
 table.dense input[type=date] { width: 124px; }
 @media (max-width: 1400px) { .wrap { padding-left: 20px; padding-right: 20px; } .card { padding: 18px; } }
 .rcmout .v-fcm { color: var(--info); } .rcmout .v-ex { color: var(--ok); }
+/* ===== Editorial theme (v1.0.32): warm ivory canvas, white cards, crimson actions, serif headings. Overrides only. ===== */
+:root {
+  --bg: #FAF8F6; --card: #FFFFFF; --ink: #1A0F11; --mut: #5A4E51; --line: #EAE2DF; --rule: #EAE2DF;
+  --acc: #800020; --acc-fill: #800020; --acc-hover: #9E1B32; --acc-edge: #5C0014; --acc-bg: #FFF2F4; --acc-border: #FDE8EC;
+  --ok: #137333; --ok-bg: #E6F4EA; --warn: #9A6700; --warn-bg: #FFF8E1; --bad: #B42318; --bad-bg: #FEF3F2;
+  --inp-line: #D8CDC8; --edge: #D8CDC8; --radius: 8px; --soft: #F4F0EC; --meta: #85777A;
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  --shadow-card: 0 1px 3px rgba(26, 15, 17, 0.04);
+}
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+/* Top bar: white, hairline, pill tabs */
+.side { border-bottom: 1px solid var(--line); box-shadow: 0 1px 0 rgba(26,15,17,.02); align-items: center; gap: 22px; }
+.brand-mark .name { font-family: var(--serif); text-transform: none; letter-spacing: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+.brand-mark .name::before { content: "\20B9"; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--acc-fill); color: #fff; font: 700 14px/1 -apple-system, "Segoe UI", sans-serif; }
+.brand-mark .ref { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--meta); padding-left: 34px; }
+.tabs { align-items: center; padding: 10px 0; gap: 2px; }
+.tab { border: 0 !important; border-radius: 999px; padding: 7px 14px; transition: background .15s ease, color .15s ease; }
+.tab:hover { background: var(--acc-bg); color: var(--acc); }
+.tab.on, .tab.on:hover { background: var(--acc-fill); color: #fff; border-bottom: 0; }
+.tabmore-pop { border-radius: 12px; border-color: var(--line); box-shadow: 0 10px 30px rgba(26,15,17,.10); }
+.tabmore-pop .tab { border-radius: 8px; }
+/* Page header */
+.brand h1 { font-family: var(--serif); font-weight: 400; font-size: 34px; letter-spacing: -0.01em; margin: 0 0 6px; }
+.sub { color: var(--mut); }
+/* Cards */
+.card, .metabar { border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-card); }
+.metabar { border-top: 1px solid var(--line); }
+.card-title { font-family: var(--serif); font-weight: 400; font-size: 20px; letter-spacing: 0; }
+.card-title .row, .card-title button, .card-title small, .card-title .hint { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+/* Buttons: flat, rounded, crisp border; crimson primary */
+button, .btnlike { border: 1px solid var(--edge); border-radius: 8px; box-shadow: none; font-weight: 600; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease; }
+button:hover, .btnlike:hover { background: var(--acc-bg); border-color: var(--acc-border); color: var(--acc); }
+button:active, .btnlike:active { top: 0; box-shadow: 0 0 0 3px rgba(158,27,50,.14); }
+button.p { background: var(--acc-fill); border-color: var(--acc-fill); color: #fff; box-shadow: none; }
+button.p:hover { background: var(--acc-hover); border-color: var(--acc-hover); color: #fff; }
+button.p:active { top: 0; background: var(--acc-edge); box-shadow: 0 0 0 3px rgba(158,27,50,.18); }
+button.danger { box-shadow: none; }
+button:disabled, button:disabled:hover { top: 0; background: var(--soft); color: var(--meta); border-color: var(--line); box-shadow: none; }
+/* Inputs */
+input[type=number], input[type=text], input[type=url], input[type=date], input[type=search], select { border-color: var(--line); border-radius: 8px; min-height: 36px; }
+input:hover, select:hover { border-color: var(--inp-line); }
+input:focus, select:focus { border-color: #9E1B32; box-shadow: 0 0 0 3px rgba(158,27,50,.14); }
+/* Tables: soft header, hairline rows, rose hover, tabular figures */
+table { font-variant-numeric: tabular-nums; }
+thead th { background: var(--soft); color: var(--mut); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; font-weight: 600; border-bottom: 1px solid var(--line); }
+tbody tr:hover td { background: #FFF7F8; }
+td, th { border-color: var(--line); }
+/* Auto: six step cards in a grid */
+.asteps { grid-template-columns: repeat(3, 1fr); gap: 16px; border: 0; border-radius: 0; overflow: visible; background: none; }
+.as { flex-direction: column; gap: 6px; padding: 18px 20px; border: 1px solid var(--line) !important; border-radius: 12px; box-shadow: var(--shadow-card); transition: border-color .15s ease, box-shadow .15s ease; }
+.as:hover { border-color: var(--inp-line) !important; box-shadow: 0 4px 14px rgba(26,15,17,.06); }
+.as.now { border-color: #E9B7C1 !important; box-shadow: 0 0 0 3px #FFF2F4; }
+.as > div { width: 100%; }
+.as b { font-family: var(--serif); font-weight: 400; font-size: 19px; margin: 2px 0 2px; }
+.as small { font-size: 12.5px; }
+.asn { width: auto; height: auto; border: 0 !important; background: none !important; color: var(--acc) !important; font-family: var(--serif); font-weight: 400; font-size: 13px; border-radius: 0; }
+.asn::before { content: "0"; }
+.as.done .asn { font-size: 13px; color: var(--ok) !important; }
+.as.done .asn::before { content: ""; }
+.as.done .asn::after { content: "\2713  Done"; font-size: 11.5px; font-family: -apple-system, "Segoe UI", sans-serif; font-weight: 600; background: var(--ok-bg); color: var(--ok); border-radius: 999px; padding: 2px 8px; }
+.as button { margin-top: 6px; }
+.as select { min-height: 34px; }
+@media (max-width: 1100px) { .asteps { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 680px) { .asteps { grid-template-columns: 1fr; } }
+.anext { gap: 16px; border: 0; background: none; }
+.anext > div { background: var(--card); border: 1px solid var(--line) !important; border-radius: 12px; box-shadow: var(--shadow-card); }
+.anext > div + div { border-left: 1px solid var(--line); }
+details.hint { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; box-shadow: var(--shadow-card); }
+/* Single period / Full year switch in step 1 */
+.segsw { display: inline-flex; padding: 3px; gap: 2px; margin: 4px 0 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); }
+.segsw button { border: 0; border-radius: 999px; padding: 5px 14px; background: none; color: var(--mut); font-weight: 500; }
+.segsw button.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(26,15,17,.12); }
+.segsw button:hover { background: var(--card); color: var(--ink); border: 0; }
+/* Pills and alerts */
+.alert { border-radius: 10px; }
+.privacy { border-radius: 999px; }
+/* Print: no shadows or tints */
+@media print {
+  .card, .metabar, .as, .anext > div, details.hint { box-shadow: none !important; border-radius: 0 !important; }
+  thead th { background: none !important; }
+  tbody tr:hover td { background: none !important; }
+  body { background: #fff !important; }
+}
+.as .segsw button, .as.now .segsw button { background: none; color: var(--mut); border: 0; box-shadow: none; }
+.as .segsw button.on, .as.now .segsw button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(26,15,17,.12); }
+.as .segsw button:hover { background: var(--card); color: var(--ink); }
+.as small b, .as small code { font-family: inherit; font-size: inherit; font-weight: 600; margin: 0; display: inline; }
+/* --- Theme, part 2: header, ribbon, KPI cards, badges, keycaps, footer --- */
+.brand-mark .name::before { content: none; }
+.brand-mark .name svg { flex: none; }
+.brand-mark .name { font-weight: 700; letter-spacing: .02em; }
+.ref { font-variant: small-caps; }
+.privacy { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border: 1px solid #CDE7D6; background: var(--ok-bg); color: var(--ok); font-weight: 600; }
+.privacy::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 0 rgba(19,115,51,.45); animation: itcPulse 2.4s ease-out infinite; }
+.privacy.off { background: var(--bad-bg); border-color: #F5C9C3; color: var(--bad); }
+.privacy.off::before { animation: none; }
+@keyframes itcPulse { 0% { box-shadow: 0 0 0 0 rgba(19,115,51,.45); } 70% { box-shadow: 0 0 0 6px rgba(19,115,51,0); } 100% { box-shadow: 0 0 0 0 rgba(19,115,51,0); } }
+@media (prefers-reduced-motion: reduce) { .privacy::before { animation: none; } }
+.tdot { box-shadow: 0 0 0 2px rgba(255,255,255,.35); }
+/* Header action cluster */
+.top-actions button svg, .top-actions .btnlike svg { width: 15px; height: 15px; vertical-align: -3px; margin-right: 6px; }
+#sealBtn { background: var(--acc-fill); border-color: var(--acc-fill); color: #fff; }
+#sealBtn:hover { background: var(--acc-hover); border-color: var(--acc-hover); color: #fff; }
+#sealBtn:active { background: var(--acc-edge); }
+#sealBtn { position: relative; padding-left: 34px; }
+#sealBtn::before { content: ""; position: absolute; left: 15px; top: 50%; margin-top: -8px; width: 6px; height: 6px; border: 1.6px solid currentColor; border-bottom: 0; border-radius: 4px 4px 0 0; }
+#sealBtn::after { content: ""; position: absolute; left: 13px; top: 50%; margin-top: -2px; width: 12px; height: 8px; background: currentColor; border-radius: 2px; }
+#sealBtn:disabled { background: var(--soft); border-color: var(--line); color: var(--meta); }
+.topmore-pop { border-radius: 12px; border-color: var(--line); box-shadow: 0 10px 30px rgba(26,15,17,.10); }
+/* Master workflow ribbon */
+.flowbar { border: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-card); padding: 14px 18px 0; overflow: hidden; }
+.fmode { gap: 0; }
+.fmode > span { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--meta); }
+.fmode button { border-radius: 0; border-color: var(--line); background: var(--soft); color: var(--mut); padding: 6px 12px; }
+.fmode button:first-of-type { border-radius: 999px 0 0 999px; }
+.fmode button:last-of-type { border-radius: 0 999px 999px 0; }
+.fmode button.on, .fmode button.on:hover { background: var(--acc-fill); border-color: var(--acc-fill); color: #fff; }
+.fsteps { gap: 0; align-items: center; }
+.fsteps li { border: 0; background: none; border-radius: 999px; padding: 5px 12px 5px 6px; position: relative; transition: background .15s ease; }
+.fsteps li + li { margin-left: 22px; }
+.fsteps li + li::after { content: ""; position: absolute; left: -20px; top: 50%; width: 18px; height: 2px; background: var(--line); border-radius: 2px; }
+.fsteps li.done + li::after { background: #A8D5B6; }
+.fsteps li:hover { background: var(--acc-bg); }
+.fsteps li.now { box-shadow: 0 0 0 1px #E9B7C1, 0 0 0 4px #FFF2F4; background: var(--card); }
+.fsteps li::before { border-width: 1.5px; font-size: 11.5px; }
+.fsteps li.done::before { background: var(--ok); border-color: var(--ok); }
+.fsay { margin: 4px -18px 0; padding: 10px 18px; background: var(--soft); border-top: 1px solid var(--line); color: var(--mut); }
+.fsay b { color: var(--ink); }
+.sealbar { border-radius: 12px; border-left-width: 1px; }
+/* Result figure and KPI cards */
+.hero { border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+.hero-label { font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--meta); font-weight: 600; }
+.hero .big { font-family: var(--serif); font-weight: 400; font-size: 40px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums lining-nums; }
+.tiles { gap: 12px; background: none; border: 0; border-radius: 0; overflow: visible; }
+.tile { border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-card); padding: 14px 16px; transition: border-color .15s ease, box-shadow .15s ease; }
+.tile:hover { border-color: var(--inp-line); box-shadow: 0 4px 14px rgba(26,15,17,.06); }
+.tile .l { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--meta); font-weight: 600; }
+.tile .v { font-size: 21px; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.bar-track { border-radius: 999px; background: var(--soft); }
+.dot { border-radius: 50%; }
+/* Tables: totals stand out */
+th { border-bottom: 1px solid var(--line); }
+tr.tot td { border-top: 1px solid var(--ink); background: #FCFAF8; }
+tfoot tr.tot td { border-bottom: 3px double var(--ink); }
+tr.subhead td { background: var(--soft); }
+.scroll { border-radius: 8px; }
+/* Badges: buckets and flags as pills */
+.pill { border-radius: 999px; padding: 2px 9px; font-weight: 600; letter-spacing: .01em; }
+.pill.C2 { border: 1px solid #D3E1F5; }
+.pill.T4 { border: 1px solid #CDE7D6; }
+.pill.T1, .pill.T2, .pill.T3 { border: 1px solid #F5C9C3; }
+.pill.Tc { border: 1px solid #F1DFA6; }
+/* Keycaps and code */
+kbd { display: inline-block; font: 600 11.5px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; padding: 0 6px; margin: 0 1px; color: var(--ink); background: var(--card); border: 1px solid var(--inp-line); border-bottom-width: 2px; border-radius: 6px; white-space: nowrap; }
+code { border-radius: 6px; background: var(--soft); border-color: var(--line); }
+/* Alerts, toast, popovers */
+.alert { border-left-width: 3px; }
+.toast { border-radius: 999px; padding: 10px 18px; box-shadow: 0 10px 30px rgba(26,15,17,.18); }
+/* Auto step 1 button full width */
+#auto_per_ok { width: 100%; margin-top: 8px; }
+.as select { width: 100%; }
+/* Footer */
+.sitefoot { border-top: 1px solid var(--line); color: var(--meta); line-height: 1.7; margin-top: 18px; }
+@media print {
+  .tile, .flowbar, .sealbar { box-shadow: none !important; border-radius: 0 !important; }
+  .hero .big { font-family: var(--serif); }
+  tr.tot td, tr.subhead td { background: none !important; }
+  .pill { border: 1px solid #999 !important; background: none !important; color: #000 !important; }
+  kbd, code { background: none !important; }
+}
+/* Dark theme keeps its own colours */
+[data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
+[data-theme="dark"] tbody tr:hover td { background: #22191C; }
 </style>
 </head>
 <body>
@@ -686,19 +859,19 @@ table.dense input[type=date] { width: 124px; }
 
   <aside class="side no-print">
     <div class="brand-mark">
-      <div class="name">ITC Desk</div>
+      <div class="name"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#800020"/><path d="M7 7h12L7 19z" fill="#fff" opacity=".95"/><path d="M19 7v12H7z" fill="#fff" opacity=".45"/></svg>ITC Desk</div>
       <div class="ref">Rules 42, 43 and 37, CGST Rules</div>
     </div>
     <nav class="tabs" aria-label="Sections" role="tablist">
       <button class="tab on auto-only" id="t6" role="tab" aria-controls="p6" aria-selected="false" tabindex="-1" onclick="showTab(6)"><span>Auto <i class="tdot" id="auto_dot" title="Not connected to Tally"></i></span><small>from Tally</small></button>
       <button class="tab" id="t1" role="tab" aria-controls="p1" aria-selected="false" tabindex="-1" onclick="showTab(1)"><span>Single period</span><small>Rule 42</small></button>
-      <button class="tab" id="t3" role="tab" aria-controls="p3" aria-selected="false" tabindex="-1" onclick="showTab(3)"><span>Full year</span><small>Rule 42(2)</small></button>
       <button class="tab" id="t0" role="tab" aria-controls="p0" aria-selected="false" tabindex="-1" onclick="showTab(0)"><span id="t0lab">Review</span><small id="t0sub">files, ledgers, buckets</small></button>
       <button class="tab" id="t2" role="tab" aria-controls="p2" aria-selected="false" tabindex="-1" onclick="showTab(2)"><span>Capital goods</span><small>Rule 43</small></button>
       <button class="tab" id="t4" role="tab" aria-controls="p4" aria-selected="false" tabindex="-1" onclick="showTab(4)"><span>Vouchers, 180 days</span><small>Rule 37</small></button>
       <div class="tabmore" id="tabMore">
-        <button class="tab" id="tmore" aria-haspopup="true" aria-expanded="false" onclick="tabMoreToggle()" title="RCM guide, Notes"><span id="tmorelab">More ▾</span><small id="tmoresub">guides, notes</small></button>
+        <button class="tab" id="tmore" aria-haspopup="true" aria-expanded="false" onclick="tabMoreToggle()" title="Full year, RCM guide, Notes"><span id="tmorelab">More ▾</span><small id="tmoresub">full year, guides, notes</small></button>
         <div class="tabmore-pop hide" id="tabMorePop">
+          <button class="tab" id="t3" role="tab" aria-controls="p3" aria-selected="false" tabindex="-1" onclick="showTab(3)"><span>Full year</span><small>Rule 42(2)</small></button>
           <button class="tab" id="t7" role="tab" aria-controls="p7" aria-selected="false" tabindex="-1" onclick="showTab(7)"><span>RCM guide</span><small>who pays GST</small></button>
           <button class="tab" id="t5" role="tab" aria-controls="p5" aria-selected="false" tabindex="-1" onclick="showTab(5)"><span>Notes</span><small>checklist</small></button>
         </div>
@@ -717,8 +890,8 @@ table.dense input[type=date] { width: 124px; }
       <p class="sub">Monthly reversal on common credit, capital goods over 60 months, the annual true-up, and interest and penalty on any shortfall. Each time the file is opened it starts empty; use Save backup to keep a client's work, and Load backup to continue it.</p>
     </div>
     <div class="top-actions no-print">
-      <button data-sealok onclick="exportExcel()" title="Download the working as an Excel file, with the formulas that produce each figure">Export Excel</button>
-      <button data-sealok onclick="savePdfReport()" title="Save the working paper as a PDF file (A4, black and white)">Save as PDF</button>
+      <button data-sealok onclick="exportExcel()" title="Download the working as an Excel file, with the formulas that produce each figure"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M2.5 6.5h11M6.5 6.5v7"/></svg>Export Excel</button>
+      <button data-sealok onclick="savePdfReport()" title="Save the working paper as a PDF file (A4, black and white)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3M8 7.5v4.5M6 10l2 2 2-2"/></svg>Save as PDF</button>
       <button onclick="sealFinalise()" id="sealBtn" data-sealok title="Lock this month's working and stamp it with a fingerprint (SHA-256)">Finalise &amp; seal</button>
       <details class="topmore"><summary class="btnlike" title="Save or load a backup, theme, clear">More ▾</summary><div class="topmore-pop">
         <button data-sealok onclick="exportJSON()" title="Save this client's figures as a backup file">Save backup</button>
@@ -1436,11 +1609,11 @@ table.dense input[type=date] { width: 124px; }
         </div>
       </div>
       <div class="asteps" id="asteps">
-        <div class="as" id="as0"><span class="asn">1</span><div><b>Choose the month</b><small>The return period to work out, every time</small><select id="auto_fy" onchange="autoPeriodPick('fy')" aria-label="Financial year"></select><select id="auto_per" onchange="autoPeriodPick('per')" aria-label="Return period"></select><button class="sm" id="auto_per_ok" onclick="autoPeriodConfirm()">Use this month</button></div></div>
+        <div class="as" id="as0"><span class="asn">1</span><div><b>Choose return period</b><small>The return period to work out, every time</small><div class="segsw no-print" role="group" aria-label="Single period or full year"><button type="button" class="on" id="psw_m" onclick="periodSw(0)">Single Period</button><button type="button" id="psw_y" onclick="periodSw(1)" title="The full year working, Rule 42(2) and 43 true-up (also under More)">Full Year</button></div><select id="auto_fy" onchange="autoPeriodPick('fy')" aria-label="Financial year"></select><select id="auto_per" onchange="autoPeriodPick('per')" aria-label="Return period"></select><button class="sm" id="auto_per_ok" onclick="autoPeriodConfirm()">Use this month</button></div></div>
         <div class="as" id="as1"><span class="asn">2</span><div><b>Find Tally</b><small>Finds the open Tally windows and their loaded companies</small><button class="sm" id="auto_find" onclick="autoFindClick()">Find Tally</button></div></div>
         <div class="as" id="as2"><span class="asn">3</span><div><b>Tick the companies</b><small>In the list below, for <b id="as2m"></b></small></div></div>
         <div class="as" id="as3"><span class="asn">4</span><div><b>Work out</b><small>Reads each company and does the whole working</small><button class="sm" id="auto_go" onclick="autoRunSelected()" disabled>Work out selected</button></div></div>
-        <div class="as" id="as4"><span class="asn">5</span><div><b>Check with GSTR-3B</b><small>Before filing, in Tally's GSTR-3B for the month: keep <b>Return View</b> (if the screen says Nature View, press <b>Ctrl+H</b> (Change View) and pick Return View), press <b>Alt+F5</b> for <b>Detailed</b>, then <b>Alt+E &gt; Export &gt; Excel</b>. Choose those files here.</small><button class="sm" id="auto_chk_btn" onclick="autoChkAllPick()" disabled title="Available once a company has been worked out">Check with Tally's GSTR-3B</button></div></div>
+        <div class="as" id="as4"><span class="asn">5</span><div><b>Check with GSTR-3B</b><small>Before filing, in Tally's GSTR-3B for the month: keep <b>Return View</b> (if the screen says Nature View, press <kbd>Ctrl+H</kbd> (Change View) and pick Return View), press <kbd>Alt+F5</kbd> for <b>Detailed</b>, then <kbd>Alt+E</kbd> &gt; Export &gt; Excel. Choose those files here.</small><button class="sm" id="auto_chk_btn" onclick="autoChkAllPick()" disabled title="Available once a company has been worked out">Check with Tally's GSTR-3B</button></div></div>
         <div class="as" id="as5"><span class="asn">6</span><div><b>Review</b><small>Open each company and settle the ledgers marked Check</small></div></div>
       </div>
       <details class="hint" style="margin:0 0 12px"><summary style="cursor:pointer;font-size:13px"><b>Help:</b> Tally settings, loading companies and ports</summary>
@@ -1665,7 +1838,7 @@ table.dense input[type=date] { width: 124px; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.31 · Last updated 17 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.32 · Last updated 17 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -2660,6 +2833,8 @@ function fyFill() {
   const opts = Array.from(sel.options).sort((a, b) => +b.value - +a.value); opts.forEach(o => sel.appendChild(o));
   sel.value = String(Math.max(2026, Math.min(cur, Math.max(...opts.map(o => +o.value)))));
 }
+// Step 1's switch: Single Period stays on Auto; Full Year opens the full-year working (kept under More, not as a tab)
+function periodSw(y) { if (y) showTab(3); }
 function todayIso() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function fmtDate(v) {
   if (v === null || v === undefined || v === '') return '';
