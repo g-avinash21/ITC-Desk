@@ -880,6 +880,26 @@ code { border-radius: 6px; background: var(--soft); border-color: var(--line); }
 [data-theme="dark"] .topbar { background: #3A0A14; box-shadow: 0 0 0 100vmax #3A0A14; }
 .actrow { display: flex; justify-content: flex-end; margin: -8px 0 18px; }
 .topbar { padding-bottom: 0; }
+/* From Uiverse.io by Yaya12085 - https://uiverse.io/Yaya12085/rude-mouse-79
+   MIT License, Copyright (c) Yaya12085 (Yaya Mohamed)
+   Single Period / Full Year switch in Auto step 1. Classes renamed (uv-radio*) so they cannot collide;
+   the input is hidden visually rather than with display:none so Tab and the arrow keys still reach it. */
+.uv-radio { position: relative; display: flex; flex-wrap: wrap; border-radius: 0.5rem; background-color: #EEE; box-sizing: border-box; box-shadow: 0 0 0px 1px rgba(0, 0, 0, 0.06); padding: 0.25rem; width: 300px; max-width: 100%; font-size: 14px; margin: 4px 0 8px; }
+.uv-radio .uv-radio-opt { flex: 1 1 auto; text-align: center; position: relative; margin: 0; font-weight: 400; }
+.uv-radio .uv-radio-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.uv-radio .uv-radio-name { display: flex; cursor: pointer; align-items: center; justify-content: center; border-radius: 0.5rem; border: none; padding: .5rem 0; color: rgba(51, 65, 85, 1); transition: all .15s ease-in-out; }
+.uv-radio .uv-radio-opt input:checked + .uv-radio-name { background-color: #fff; font-weight: 600; }
+.uv-radio .uv-radio-opt input:focus-visible + .uv-radio-name { box-shadow: 0 0 0 3px rgba(158,27,50,.14); }
+@media print { .uv-radio { display: none !important; } }
+/* Banner, shorter */
+.topbar { padding-top: 20px; }
+.topbar .brand h1 { font-size: 34px; margin: 2px 0 4px; }
+.topbar .sub { font-size: 13px; max-width: 980px; line-height: 1.5; }
+.kband { margin-top: 16px; }
+.kband .k { padding: 12px 22px 16px 0; }
+.kband .kv { font-size: 24px; margin-top: 3px; }
+.kband .ks { font-size: 11.5px; margin-top: 1px; }
+.actrow { margin: -10px 0 14px; }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
 [data-theme="dark"] tbody tr:hover td { background: #22191C; }
@@ -1649,7 +1669,7 @@ code { border-radius: 6px; background: var(--soft); border-color: var(--line); }
         </div>
       </div>
       <div class="asteps" id="asteps">
-        <div class="as" id="as0"><span class="asn">1</span><div><b>Choose return period</b><small>The return period to work out, every time</small><div class="segsw no-print" role="group" aria-label="Single period or full year"><button type="button" class="on" id="psw_m" onclick="periodSw(0)">Single Period</button><button type="button" id="psw_y" onclick="periodSw(1)" title="The full year working, Rule 42(2) and 43 true-up (also under More)">Full Year</button></div><select id="auto_fy" onchange="autoPeriodPick('fy')" aria-label="Financial year"></select><select id="auto_per" onchange="autoPeriodPick('per')" aria-label="Return period"></select><button class="sm" id="auto_per_ok" onclick="autoPeriodConfirm()">Use this month</button></div></div>
+        <div class="as" id="as0"><span class="asn">1</span><div><b>Choose return period</b><small>The return period to work out, every time</small><div class="uv-radio no-print" role="radiogroup" aria-label="Single period or full year"><label class="uv-radio-opt"><input type="radio" name="auto_psw" id="psw_m" checked onchange="periodSw(0)"><span class="uv-radio-name">Single Period</span></label><label class="uv-radio-opt" title="The full year working, Rule 42(2) and 43 true-up (also under More)"><input type="radio" name="auto_psw" id="psw_y" onchange="periodSw(1)"><span class="uv-radio-name">Full Year</span></label></div><select id="auto_fy" onchange="autoPeriodPick('fy')" aria-label="Financial year"></select><select id="auto_per" onchange="autoPeriodPick('per')" aria-label="Return period"></select><button class="sm" id="auto_per_ok" onclick="autoPeriodConfirm()">Use this month</button></div></div>
         <div class="as" id="as1"><span class="asn">2</span><div><b>Find Tally</b><small>Finds the open Tally windows and their loaded companies</small><button class="sm" id="auto_find" onclick="autoFindClick()">Find Tally</button></div></div>
         <div class="as" id="as2"><span class="asn">3</span><div><b>Tick the companies</b><small>In the list below, for <b id="as2m"></b></small></div></div>
         <div class="as" id="as3"><span class="asn">4</span><div><b>Work out</b><small>Reads each company and does the whole working</small><button class="sm" id="auto_go" onclick="autoRunSelected()" disabled>Work out selected</button></div></div>
@@ -2903,7 +2923,7 @@ function kpiRender() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0);
 })();
 // Step 1's switch: Single Period stays on Auto; Full Year opens the full-year working (kept under More, not as a tab)
-function periodSw(y) { if (y) showTab(3); }
+function periodSw(y) { if (y) { showTab(3); setTimeout(() => { if ($('psw_m')) $('psw_m').checked = true; }, 0); } }
 function todayIso() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function fmtDate(v) {
   if (v === null || v === undefined || v === '') return '';
