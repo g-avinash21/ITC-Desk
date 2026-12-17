@@ -967,6 +967,9 @@ button:active:not(:disabled), .btnlike:active { transform: scale(.97); transitio
 :root { --info: #800020; }
 [data-theme="dark"] { --info: #F08FA0; }
 thead th { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+/* v1.0.36: crimson banner removed at the owner's request; the action buttons stay in their row */
+.topbar { display: none !important; }
+.actrow { margin: 18px 0 14px; }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
 [data-theme="dark"] tbody tr:hover td { background: #22191C; }
