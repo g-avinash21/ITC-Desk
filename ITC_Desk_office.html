@@ -2890,7 +2890,8 @@ function kpiRender() {
   put('k_rev', T > 0 && rv ? rv : '', 'Table 4(B)(1): Rules 42, 43 and section 17(5)');
   const r37 = tileV('p4', /4\(B\)\(2\)/);
   put('k_r37', r37 && r37 !== '₹ 0.00' ? r37 : (r37 ? r37 : ''), 'Table 4(B)(2): unpaid after 180 days');
-  put('k_net', T > 0 ? tileV('res1', /Net ITC/i) : '', 'Table 4(C): stays in the credit ledger');
+  // Net ITC only when the reversal itself is worked out: with wrong buckets or turnover (or no sales) it is not known
+  put('k_net', T > 0 && /\d/.test(rv) ? tileV('res1', /Net ITC/i) : '', 'Table 4(C): stays in the credit ledger');
   const eye = $('k_eye');
   if (eye) {
     const ps = $('meta_period'), fy = $('FY'), nm = (($('meta_name') || {}).value || '').trim();
@@ -3220,9 +3221,9 @@ function processUploadedFiles(fileList) {
       r.readAsText(file);
     } else if (ext === 'xml') {
       const r = new FileReader();
-      r.onload = e => { parseTallyXML(e.target.result, file.name); done(); };
+      r.onload = e => { parseTallyXML(tallyText(new Uint8Array(e.target.result)), file.name); done(); };
       r.onerror = () => { impNotes.push(`${file.name}: could not be read.`); done(); };
-      r.readAsText(file);
+      r.readAsArrayBuffer(file);
     } else if (ext === 'csv' || ext === 'txt') {
       // CSV / Tally ASCII: own reader, so Indian day-month dates are never read as month-day
       const r = new FileReader();
@@ -5280,7 +5281,7 @@ function parse2BJson(obj, fname) {
     st.cn++;
   }));
   (dd.isd || []).forEach(sp => (sp.doclist || []).forEach(doc => {
-    p2bPush(st, { gstin: sp.ctin, name: sp.trdnm, ledger: 'ISD: ' + (sp.trdnm || sp.ctin), no: doc.docnum, date: doc.docdt, i: cleanNum(doc.igst), c: cleanNum(doc.cgst), s: cleanNum(doc.sgst), avail: yes(doc.itcelg), neg: /cn|credit/i.test(doc.doctyp || '') });
+    p2bPush(st, { gstin: sp.ctin, name: sp.trdnm, ledger: 'ISD: ' + (sp.trdnm || sp.ctin || 'Input Service Distributor'), no: doc.docnum, date: doc.docdt, i: cleanNum(doc.igst), c: cleanNum(doc.cgst), s: cleanNum(doc.sgst), avail: yes(doc.itcelg), neg: /cn|credit/i.test(doc.doctyp || '') });
     st.isd++;
   }));
   [].concat(dd.impg || [], dd.impgsez || []).forEach(b => {
@@ -5328,7 +5329,8 @@ function parseGSTJson(rawText, fileName) {
 function allocTaxByRate(lines, taxL) {
   const rateOf = n => { n = String(n || ''); if (/ex[ae]?m?pte?d?|exempt|nil[\s-]*rated|non[\s-]*gst|without\s*(gst|tax)|tax[\s-]*free|\bnil\b|@\s*0\s*%|\b0\s*%/i.test(n)) return 0; const m = n.match(/(\d+(?:\.\d+)?)\s*%/); return m ? +m[1] : null; };
   const rts = lines.map(l => rateOf(l.led)), P = { i: lines.map(() => 0), c: lines.map(() => 0), s: lines.map(() => 0) }, pool = { i: 0, c: 0, s: 0 };
-  const spread = (h, p, ks, w) => { const W = ks.reduce((a, k) => a + w(k), 0); let left = p; ks.forEach((k, n) => { const q = n === ks.length - 1 ? left : Math.round(p * (W ? w(k) / W : 1 / ks.length)); P[h][k] += q; left -= q; }); };
+  // Paise shared by running total, so the shares add up to the tax and none goes below zero
+  const spread = (h, p, ks, w) => { const W = ks.reduce((a, k) => a + w(k), 0); let cum = 0, prev = 0; ks.forEach((k, n) => { cum += W ? w(k) : 1; const to = n === ks.length - 1 ? p : Math.round(p * cum / (W || ks.length)); P[h][k] += to - prev; prev = to; }); };
   taxL.forEach(t => { const p = Math.round(t.amt * 100), m = String(t.name).match(/(\d+(?:\.\d+)?)\s*%/), tr = m ? (t.h === 'i' ? +m[1] : +m[1] * 2) : null;
     const ks = tr == null ? [] : lines.map((_, k) => rts[k] != null && Math.abs(rts[k] - tr) < 0.01 ? k : -1).filter(k => k >= 0);
     if (ks.length) spread(t.h, p, ks, k => lines[k].amt); else pool[t.h] += p; });
@@ -5339,7 +5341,7 @@ function allocTaxByRate(lines, taxL) {
 function parseTallyXML(xmlText, fileName) {
   try {
     const parser = new DOMParser();
-    const doc = parser.parseFromString(xmlSafe(xmlText), 'text/xml');
+    const doc = parser.parseFromString(tallyText(new TextEncoder().encode(String(xmlText))), 'text/xml');
     const vchs = Array.from(doc.getElementsByTagName('VOUCHER'));
     if (!vchs.length) return;
     // Voucher types defined in the file (exported with the masters): a type's parent, e.g. "Purchase Return" under Debit Note
@@ -5951,9 +5953,9 @@ function renderCGCatchup() {
   box.innerHTML = `<div class="card-title"><span>Earlier months not reversed (Rule 43 catch-up)</span></div>
     <p class="hint" style="margin-bottom:10px">For every asset in the register, Te should have been reversed in each month of its 60 months: Tm (Tc ÷ 60) × E ÷ F of that month. If the full credit was taken and Te was not reversed, each missed month is a short reversal, with interest from that month's GSTR-3B due date. Type E ÷ F for each financial year (from that year's returns), and the total Te already reversed in earlier returns, if any.</p>
     <div class="grid lined" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:10px">
-      ${fys.map(fy => `<div><label for="cgfy_${fy}">E ÷ F, FY ${fy}-${String(fy + 1).slice(2)} (%)</label><input type="number" step="0.01" id="cgfy_${fy}" value="${vals[fy]}" placeholder="type %" oninput="window._cgKeep['cgfy_${fy}']=this.value;renderCGCatchupSoon()"></div>`).join('')}
-      <div><label for="cg_done">Te already reversed earlier (₹)</label><input type="number" id="cg_done" value="${done}" oninput="window._cgKeep.cg_done=this.value;renderCGCatchupSoon()"></div>
-      <div><label for="cg_upto">Interest up to</label><input type="date" id="cg_upto" value="${upto}" onchange="window._cgKeep.cg_upto=this.value;renderCGCatchup()"></div>
+      ${fys.map(fy => `<div><label for="cgfy_${fy}">E ÷ F, FY ${fy}-${String(fy + 1).slice(2)} (%)</label><input type="number" step="0.01" id="cgfy_${fy}" value="${escA(vals[fy])}" placeholder="type %" oninput="window._cgKeep['cgfy_${fy}']=this.value;renderCGCatchupSoon()"></div>`).join('')}
+      <div><label for="cg_done">Te already reversed earlier (₹)</label><input type="number" id="cg_done" value="${escA(done)}" oninput="window._cgKeep.cg_done=this.value;renderCGCatchupSoon()"></div>
+      <div><label for="cg_upto">Interest up to</label><input type="date" id="cg_upto" value="${escA(upto)}" onchange="window._cgKeep.cg_upto=this.value;renderCGCatchup()"></div>
       <div><label for="cg_rate">Interest rate, % a year</label><input type="number" id="cg_rate" value="${rate}" oninput="window._cgKeep.cg_rate=this.value;renderCGCatchupSoon()"></div>
     </div>
     ${missingRatio ? '<div class="alert warn" style="margin-bottom:10px">Type E ÷ F for every financial year above: months of a year without it are not counted yet.</div>' : ''}
@@ -7802,6 +7804,11 @@ function applyState(sv, fresh) {
   if (sv.meta_period && $('meta_period')) {
     buildPeriodDropdown(sv.meta_period);
   }
+  // Rule 43 catch-up inputs (E ÷ F of each year, Te already reversed, interest date and rate) are drawn only when the
+  // assets are, so they are kept for the redraw; numbers and dates only
+  { const ck = Object.keys(sv).filter(k => /^cg(fy_\d{4}|_done|_upto|_rate)$/.test(k)).map(k => [k, String(sv[k] == null ? '' : sv[k]).trim()])
+      .filter(([k, v]) => k === 'cg_upto' ? /^(\d{4}-\d{2}-\d{2})?$/.test(v) : /^-?\d*\.?\d*$/.test(v));
+    if (ck.length) window._cgKeep = Object.assign({}, window._cgKeep || {}, Object.fromEntries(ck)); }
   toggleHeadMode();
   renderImporterTable();
   renderCG();
@@ -9428,7 +9435,8 @@ function autoPurchaseRows(V, L, base) {
     const rts = exp.map(l => { const r = lineRate(l); if (r != null) return r; const g = info(l.led).gr; if (!g || !g.length) return null; let e = g[0]; g.forEach(x => { if (x.f <= dYmd) e = x; }); return /exempt|nil|non.?gst/i.test(e.tax) ? 0 : e.rate > 0 ? e.rate : null; });
     const taxRate = t => { const fi = info(t.led), m = String(t.led).match(/(\d+(?:\.\d+)?)\s*%/), p = fi.trate > 0 ? fi.trate : m ? +m[1] : 0; if (!p) return null; return fi.head === 'i' ? p : (fi.head === 'c' || fi.head === 's') ? p * 2 : null; };
     const paise = { i: exp.map(() => 0), c: exp.map(() => 0), s: exp.map(() => 0), z: exp.map(() => 0) }, pool = { i: 0, c: 0, s: 0, z: 0 };
-    const spread = (h, p, ks, w) => { const W = ks.reduce((a, k) => a + w(k), 0); let left = p; ks.forEach((k, n) => { const q = n === ks.length - 1 ? left : Math.round(p * (W ? w(k) / W : 1 / ks.length)); paise[h][k] += q; left -= q; }); };
+    // Paise shared by running total, so the shares add up to the tax and none goes below zero
+    const spread = (h, p, ks, w) => { const W = ks.reduce((a, k) => a + w(k), 0); let cum = 0, prev = 0; ks.forEach((k, n) => { cum += W ? w(k) : 1; const to = n === ks.length - 1 ? p : Math.round(p * cum / (W || ks.length)); paise[h][k] += to - prev; prev = to; }); };
     tax.forEach(t => { const h = info(t.led).head, p = Math.round(Math.abs(t.amt) * 100), tr = taxRate(t);
       const ks = tr == null ? [] : exp.map((l, k) => live[k] && rts[k] != null && Math.abs(rts[k] - tr) < 0.01 ? k : -1).filter(k => k >= 0);
       if (ks.length) spread(h, p, ks, k => Math.abs(exp[k].amt)); else pool[h] += p; });
@@ -9451,7 +9459,7 @@ function autoPurchaseRows(V, L, base) {
   const dnRows = rows.filter(r => r.dn);
   if (dnRows.length) {
     const dnTax = -dnRows.reduce((x, r) => x + (r.igst || 0) + (r.cgst || 0) + (r.sgst || 0), 0), led = [...new Set(dnRows.map(r => r.ledger))];
-    notes.push(`<b>Debit notes reduce the credit by ₹ ${fmt(dnTax)}</b> (${new Set(dnRows.map(r => r.vno || r.date)).size} purchase return(s), in ${led.slice(0, 3).join(', ')}${led.length > 3 ? '…' : ''}). Tally's Purchase Register lists purchases only, so its tax is higher by this amount; GSTR-3B Table 4(A) is net of them, as here. The ledger-wise summary shows the return under each ledger.`);
+    notes.push(`<b>Debit notes reduce the credit by ₹ ${fmt(dnTax)}</b> (${new Set(dnRows.map(r => r.vno || r.date)).size} purchase return(s), in ${led.slice(0, 3).map(escA).join(', ')}${led.length > 3 ? '…' : ''}). Tally's Purchase Register lists purchases only, so its tax is higher by this amount; GSTR-3B Table 4(A) is net of them, as here. The ledger-wise summary shows the return under each ledger.`);
   }
   if (skippedPay) notes.push(`${skippedPay} payment voucher(s) debiting only GST ledgers (₹ ${fmt(skippedPayAmt)}) were left out: they pay GST already due, they are not purchases. Voucher no. ${payNos.slice(0, 6).join(', ')}${payNos.length > 6 ? '…' : ''}.`);
   if (blind.length) notes.push(`${blind.length} bill(s) with more than one purchase or expense ledger had no GST rate on some line, so their tax was shared by value. Check: voucher no. ${blind.slice(0, 6).join(', ')}${blind.length > 6 ? '…' : ''}.`);
@@ -10198,7 +10206,7 @@ async function autoRunYear(c, onMonth) {
         F.forEach(f => { const id = 'm' + k + '_' + f; if (st[id] !== undefined && st[id] !== '') mf[id] = st[id]; });
         (r.checkNames || []).forEach(n => checkNames.add(n));
         ['ex', 'tx'].forEach(w => Object.entries((r.itemSales || {})[w] || {}).forEach(([n, a]) => { ySales[w][n] = (ySales[w][n] || 0) + a; }));
-        (r.notes || []).forEach(n => notes.push(`<b>${lbls[k]}</b>: ${n}`));
+        (r.notes || []).forEach(n => notes.push(`<b>${lbls[k]}</b>: ${/^<b>/.test(n) ? n : String(n).replace(/</g, '&lt;')}`));
         if (r._b1) { filed += (r._b1.i || 0) + (r._b1.c || 0) + (r._b1.s || 0) + (r._b1.z || 0); filedKnown++; }
         continue;
       }
@@ -10225,7 +10233,7 @@ async function autoRunYear(c, onMonth) {
       F.forEach(f => { const id = 'm' + k + '_' + f; if (st[id] !== undefined && st[id] !== '') mf[id] = st[id]; });
       (r.checkNames || []).forEach(n => checkNames.add(n));
       ['ex', 'tx'].forEach(w => Object.entries((r.itemSales || {})[w] || {}).forEach(([n, a]) => { ySales[w][n] = (ySales[w][n] || 0) + a; }));
-      (r.notes || []).forEach(n => notes.push(`<b>${lbls[k]}</b>: ${n}`));
+      (r.notes || []).forEach(n => notes.push(`<b>${lbls[k]}</b>: ${/^<b>/.test(n) ? n : String(n).replace(/</g, '&lt;')}`));
       if (imp3B && imp3B.b1) { filed += (imp3B.b1.i || 0) + (imp3B.b1.c || 0) + (imp3B.b1.s || 0) + (imp3B.b1.z || 0); filedKnown++; }
     }
   } finally { AUTO.yr = null; buildPeriodDropdown(fullLbl); AUTO.periodOk = null; autoPeriodSync(); const p = $('auto_prog'); if (p) p.textContent = ''; }
