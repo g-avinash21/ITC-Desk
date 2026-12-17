@@ -958,6 +958,19 @@ details.icai[open] { background: #FFFCFB; border-radius: 0 8px 8px 0; }
 [data-theme="dark"] #impLedgerSummary tbody tr:hover td { background: #22191C; }
 [data-theme="dark"] #impLedgerSummary .dnwhy { background: #2A2412; border-color: #5A4A1A; }
 [data-theme="dark"] details.icai[open] { background: none; }
+/* Why column: one line, ▾ for details */
+details.whyd { border: 0; padding: 0; margin: 0; background: none; box-shadow: none; }
+details.whyd > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 13px; }
+details.whyd > summary::-webkit-details-marker { display: none; }
+details.whyd > summary .why1 { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+details.whyd > summary::after { content: "\25BE"; flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; border: 1px solid var(--line); color: var(--acc); font-size: 12px; transition: transform .2s ease, background .15s ease; }
+details.whyd > summary:hover::after { background: var(--acc-bg); border-color: var(--acc-border); }
+details.whyd[open] > summary::after { transform: rotate(180deg); }
+details.whyd[open] > summary .why1 { white-space: normal; }
+details.whyd > .whyb { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: var(--soft); color: var(--mut); line-height: 1.55; }
+details.whyd > .whyb .dnwhy { margin-top: 6px; }
+.whyflag { flex: none; }
+@media print { details.whyd > .whyb { display: block; background: none; } details.whyd > summary::after { content: none; } }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
 [data-theme="dark"] tbody tr:hover td { background: #22191C; }
@@ -2464,9 +2477,32 @@ const heldWhy = o => `<b>Not counted: ${o.heldN} reverse charge payment${o.heldN
         return `<tr><td>${esc(o.name)}${lvlBadge(o.lvl)}</td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><select onchange="setLedgerBucket(${i}, this.value)" style="min-width:210px">${cur ? '' : '<option value="" selected disabled>Mixed (see why)</option>'}${(canIgn(k) || o.buckets.IGN ? optsIgn : opts).map(([v, t]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td class="why">${coachOn() ? `<button class="sm coachbtn" onclick="coachOpen(${i})" title="Answer a few questions: bucket and reverse charge, with the reason">Coach</button>` : ''}${!cur && o.bt ? `<div class="dnwhy">${(() => { const tl = Object.values(o.bt).reduce((x, v) => x + v.tally, 0), tlT = (o.bt.T3 || { t: 0 }).t, other = Object.entries(o.bt).filter(([b]) => b !== 'T3' || !tl);
   return tl && Object.keys(o.bt).length === 2 && o.bt.T3 && o.bt.T3.tally === o.bt.T3.n
     ? `<b>Mixed is correct here. Nothing to do.</b> ${o.bt.T3.n} bill${o.bt.T3.n > 1 ? 's are' : ' is'} marked "Ineligible ITC" in Tally (₹ ${fmt(tlT)}): Tally reverses ${o.bt.T3.n > 1 ? 'them' : 'it'} itself, so ${o.bt.T3.n > 1 ? 'they stay' : 'it stays'} in T3. The other ${other.map(([b, v]) => `${v.n} bill${v.n > 1 ? 's' : ''} (₹ ${fmt(v.t)}) ${v.n > 1 ? 'are' : 'is'} in ${b}`).join(', ')}. Changing the bucket here moves only those.`
-    : `<b>Mixed: this ledger's bills are in more than one bucket.</b> ${Object.entries(o.bt).map(([b, v]) => `${b} ₹ ${fmt(v.t)} on ${v.n} bill${v.n > 1 ? 's' : ''}${v.tally ? (v.tally === v.n ? ' (marked Ineligible ITC in Tally, stays T3)' : ` (${v.tally} marked Ineligible ITC in Tally, stay T3)`) : ''}`).join(' · ')}. Choosing a bucket here moves all the other bills.`; })()}</div>` : ''}${o.sus ? susNote(o.sus) : ''}${o.check ? '<span class="pill T3" style="margin-right:6px">Check</span>' : ''}${o.differs ? '<span class="pill Tc" style="margin-right:6px">Changed</span>' : ''}${esc(o.why)}${rcmDoubt(o)}${rcmFreightNote(o)}${coachFlags(k)}${/^(memory|user)$/.test(o.how) ? ` <button class="sm" style="margin-left:4px;padding:1px 8px;box-shadow:none" onclick="resetLedger(${i})">Use automatic${o.bt ? '' : ''}</button>` : ''}${kbRefHtml(o.name, cur || Object.keys(o.buckets)[0], o.rcm, o.why)}${o.heldN ? `<div class="dnwhy">${heldWhy(o)}</div>` : ''}${o.dnN ? `<div class="dnwhy"><b>Includes ${o.dnN} debit note${o.dnN > 1 ? 's' : ''}</b> (purchase return${o.dnN > 1 ? 's' : ''}, voucher no. ${esc([...new Set(o.dnNos)].slice(0, 5).join(', '))}${o.dnNos.length > 5 ? '…' : ''}): credit reduced by ₹ ${fmt(-o.dnTax)}. Tally's Purchase Register lists purchases only and shows ₹ ${fmt(o.tax - o.dnTax)}; GSTR-3B Table 4(A) is net of the return, as here.</div>` : ''}</td>${aiHas ? `<td class="why">${aiCell(k, cur, i)}</td>` : ''}</tr>`;
+    : `<b>Mixed: this ledger's bills are in more than one bucket.</b> ${Object.entries(o.bt).map(([b, v]) => `${b} ₹ ${fmt(v.t)} on ${v.n} bill${v.n > 1 ? 's' : ''}${v.tally ? (v.tally === v.n ? ' (marked Ineligible ITC in Tally, stays T3)' : ` (${v.tally} marked Ineligible ITC in Tally, stay T3)`) : ''}`).join(' · ')}. Choosing a bucket here moves all the other bills.`; })()}</div>` : ''}${o.sus ? susNote(o.sus) : ''}${o.check ? '<span class="pill T3" style="margin-right:6px">Check</span>' : ''}${o.differs ? '<span class="pill Tc" style="margin-right:6px">Changed</span>' : ''}${esc(o.why)}${rcmDoubt(o)}${rcmFreightNote(o)}${coachFlags(k)}${/^(memory|user)$/.test(o.how) ? ` <button class="sm" style="margin-left:4px;padding:1px 8px;box-shadow:none" onclick="resetLedger(${i})">Use automatic${o.bt ? '' : ''}</button>` : ''}${o.heldN ? `<div class="dnwhy">${heldWhy(o)}</div>` : ''}${o.dnN ? `<div class="dnwhy"><b>Includes ${o.dnN} debit note${o.dnN > 1 ? 's' : ''}</b> (purchase return${o.dnN > 1 ? 's' : ''}, voucher no. ${esc([...new Set(o.dnNos)].slice(0, 5).join(', '))}${o.dnNos.length > 5 ? '…' : ''}): credit reduced by ₹ ${fmt(-o.dnTax)}. Tally's Purchase Register lists purchases only and shows ₹ ${fmt(o.tax - o.dnTax)}; GSTR-3B Table 4(A) is net of the return, as here.</div>` : ''}</td>${aiHas ? `<td class="why">${aiCell(k, cur, i)}</td>` : ''}</tr>`;
       })(k, i))).join('')}</tbody>
     </table></div>`;
+  whyFold(box);
+}
+// Why column: one plain line, with a ▾ to open the full reasoning and any buttons
+function whyFold(box) {
+  if (!box) return;
+  box.querySelectorAll('td.why').forEach(td => {
+    if (td.querySelector('details.whyd')) return;
+    if (!td.textContent.trim()) {
+      const sel = td.parentElement && td.parentElement.querySelector('select'), v = sel ? sel.value : '';
+      const MEAN = { T4: 'Used only for sales with GST: kept in full, nothing reversed (Rule 42(1)(f)).', C2: 'Used for sales with and without GST: common credit, reversed in the exempt share (Rule 42(1)(h), (i)).', T2: 'Used only for sales without GST: reversed in full (section 17(2); Rule 42(1)(c)).', T3: 'Blocked credit: reversed in full (section 17(5); Rule 42(1)(d)).', T1: 'Non-business use: reversed in full (section 17(1); Rule 42(1)(b)).', Tc: 'Capital goods used for both kinds of sales: spread over 60 months (Rule 43).', IGN: 'Ignored: not a purchase (round off or similar).' };
+      if (!MEAN[v]) return;
+      td.textContent = MEAN[v];
+    }
+    const flag = td.querySelector('.pill.T3') && /\bCheck\b/.test(td.querySelector('.pill.T3').textContent) ? '<span class="pill T3 whyflag">Check</span>' : td.querySelector('.pill.Tc') ? '<span class="pill Tc whyflag">Changed</span>' : '';
+    const c = td.cloneNode(true); c.querySelectorAll('button, .pill, details').forEach(x => x.remove());
+    const txt = c.textContent.replace(/\s+/g, ' ').trim();
+    const m = txt.match(/^.*?[.:](?=\s|$)/), one = (m ? m[0] : txt).replace(/:$/, '.');
+    const d = document.createElement('details'); d.className = 'whyd';
+    const s = document.createElement('summary'); s.innerHTML = flag; const sp = document.createElement('span'); sp.className = 'why1'; sp.textContent = one; s.appendChild(sp);
+    const body = document.createElement('div'); body.className = 'whyb';
+    while (td.firstChild) body.appendChild(td.firstChild);
+    d.appendChild(s); d.appendChild(body); td.appendChild(d);
+  });
 }
 
 
