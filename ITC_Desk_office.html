@@ -849,6 +849,37 @@ code { border-radius: 6px; background: var(--soft); border-color: var(--line); }
   .pill { border: 1px solid #999 !important; background: none !important; color: #000 !important; }
   kbd, code { background: none !important; }
 }
+/* --- Crimson header band with the month's figures --- */
+.wrap { padding-top: 0; }
+.topbar { position: relative; color: #fff; background: var(--acc-fill); box-shadow: 0 0 0 100vmax var(--acc-fill); clip-path: inset(0 -100vmax); padding: 30px 0 0; margin-bottom: 26px; align-items: flex-start; row-gap: 0; }
+.topbar .brand h1 { color: #fff; font-size: 44px; margin: 4px 0 8px; }
+.topbar .sub { color: rgba(255,255,255,.82); max-width: 760px; }
+.eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.72); }
+.topbar .top-actions { padding-top: 26px; }
+.topbar .top-actions button, .topbar .top-actions .btnlike { background: transparent; color: #fff; border-color: rgba(255,255,255,.55); }
+.topbar .top-actions button:hover, .topbar .top-actions .btnlike:hover { background: rgba(255,255,255,.12); border-color: #fff; color: #fff; }
+.topbar #sealBtn { background: #fff; color: var(--acc); border-color: #fff; }
+.topbar #sealBtn:hover { background: #FFF2F4; color: var(--acc); }
+.topbar #sealBtn:disabled { background: rgba(255,255,255,.25); color: rgba(255,255,255,.7); border-color: transparent; }
+.topbar .topmore-pop button { color: var(--ink); border-color: var(--edge); background: var(--card); }
+.topbar .topmore-pop button:hover { background: var(--acc-bg); color: var(--acc); }
+.kband { flex: 1 1 100%; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 26px; border-top: 1px solid rgba(255,255,255,.22); }
+.kband .k { padding: 18px 22px 26px 0; }
+.kband .k + .k { padding-left: 22px; border-left: 1px solid rgba(255,255,255,.22); }
+.kband .kl { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.72); }
+.kband .kv { font-family: var(--serif); font-size: 28px; margin-top: 6px; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.kband .ks { font-size: 12px; color: rgba(255,255,255,.72); margin-top: 3px; }
+.kband .kv.none { color: rgba(255,255,255,.5); }
+@media (max-width: 1100px) { .kband { grid-template-columns: repeat(2, 1fr); } .kband .k:nth-child(3) { border-left: 0; padding-left: 0; } }
+@media print {
+  .topbar { background: none !important; box-shadow: none !important; clip-path: none !important; color: var(--ink) !important; padding-top: 0 !important; }
+  .topbar .brand h1 { color: #000 !important; font-size: 22px !important; }
+  .topbar .sub, .eyebrow { color: #333 !important; }
+  .kband { display: none !important; }
+}
+[data-theme="dark"] .topbar { background: #3A0A14; box-shadow: 0 0 0 100vmax #3A0A14; }
+.actrow { display: flex; justify-content: flex-end; margin: -8px 0 18px; }
+.topbar { padding-bottom: 0; }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
 [data-theme="dark"] tbody tr:hover td { background: #22191C; }
@@ -886,22 +917,31 @@ code { border-radius: 6px; background: var(--soft); border-color: var(--line); }
 
   <div class="topbar">
     <div class="brand">
+      <div class="eyebrow" id="k_eye">Return period</div>
       <h1>Input tax credit reversal</h1>
       <p class="sub">Monthly reversal on common credit, capital goods over 60 months, the annual true-up, and interest and penalty on any shortfall. Each time the file is opened it starts empty; use Save backup to keep a client's work, and Load backup to continue it.</p>
     </div>
-    <div class="top-actions no-print">
-      <button data-sealok onclick="exportExcel()" title="Download the working as an Excel file, with the formulas that produce each figure"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M2.5 6.5h11M6.5 6.5v7"/></svg>Export Excel</button>
-      <button data-sealok onclick="savePdfReport()" title="Save the working paper as a PDF file (A4, black and white)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3M8 7.5v4.5M6 10l2 2 2-2"/></svg>Save as PDF</button>
-      <button onclick="sealFinalise()" id="sealBtn" data-sealok title="Lock this month's working and stamp it with a fingerprint (SHA-256)">Finalise &amp; seal</button>
-      <details class="topmore"><summary class="btnlike" title="Save or load a backup, theme, clear">More ▾</summary><div class="topmore-pop">
-        <button data-sealok onclick="exportJSON()" title="Save this client's figures as a backup file">Save backup</button>
-        <button onclick="$('importFile').click()" title="Open a saved backup file">Load backup</button>
-        <input type="file" id="importFile" accept=".json" class="hide" onchange="importJSON(event)">
-        <button data-sealok onclick="autoDownloadLink()" title="Download ITC Desk.bat: it opens ITC Desk and starts the Tally link">Download launcher</button>
-        <button data-sealok onclick="toggleTheme()" id="themeBtn">Dark theme</button>
-        <button onclick="uxClear('all')" class="danger" title="Remove every figure on every tab">Clear all</button>
-      </div></details>
+    <div class="kband no-print" id="kband" aria-label="This month's figures">
+      <div class="k"><div class="kl">ITC on inputs (T)</div><div class="kv none" id="k_t">—</div><div class="ks" id="k_ts"></div></div>
+      <div class="k"><div class="kl">Reversal required</div><div class="kv none" id="k_rev">—</div><div class="ks" id="k_revs"></div></div>
+      <div class="k"><div class="kl">Rule 37 · 180 days</div><div class="kv none" id="k_r37">—</div><div class="ks" id="k_r37s"></div></div>
+      <div class="k"><div class="kl">Net ITC</div><div class="kv none" id="k_net">—</div><div class="ks" id="k_nets"></div></div>
     </div>
+  </div>
+  <div class="actrow no-print">
+      <div class="top-actions no-print">
+        <button data-sealok onclick="exportExcel()" title="Download the working as an Excel file, with the formulas that produce each figure"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M2.5 6.5h11M6.5 6.5v7"/></svg>Export Excel</button>
+        <button data-sealok onclick="savePdfReport()" title="Save the working paper as a PDF file (A4, black and white)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.5 1.8V5h3M8 7.5v4.5M6 10l2 2 2-2"/></svg>Save as PDF</button>
+        <button onclick="sealFinalise()" id="sealBtn" data-sealok title="Lock this month's working and stamp it with a fingerprint (SHA-256)">Finalise &amp; seal</button>
+        <details class="topmore"><summary class="btnlike" title="Save or load a backup, theme, clear">More ▾</summary><div class="topmore-pop">
+          <button data-sealok onclick="exportJSON()" title="Save this client's figures as a backup file">Save backup</button>
+          <button onclick="$('importFile').click()" title="Open a saved backup file">Load backup</button>
+          <input type="file" id="importFile" accept=".json" class="hide" onchange="importJSON(event)">
+          <button data-sealok onclick="autoDownloadLink()" title="Download ITC Desk.bat: it opens ITC Desk and starts the Tally link">Download launcher</button>
+          <button data-sealok onclick="toggleTheme()" id="themeBtn">Dark theme</button>
+          <button onclick="uxClear('all')" class="danger" title="Remove every figure on every tab">Clear all</button>
+        </div></details>
+      </div>
   </div>
   <div id="sealBar" class="sealbar hide" role="status" aria-live="polite"></div>
 
@@ -2833,6 +2873,35 @@ function fyFill() {
   const opts = Array.from(sel.options).sort((a, b) => +b.value - +a.value); opts.forEach(o => sel.appendChild(o));
   sel.value = String(Math.max(2026, Math.min(cur, Math.max(...opts.map(o => +o.value)))));
 }
+// Header figures: read from the working already on screen (Single period and the 180-day tracker). Nothing is worked out here.
+function kpiRender() {
+  const put = (id, v, s) => { const e = $(id); if (!e) return; e.textContent = v || '—'; e.classList.toggle('none', !v); const ss = $(id + 's'); if (ss) ss.textContent = s || ''; };
+  const tileV = (root, re) => { const r = $(root); if (!r) return ''; const t = [...r.querySelectorAll('.tile')].find(x => re.test((x.querySelector('.l') || {}).textContent || '')); return t ? ((t.querySelector('.v') || {}).textContent || '').trim() : ''; };
+  const T = typeof num === 'function' ? num('T') : 0;
+  put('k_t', T > 0 ? '₹ ' + fmt(T) : '', 'Total in GSTR-2B, inputs and input services');
+  const big = document.querySelector('#res1 .hero .big'), rv = big ? big.textContent.trim() : '';
+  put('k_rev', T > 0 && rv ? rv : '', 'Table 4(B)(1): Rules 42, 43 and section 17(5)');
+  const r37 = tileV('p4', /4\(B\)\(2\)/);
+  put('k_r37', r37 && r37 !== '₹ 0.00' ? r37 : (r37 ? r37 : ''), 'Table 4(B)(2): unpaid after 180 days');
+  put('k_net', T > 0 ? tileV('res1', /Net ITC/i) : '', 'Table 4(C): stays in the credit ledger');
+  const eye = $('k_eye');
+  if (eye) {
+    const ps = $('meta_period'), fy = $('FY'), nm = (($('meta_name') || {}).value || '').trim();
+    const pt = ps && ps.selectedIndex >= 0 ? ps.options[ps.selectedIndex].text : '', ft = fy && fy.selectedIndex >= 0 ? fy.options[fy.selectedIndex].text : '';
+    eye.textContent = ['Return period', pt, ft && !pt.includes(ft) ? ft : '', nm].filter(Boolean).join(' · ');
+  }
+}
+(function kpiWatch() {
+  let q = 0; const run = () => { q = 0; try { kpiRender(); } catch (e) {} };
+  const later = () => { if (!q) q = requestAnimationFrame(run); };
+  const start = () => {
+    const mo = new MutationObserver(later);
+    ['res1', 'p4'].forEach(id => { const e = $(id); if (e) mo.observe(e, { childList: true, subtree: true }); });
+    document.addEventListener('input', later, true); document.addEventListener('change', later, true);
+    run();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0);
+})();
 // Step 1's switch: Single Period stays on Auto; Full Year opens the full-year working (kept under More, not as a tab)
 function periodSw(y) { if (y) showTab(3); }
 function todayIso() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
