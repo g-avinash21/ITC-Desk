@@ -920,6 +920,44 @@ details.icai > summary .icai-h { flex: none; }
 details.icai > summary .icai-lead { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 details.icai > summary::after { float: none; flex: none; }
 details.icai[open] > summary .icai-lead { visibility: visible; color: transparent; }
+/* v1.0.36: Review ledger summary as card rows (editorial / Pinterest scannability, GitHub-style rows) */
+#impLedgerSummary .scroll { border: 0; background: none; overflow: visible; }
+#impLedgerSummary table { border-collapse: separate; border-spacing: 0 8px; margin-top: -8px; }
+#impLedgerSummary thead th { background: none; border: 0; padding-bottom: 0; }
+#impLedgerSummary tbody td { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-top: 14px; padding-bottom: 14px; vertical-align: middle; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease; }
+#impLedgerSummary tbody td:first-child { border-left: 1px solid var(--line); border-radius: 12px 0 0 12px; padding-left: 18px; font-weight: 600; color: var(--ink); }
+#impLedgerSummary tbody td:last-child { border-right: 1px solid var(--line); border-radius: 0 12px 12px 0; padding-right: 18px; }
+#impLedgerSummary tbody tr:hover td { background: #FFFCFB; border-color: #E9D3D8; }
+#impLedgerSummary tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--acc); }
+#impLedgerSummary tbody td:nth-child(3) { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+#impLedgerSummary tr.notax td { background: var(--soft); }
+#impLedgerSummary tr.setupbad td { background: var(--bad-bg); }
+/* Bucket choice shows its colour */
+#impLedgerSummary select { border-radius: 999px; padding-left: 30px; font-weight: 600; background-repeat: no-repeat; background-position: 12px 50%; background-size: 9px 9px; }
+#impLedgerSummary select:has(option[value="T4"]:checked) { background-image: radial-gradient(circle, #137333 60%, transparent 62%); border-color: #CDE7D6; }
+#impLedgerSummary select:has(option[value="C2"]:checked) { background-image: radial-gradient(circle, #1F5FBF 60%, transparent 62%); border-color: #D3E1F5; }
+#impLedgerSummary select:has(option[value="T2"]:checked) { background-image: radial-gradient(circle, #9A6700 60%, transparent 62%); border-color: #F1DFA6; }
+#impLedgerSummary select:has(option[value="Tc"]:checked) { background-image: radial-gradient(circle, #8A6D1E 60%, transparent 62%); border-color: #EADFB8; }
+#impLedgerSummary select:has(option[value="T3"]:checked), #impLedgerSummary select:has(option[value="T1"]:checked) { background-image: radial-gradient(circle, #B42318 60%, transparent 62%); border-color: #F5C9C3; }
+#impLedgerSummary select:has(option[value="IGN"]:checked) { background-image: radial-gradient(circle, #85777A 60%, transparent 62%); }
+/* Level chips: small caps */
+.lvl { border-radius: 999px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 0 8px; font-weight: 700; vertical-align: 2px; }
+.lvl-presumed { color: var(--meta); background: var(--soft); border-color: var(--line); }
+.lvl-proved { background: var(--ok-bg); border-color: #CDE7D6; }
+.lvl-chosen { background: var(--acc-bg); border-color: var(--acc-border); }
+/* Check note as a small card */
+#impLedgerSummary .dnwhy { background: var(--warn-bg); border: 1px solid #F1DFA6; border-left: 3px solid #D9A400; border-radius: 8px; padding: 8px 12px; color: var(--ink); }
+#impLedgerSummary .dnwhy .pill { background: var(--card); color: var(--warn); border: 1px solid #F1DFA6; }
+/* ICAI line: serif label, quiet italic quote, pill to open */
+details.icai > summary .icai-h { font-family: var(--serif); font-variant: small-caps; letter-spacing: .04em; font-size: 13px; font-weight: 700; color: var(--acc); }
+details.icai > summary .icai-lead { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--mut); }
+details.icai > summary::after { padding: 1px 9px; border-radius: 999px; background: var(--acc-bg); border: 1px solid var(--acc-border); transition: background .15s ease; }
+details.icai > summary:hover::after { background: #FDE8EC; }
+details.icai[open] { background: #FFFCFB; border-radius: 0 8px 8px 0; }
+@media print { #impLedgerSummary tbody td { background: none !important; border-radius: 0 !important; box-shadow: none !important; } #impLedgerSummary select { background-image: none !important; } }
+[data-theme="dark"] #impLedgerSummary tbody tr:hover td { background: #22191C; }
+[data-theme="dark"] #impLedgerSummary .dnwhy { background: #2A2412; border-color: #5A4A1A; }
+[data-theme="dark"] details.icai[open] { background: none; }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
 [data-theme="dark"] tbody tr:hover td { background: #22191C; }
