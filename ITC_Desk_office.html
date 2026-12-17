@@ -647,14 +647,7 @@ summary:hover { color: var(--acc); }
 .lvl-proved{color:var(--ok);border-color:var(--ok)}
 .lvl-ask{color:#9a6200;border-color:#E8A317;background:color-mix(in srgb,#E8A317 10%,transparent)}
 .lvl-chosen{color:var(--acc);border-color:var(--acc)}
-.askbox{border:1px solid #E8A317;border-radius:8px;padding:10px 12px;margin:0 0 12px;background:color-mix(in srgb,#E8A317 5%,transparent)}
-.askbox.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 5%,transparent);font-size:13px}
-.askh{margin-bottom:6px}
-.askq{padding:9px 0;border-top:1px solid var(--line)}
-.askt{font-size:13px;max-width:110ch}
-.askw{font-size:12.5px;font-weight:600;margin-right:4px}
-.askb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
-.askb button.sm{padding:4px 9px;font-size:12px}
+
 body.on-year #flowbar{display:none}
 
 /* UX review: one accent fill for buttons and tabs (white text on it passes WCAG AA in both themes) */
@@ -2277,19 +2270,9 @@ function renderImporterTable() {
 
 
 /* ---------- How sure each bucket is, and the questions only the client can answer ---------- */
-const LVL_TXT = { proved: ['Proved', 'Decided from Tally\'s own records (items sold, the purchase a load carried, Ineligible ITC on the bill) or from the month\'s sales.'], presumed: ['Presumed', 'Decided by the usual rule of law for such a ledger. Nothing in Tally contradicts it.'], chosen: ['Chosen', 'Answered by you for this client, and remembered.'], ask: ['Ask', 'Tally cannot show this. Answer the question above the table.'] };
+const LVL_TXT = { proved: ['Proved', 'Decided from Tally\'s own records (items sold, the purchase a load carried, Ineligible ITC on the bill) or from the month\'s sales.'], presumed: ['Presumed', 'Decided by the usual rule of law for such a ledger. Nothing in Tally contradicts it.'], chosen: ['Chosen', 'Answered by you for this client, and remembered.'], ask: ['Ask', 'Tally cannot show this. The bucket shown is the usual one for such a ledger: check the bills and change it in this row if needed.'] };
 function lvlBadge(l) { return l && LVL_TXT[l] ? ` <span class="lvl lvl-${l}" title="${LVL_TXT[l][1].replace(/"/g, '&quot;')}">${LVL_TXT[l][0]}</span>` : ''; }
-const ASK_OPTS = [['T4', 'Only for sales with GST'], ['C2', 'For both kinds of sales'], ['T2', 'Only for sales without GST'], ['T3', 'Blocked: food, car, building, gifts'], ['T1', 'Personal, not business']];
-function askPanelHtml(g, keys) {
-  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const list = keys.map((k, i) => [k, i]).filter(([k]) => g[k].check && !/\u0001inelig$/.test(k) && !g[k].allNoTax && Math.abs(g[k].tax) >= 0.005);
-  if (!list.length) return importedRows.some(r => r.in2B !== false && Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0)) >= 0.005) ? `<div class="askbox done"><b>No questions for this client.</b> Every ledger is decided from Tally's records, a rule of law, or an earlier answer.</div>` : '';
-  const total = list.reduce((a, [k]) => a + g[k].tax, 0);
-  return `<div class="askbox" id="askBox"><div class="askh"><b>${list.length} question${list.length > 1 ? 's' : ''} for this client</b> <span class="hint">credit ₹ ${fmt(total)}. Tally cannot show these. Each answer is remembered for this client, monthly and full year.</span></div>
-  ${list.map(([k, i]) => { const o = g[k], lead = String(o.askTxt || o.why || '').replace(/<[^>]+>/g, ''), cut = lead.length > 260 ? lead.slice(0, 257).replace(/\s+\S*$/, '') + '…' : lead;
-    const opts = ASK_OPTS;
-    return `<div class="askq"><div class="askt"><b>${esc(o.name)}</b> <span class="hint">₹ ${fmt(o.tax)} on ${o.n} bill${o.n > 1 ? 's' : ''}</span><div class="hint">${esc(cut)}</div></div><div class="askb"><span class="askw">What is it used for?</span>${opts.map(([b, t]) => `<button class="sm${o.askB === b ? ' p' : ''}" onclick="setLedgerBucket(${i}, '${b}')" title="${b}">${t}</button>`).join('')}</div></div>`; }).join('')}</div>`;
-}
+// The ledger summary asks no questions: each ledger's bucket is decided by the tool, and staff change it in the table if needed
 function renderLedgerSummary() {
   const box = $('impLedgerSummary');
   if (!box) return;
@@ -2332,7 +2315,6 @@ function renderLedgerSummary() {
       const ex = ['imp_31c', 'imp_31e'].reduce((a, id) => a + (+($(id) || {}).value || 0), 0);
       return ntv >= 1 && ex < 1 ? `<div class="alert warn" style="margin:0 0 10px"><b>Purchases without GST ₹ ${fmt(ntv)}, but no exempt sales this month.</b> If these goods (exempt or nil-rated, for example loose food grains or papad) are sold, those sales are exempt and belong in GSTR-3B 3.1(c). Then Rule 42 reverses part of the common credit, and the reversal shown now (no exempt sales) would be too low. Check the sales of these goods in Tally, and that their stock items are marked Exempt or Nil rated. If they are only in stock and not yet sold, or were bought for a taxable product, nothing changes.</div>` : '';
     })()}
-    ${askPanelHtml(g, keys)}
     <div class="scroll" style="margin-bottom:12px"><table>
       <thead><tr><th>Ledger</th><th>Rows</th><th>ITC (₹)</th><th>Bucket for every row of this ledger</th><th style="text-align:left;min-width:300px">Why</th>${aiHas ? '<th style="text-align:left;min-width:260px">Assistant</th>' : ''}</tr></thead>
       <tbody>${keys.slice(0, 80).map((k, i) => setupInject(SN, SNshown, k, ((k, i) => {
