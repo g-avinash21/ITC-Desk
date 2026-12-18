@@ -999,6 +999,96 @@ thead th { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
 .impfold { margin: 0 0 14px; border: 0; background: none; color: var(--acc); padding: 2px 0; font-weight: 600; }
 .impfold:hover { text-decoration: underline; background: none; }
 @media print { #importStatusBanner.fold { max-height: none; -webkit-mask-image: none; mask-image: none; } .impfold { display: none; } }
+/* ===== v1.0.41: Stitch by Google design (ITC Desk design system), offline. Georgia for the serif, Segoe UI for the UI. ===== */
+:root { --ink: #251819; --mut: #534343; --meta: #76686B; --soft: #F7F3F0; --soft2: #F2ECE9; --info-b: #1D4ED8; --info-bg: #EFF6FF; --gold: #A16207; --gold-bg: #FEF9C3; --mono: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+/* Top bar: ₹ mark, tabs in one capsule */
+.brand-mark .name { font-weight: 700; font-size: 19px; }
+.brand-mark .name svg { display: none; }
+.brand-mark .name::before { content: "\20B9"; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--acc-fill); color: #fff; font: 700 16px/1 "Segoe UI", system-ui, sans-serif; margin-right: 4px; }
+.brand-mark .ref { padding-left: 42px; font-weight: 600; color: var(--mut); letter-spacing: .07em; font-variant: normal; text-transform: uppercase; font-size: 10.5px; }
+.tabs { background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px; margin: 8px 0; gap: 2px; flex: 0 1 auto; }
+.tab { padding: 6px 16px; color: var(--mut); font-weight: 500; }
+.tab small { display: none; }
+.tab.on, .tab.on:hover { background: var(--acc-fill); color: #fff; box-shadow: 0 1px 2px rgba(92,0,20,.25); }
+.side { justify-content: space-between; }
+/* Headings: bold serif */
+.topbar .brand h1, .brand h1 { font-weight: 700; letter-spacing: -0.02em; }
+.card-title, .as b, .simple h3, .kband .kv { font-weight: 700; }
+.card-title { font-size: 21px; }
+.eyebrow { font-weight: 700; letter-spacing: .1em; }
+.kband .kl { font-weight: 700; letter-spacing: .08em; }
+.kband .kv { font-size: 27px; }
+.kband .kmain .kv { font-size: 34px; }
+/* Steps bar: chevrons between steps, rose instruction strip with the step count */
+.fsteps li, .fsteps li + li { border: 0 !important; background: none; box-shadow: none !important; padding: 6px 10px 6px 6px; border-radius: 999px; position: relative; }
+.fsteps li + li { margin-left: 26px; }
+.fsteps li + li::after { content: "\203A"; position: absolute; left: -19px; top: 50%; transform: translateY(-55%); width: auto; height: auto; background: none; font-size: 20px; color: #B9A9AB; }
+.fsteps li.now { background: var(--acc-bg); }
+.fsteps li.done + li::after { background: none; }
+@media (max-width: 1560px) { .fmode > span { display: none; } .fsteps li, .fsteps li + li { padding: 5px 7px 5px 5px; font-size: 13px; } .fsteps li + li { margin-left: 16px; } .fsteps li + li::after { left: -13px; font-size: 17px; } }
+.fsteps li.now b { color: var(--acc); }
+.fsteps li::before { width: 22px; height: 22px; border-width: 0; background: var(--soft2); color: var(--mut); font-weight: 700; font-size: 11.5px; }
+.fsteps li.now::before { background: var(--acc-fill); color: #fff; }
+.fsteps li.done::before { background: var(--ok); color: #fff; }
+.fsteps li small { display: none; }
+.fsay { background: var(--acc-bg); border-top: 1px solid var(--acc-border); color: var(--ink); padding: 11px 18px; }
+.fsay::after { content: attr(data-step); float: right; margin-left: 16px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; color: var(--acc); }
+/* Auto step cards: number and title on one line, chip in the corner, full-width buttons */
+.as { display: block; padding: 18px 18px 18px; border-radius: 12px; }
+.as .asn { float: left; font: 700 14px/22px "Segoe UI", system-ui, sans-serif !important; color: var(--ink) !important; margin-right: 6px; width: auto; height: auto; }
+.as .asn::before { content: "0"; }
+.as.done .asn::after { display: none; }
+.as.done .asn { color: var(--ok) !important; }
+.as.done .asn::before { content: "\2713  0"; }
+.as > div > b { font: 700 14px/22px "Segoe UI", system-ui, sans-serif !important; color: var(--ink); display: block; margin: 0 0 6px; }
+.as small b { font: 600 inherit !important; font-family: inherit !important; font-size: inherit !important; line-height: inherit !important; display: inline !important; margin: 0 !important; }
+.as small { display: block; clear: both; color: var(--mut); line-height: 1.5; }
+.as.now { box-shadow: 0 0 0 1.5px var(--acc) !important; background: var(--card); }
+.as button:not(.as4opt):not(.uv-radio button), .as #auto_per_ok { display: block; width: 100%; margin-top: 12px; padding: 9px 12px; }
+.as #auto_go { background: var(--acc-fill); border-color: var(--acc-fill); color: #fff; }
+.as #auto_go:hover:not(:disabled) { background: var(--acc-hover); }
+.as #auto_go:disabled { background: var(--soft2); border-color: var(--line); color: var(--meta); }
+.as .as4opt { display: block; width: auto; margin: 6px 0 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; font-size: 12.5px; }
+#as5 button { background: var(--acc-bg); border-color: var(--acc-bg); color: var(--acc); }
+.uv-radio { width: 100%; }
+/* Help bar and the two closing cards */
+details.hint { background: var(--soft); box-shadow: none; }
+details.hint > summary { font-weight: 700; }
+.anext > div { background: var(--soft); box-shadow: none; }
+/* Tables: soft header in small capitals, roomy rows */
+thead th { background: var(--soft); color: var(--mut); text-transform: uppercase; letter-spacing: .07em; font-size: 11.5px; font-weight: 700; padding-top: 12px; padding-bottom: 12px; }
+tbody td { padding-top: 12px; padding-bottom: 12px; }
+td code, .gstin, .vno { font-family: var(--mono); }
+/* Summary tiles as cards; the reversal tile in rose */
+.tiles { gap: 16px; }
+.tile { padding: 16px 18px; }
+.tile .l { color: var(--mut); font-weight: 700; letter-spacing: .07em; font-size: 11px; }
+.tile .v { font-family: var(--serif); font-weight: 700; font-size: 23px; }
+.tile.acc, .tile.rev, .tiles .tile:has(.l:is([title*="4(B)(1)"])) { background: var(--acc-bg); border-color: var(--acc-border); }
+.hero .big { font-weight: 700; }
+/* Review: bucket dropdown as a tinted pill */
+#impLedgerSummary select { border-radius: 999px; font-weight: 600; font-size: 13px; }
+#impLedgerSummary select:has(option[value="T4"]:checked) { background-color: var(--ok-bg); color: var(--ok); border-color: #CDE7D6; }
+#impLedgerSummary select:has(option[value="C2"]:checked) { background-color: var(--info-bg); color: var(--info-b); border-color: #D3E1F5; box-shadow: inset 4px 0 0 var(--info-b); }
+#impLedgerSummary select:has(option[value="T2"]:checked) { background-color: var(--warn-bg); color: var(--warn); border-color: #F1DFA6; }
+#impLedgerSummary select:has(option[value="Tc"]:checked) { background-color: var(--gold-bg); color: var(--gold); border-color: #EADFB8; box-shadow: inset 4px 0 0 var(--gold); }
+#impLedgerSummary select:has(option[value="T3"]:checked), #impLedgerSummary select:has(option[value="T1"]:checked) { background-color: var(--bad-bg); color: var(--bad); border-color: #F5C9C3; }
+#impLedgerSummary select:has(option[value=""]:checked) { background-color: var(--warn-bg); color: var(--warn); border-color: #F1DFA6; box-shadow: inset 4px 0 0 var(--warn); }
+#impLedgerSummary tbody td:first-child { font-weight: 700; }
+/* Notes box: the more-notes button inside it, on the right */
+#importStatusBanner { border-radius: 12px; padding: 14px 18px; }
+#importStatusBanner.fold { padding-right: 190px; }
+.impfold { display: block; width: max-content; margin: -50px 18px 22px auto !important; position: relative; z-index: 1; background: var(--card) !important; border: 1px solid #CDE7D6 !important; border-radius: 999px; padding: 4px 12px !important; color: var(--ok) !important; font-size: 12.5px; text-decoration: none !important; }
+#importStatusBanner:not(.fold) + .impfold { margin: 6px 0 14px auto !important; }
+/* Chips */
+.pill, .achp, .lvl { border-radius: 999px; }
+@media print {
+  .tabs { background: none !important; border: 0 !important; }
+  .fsay { background: none !important; }
+  .tile.acc, .tile.rev { background: none !important; }
+  #impLedgerSummary select { background-color: transparent !important; color: #000 !important; box-shadow: none !important; }
+}
+[data-theme="dark"] { --soft: #202227; --soft2: #2A2C31; --info-bg: #17223A; --gold-bg: #2C2612; }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
 [data-theme="dark"] tbody tr:hover td { background: #22191C; }
@@ -8921,6 +9011,7 @@ function flowRender() {
     nb.onclick = () => { if (x.id === 'post' && x.tab === tab) { exportTallyXMLVoucher(); flowRender(); return; } if (x.tab === tab && (x.id === 'review' || x.id === 'single' || x.id === 'cg')) {  FLOW.seen[x.id] = true; flowRender(); flowNext(); } else flowGo(nowI); };
     $('fsay').innerHTML = x.say;
   }
+  $('fsay').dataset.step = nowI === -1 ? 'ALL STEPS DONE' : `STEP ${nowI + 1} OF ${st.length}`;
 }
 function flowGo(i) {
   const x = flowSteps()[i]; if (!x) return;
