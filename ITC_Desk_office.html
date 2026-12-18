@@ -9727,16 +9727,19 @@ function autoRcmRows(V, L, base, myGstin) {
   V.forEach(v => {
     if (v.cancelled || !v.rcmAny) return;
     const b = (base[v.type.toLowerCase()] || v.type).toLowerCase();
-    if (!/purchase|payment|journal/.test(b)) return;
+    if (!/purchase|payment|journal|receipt/.test(b)) return;
+    // A Receipt marked reverse charge reverses an earlier payment (paid twice, cancelled, refunded): Tally's GSTR-3B
+    // shows it as a minus in Table 3.1(d) and 4(A)(3), so it is counted here as a minus too, never as extra credit.
+    const back = /receipt/.test(b);
     // A Payment voucher marked reverse charge without the party's GST details (registration type, state, place of
     // supply): Tally usually counts it (a client's September return: 47 such payments, all in 4(A)(3)) but once left one out (October). Counted here,
     // because leaving out credit that Tally claims would make the reversal too low; marked so the GSTR-3B check
     // (step 5) can confirm it, or drop it when Tally's Table 4(A)(3) shows Tally left it out.
-    const noDetail = /payment/.test(b) && !v.pgstin && !v.regtype && !v.pstate && !v.pos;
+    const noDetail = /payment|receipt/.test(b) && !v.pgstin && !v.regtype && !v.pstate && !v.pos;
     if (/reversal of input tax/i.test(v.adj)) return;
     if (v.lines.some(l => info(l.led).head && l.amt < 0)) return; // GST ledgers already carry the tax: read as a normal purchase
-    v.lines.filter(l => !info(l.led).head && !info(l.led).party && l.led !== v.party && l.amt < 0 && (l.rcm || v.rcm)).forEach(l => {
-      const t = Math.abs(l.amt), R = l.rate || {};
+    v.lines.filter(l => !info(l.led).head && !info(l.led).party && l.led !== v.party && (back ? l.amt > 0 : l.amt < 0) && (l.rcm || v.rcm)).forEach(l => {
+      const t = back ? -Math.abs(l.amt) : Math.abs(l.amt), R = l.rate || {};
       const r2 = x => Math.round(x * 100 + 1e-7) / 100;
       const rate = R.i || ((R.c || 0) + (R.s || 0));
       if (!(rate > 0)) { skipped++; return; }
