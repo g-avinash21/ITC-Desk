@@ -21,10 +21,11 @@ JS = """() => {
              pay('2026-11-28', 15900, 'Receipt'), pay('2026-11-29', 15900, 'Payment')];
   V.forEach((v, i) => v._i = i);
   const L = { 'bank a/c': { head: null, party: false }, 'freight charges': { head: null, party: false } };
+  const lc = pay('2026-11-30', 204, 'Payment'); lc.lines[0].led = 'Local Conveyance'; lc._i = 99; V.push(lc);
   const out = autoRcmRows(V, L, { payment: 'Payment', receipt: 'Receipt' }, '29AAAAA0000A1Z5');
   const sum = k => Math.round(out.rows.reduce((a, r) => a + (r[k] || 0), 0) * 100) / 100;
   return { n: out.rows.length, neg: out.rows.filter(r => r.taxable < 0).length, taxable: sum('taxable'), cgst: sum('cgst'), sgst: sum('sgst'),
-           held: Math.round(out.held.reduce((a, h) => a + h.tax, 0) * 100) / 100 };
+           held: Math.round(out.held.reduce((a, h) => a + h.tax, 0) * 100) / 100, pax: (out.pax || []).map(x => x.led).join(',') };
 }"""
 
 async def main():
@@ -41,6 +42,7 @@ async def main():
             check(f'{tag}: Receipts cancel the payments (taxable 25,000)', r['taxable'] == 25000, r)
             check(f'{tag}: credit nets to 625 + 625, not 2,385 more', r['cgst'] == 625 and r['sgst'] == 625, r)
             check(f'{tag}: payments without party details net too', r['held'] == 1250, r)
+            check(f'{tag}: local conveyance marked RCM is left out (no reverse charge on travel)', r['pax'] == 'Local Conveyance', r)
             check(f'{tag}: no page errors', not errs, errs)
             await pg.close()
         await b.close()

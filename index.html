@@ -994,6 +994,11 @@ thead th { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
 .as .as4opt { margin-left: 0; padding-left: 0; margin-right: 10px; }
 .as #auto_go { margin-right: 12px; }
 .as small b.as4bad { color: var(--bad); }
+/* Import notes fold to their first line */
+#importStatusBanner.fold { max-height: 2.45em; overflow: hidden; margin-bottom: 4px !important; -webkit-mask-image: linear-gradient(#000 85%, transparent); mask-image: linear-gradient(#000 85%, transparent); }
+.impfold { margin: 0 0 14px; border: 0; background: none; color: var(--acc); padding: 2px 0; font-weight: 600; }
+.impfold:hover { text-decoration: underline; background: none; }
+@media print { #importStatusBanner.fold { max-height: none; -webkit-mask-image: none; mask-image: none; } .impfold { display: none; } }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
 [data-theme="dark"] tbody tr:hover td { background: #22191C; }
@@ -1222,7 +1227,7 @@ tr.bucket-sum td { border-bottom: 0; }
         </details>
       </div>
       </div>
-      <div id="importStatusBanner" class="alert ok hide" style="margin:0 0 14px"></div>
+      <div id="importStatusBanner" class="alert ok hide" style="margin:0 0 14px"></div><button type="button" id="impFold" class="sm impfold hide" onclick="impFoldToggle()">Show all notes ▾</button>
       <details class="no-print hide" id="aiPanel" hidden>
         <summary>Assistant on this computer (optional)</summary>
         <p class="hint" style="margin:8px 0 10px">A small AI model, running on this computer, reads the ledger names, suppliers, rates and the month's sales, and suggests a bucket with a reason. Use it for ledgers marked <b>Check</b>. It only suggests: nothing changes until you click <b>Use</b>. No client data leaves the computer.</p>
@@ -2046,7 +2051,7 @@ tr.bucket-sum td { border-bottom: 0; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.39 · Last updated 18 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.40 · Last updated 18 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -2496,14 +2501,29 @@ const heldWhy = o => `<b>Not counted: ${o.heldN} reverse charge payment${o.heldN
         if (/\u0001inelig$/.test(k)) return `<tr class="notax"><td>${esc(o.name)} <span class="hint">(marked Ineligible ITC in Tally)</span></td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><span class="pill T3">T3</span> <span class="hint">fixed</span></td><td class="why">Marked "Ineligible ITC" on the bill in Tally. Tally reverses it itself in GSTR-3B 4(B)(1), so it stays T3 and is left out of ITC Desk's journal. If the mark is right, there is nothing more to do here; if it was put by mistake, see the note above.</td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (o.allNoTax && !o.buckets.IGN && o.heldN === o.n) return `<tr class="notax"><td>${esc(o.name)}</td><td>${o.n}</td><td>0.00</td><td><span class="pill T3">Check</span> <span class="hint">Not counted</span></td><td class="why">${heldWhy(o)}</td>${aiHas ? '<td></td>' : ''}</tr>`;
         if (o.allNoTax && !o.buckets.IGN) return `<tr class="notax"><td>${esc(o.name)}</td><td>${o.n}</td><td>0.00</td><td><span class="hint">No GST on these bills</span></td><td class="why"><b>No input tax credit, so nothing to reverse.</b> These purchases (₹ ${fmt(o.val)}) carry no GST: exempt or nil-rated goods, or goods bought from a supplier who does not charge GST. They are listed only so the purchases agree with Tally's Purchase Register. Rule 42 is worked out on credit taken, so they do not change the reversal. If GST was in fact charged on any of these bills, the tax ledger is missing from the voucher in Tally: correct the voucher there.${rcmMissingNote(o)}</td>${aiHas ? '<td></td>' : ''}</tr>`;
-        return `<tr><td>${esc(o.name)}${lvlBadge(o.lvl)}</td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><select onchange="setLedgerBucket(${i}, this.value)" style="min-width:210px">${cur ? '' : '<option value="" selected disabled>Mixed (see why)</option>'}${(canIgn(k) || o.buckets.IGN ? optsIgn : opts).map(([v, t]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td class="why">${coachOn() ? `<button class="sm coachbtn" onclick="coachOpen(${i})" title="Answer a few questions: bucket and reverse charge, with the reason">Coach</button>` : ''}${!cur && o.bt ? `<div class="dnwhy">${(() => { const tl = Object.values(o.bt).reduce((x, v) => x + v.tally, 0), tlT = (o.bt.T3 || { t: 0 }).t, other = Object.entries(o.bt).filter(([b]) => b !== 'T3' || !tl);
+        return `<tr><td>${esc(o.name)}${lvlBadge(o.lvl)}</td><td>${o.n}</td><td>${fmt(o.tax)}</td><td><select onchange="setLedgerBucket(${i}, this.value)" style="min-width:210px">${cur ? '' : `<option value="" selected disabled>Split: ${esc(Object.keys(o.bt || o.buckets).join(' + '))} (see why)</option>`}${(canIgn(k) || o.buckets.IGN ? optsIgn : opts).map(([v, t]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td class="why">${coachOn() ? `<button class="sm coachbtn" onclick="coachOpen(${i})" title="Answer a few questions: bucket and reverse charge, with the reason">Coach</button>` : ''}${!cur && o.bt ? `<div class="dnwhy">${(() => { const tl = Object.values(o.bt).reduce((x, v) => x + v.tally, 0), tlT = (o.bt.T3 || { t: 0 }).t, other = Object.entries(o.bt).filter(([b]) => b !== 'T3' || !tl);
   return tl && Object.keys(o.bt).length === 2 && o.bt.T3 && o.bt.T3.tally === o.bt.T3.n
     ? `<b>Mixed is correct here. Nothing to do.</b> ${o.bt.T3.n} bill${o.bt.T3.n > 1 ? 's are' : ' is'} marked "Ineligible ITC" in Tally (₹ ${fmt(tlT)}): Tally reverses ${o.bt.T3.n > 1 ? 'them' : 'it'} itself, so ${o.bt.T3.n > 1 ? 'they stay' : 'it stays'} in T3. The other ${other.map(([b, v]) => `${v.n} bill${v.n > 1 ? 's' : ''} (₹ ${fmt(v.t)}) ${v.n > 1 ? 'are' : 'is'} in ${b}`).join(', ')}. Changing the bucket here moves only those.`
-    : `<b>Mixed: this ledger's bills are in more than one bucket.</b> ${Object.entries(o.bt).map(([b, v]) => `${b} ₹ ${fmt(v.t)} on ${v.n} bill${v.n > 1 ? 's' : ''}${v.tally ? (v.tally === v.n ? ' (marked Ineligible ITC in Tally, stays T3)' : ` (${v.tally} marked Ineligible ITC in Tally, stay T3)`) : ''}`).join(' · ')}. Choosing a bucket here moves all the other bills.`; })()}</div>` : ''}${o.sus ? susNote(o.sus) : ''}${o.check ? '<span class="pill T3" style="margin-right:6px">Check</span>' : ''}${o.differs ? '<span class="pill Tc" style="margin-right:6px">Changed</span>' : ''}${esc(o.why)}${rcmDoubt(o)}${rcmFreightNote(o)}${coachFlags(k)}${/^(memory|user)$/.test(o.how) ? ` <button class="sm" style="margin-left:4px;padding:1px 8px;box-shadow:none" onclick="resetLedger(${i})">Use automatic${o.bt ? '' : ''}</button>` : ''}${o.heldN ? `<div class="dnwhy">${heldWhy(o)}</div>` : ''}${o.dnN ? `<div class="dnwhy"><b>Includes ${o.dnN} debit note${o.dnN > 1 ? 's' : ''}</b> (purchase return${o.dnN > 1 ? 's' : ''}, voucher no. ${esc([...new Set(o.dnNos)].slice(0, 5).join(', '))}${o.dnNos.length > 5 ? '…' : ''}): credit reduced by ₹ ${fmt(-o.dnTax)}. Tally's Purchase Register lists purchases only and shows ₹ ${fmt(o.tax - o.dnTax)}; GSTR-3B Table 4(A) is net of the return, as here.</div>` : ''}</td>${aiHas ? `<td class="why">${aiCell(k, cur, i)}</td>` : ''}</tr>`;
+    : `<b>Split: this ledger's bills are in more than one bucket.</b> ${Object.entries(o.bt).map(([b, v]) => `${b} ₹ ${fmt(v.t)} on ${v.n} bill${v.n > 1 ? 's' : ''}${v.tally ? (v.tally === v.n ? ' (marked Ineligible ITC in Tally, stays T3)' : ` (${v.tally} marked Ineligible ITC in Tally, stay T3)`) : ''}`).join(' · ')}. Choosing a bucket here moves all the other bills.`; })()}</div>` : ''}${o.sus ? susNote(o.sus) : ''}${o.check ? '<span class="pill T3" style="margin-right:6px">Check</span>' : ''}${o.differs ? '<span class="pill Tc" style="margin-right:6px">Changed</span>' : ''}${esc(o.why)}${rcmDoubt(o)}${rcmFreightNote(o)}${coachFlags(k)}${/^(memory|user)$/.test(o.how) ? ` <button class="sm" style="margin-left:4px;padding:1px 8px;box-shadow:none" onclick="resetLedger(${i})">Use automatic${o.bt ? '' : ''}</button>` : ''}${o.heldN ? `<div class="dnwhy">${heldWhy(o)}</div>` : ''}${o.dnN ? `<div class="dnwhy"><b>Includes ${o.dnN} debit note${o.dnN > 1 ? 's' : ''}</b> (purchase return${o.dnN > 1 ? 's' : ''}, voucher no. ${esc([...new Set(o.dnNos)].slice(0, 5).join(', '))}${o.dnNos.length > 5 ? '…' : ''}): credit reduced by ₹ ${fmt(-o.dnTax)}. Tally's Purchase Register lists purchases only and shows ₹ ${fmt(o.tax - o.dnTax)}; GSTR-3B Table 4(A) is net of the return, as here.</div>` : ''}</td>${aiHas ? `<td class="why">${aiCell(k, cur, i)}</td>` : ''}</tr>`;
       })(k, i))).join('')}</tbody>
     </table></div>`;
   whyFold(box);
 }
+// A note as HTML: notes the app writes start with <b>; any other is escaped, keeping only <b> and </b> for bold
+function noteHtml(n) { return /^<b>/.test(n) ? n : String(n).replace(/</g, '&lt;').replace(/&lt;(\/?)b>/g, '<$1b>'); }
+// The import notes box shows its first line; the rest opens with Show all notes
+let impFoldOpen = false;
+function impFoldToggle() { impFoldOpen = !impFoldOpen; impFoldSync(); }
+function impFoldSync() {
+  const b = $('importStatusBanner'), k = $('impFold'); if (!b || !k) return;
+  const n = b.innerHTML.split(/<br\s*\/?>/i).length - 1, long = !b.classList.contains('hide') && n > 0;
+  k.classList.toggle('hide', !long); b.classList.toggle('fold', long && !impFoldOpen);
+  k.textContent = impFoldOpen ? 'Hide the notes ▴' : `Show ${n} more note${n > 1 ? 's' : ''} ▾`;
+}
+(function () { const go = () => { const b = $('importStatusBanner'); if (b) { new MutationObserver(impFoldSync).observe(b, { childList: true, attributes: true, attributeFilter: ['class'] }); impFoldSync(); } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0); })();
+// Packing material by ledger or supplier name (poly packs, cartons, bags, labels, tape, pouches)
+const PACKING = /poly\s*-?\s*pack|\bpacking\b|\bpackag|\bcartons?\b|\bcorrugat|\bgunny|\bbags?\b|\blabels?\b|\btapes?\b|\bpouch|\bwrappers?\b|stretch\s*film|\bboxes\b/i;
 // Why column: one plain line, with a ▾ to open the full reasoning and any buttons
 function whyFold(box) {
   if (!box) return;
@@ -2518,7 +2538,9 @@ function whyFold(box) {
     const flag = td.querySelector('.pill.T3') && /\bCheck\b/.test(td.querySelector('.pill.T3').textContent) ? '<span class="pill T3 whyflag">Check</span>' : td.querySelector('.pill.Tc') ? '<span class="pill Tc whyflag">Changed</span>' : '';
     const c = td.cloneNode(true); c.querySelectorAll('button, .pill, details').forEach(x => x.remove());
     const txt = c.textContent.replace(/\s+/g, ' ').trim();
-    const m = txt.match(/^.*?[.:](?=\s|$)/), one = (m ? m[0] : txt).replace(/:$/, '.');
+    const sents = txt.match(/[^.:]+[.:]?(?=\s|$)/g) || [txt]; let one = '';
+    for (const x of sents) { one = (one ? one + ' ' : '') + x.trim(); if (one.replace(/\b(Check|Mixed|Changed)\.?/g, '').trim().length >= 45) break; }
+    one = one.replace(/^(Mixed\.\s*|Check\.\s*)+/, '').replace(/:$/, '.');
     const d = document.createElement('details'); d.className = 'whyd';
     const s = document.createElement('summary'); s.innerHTML = flag; const sp = document.createElement('span'); sp.className = 'why1'; sp.textContent = one; s.appendChild(sp);
     const body = document.createElement('div'); body.className = 'whyb';
@@ -2648,7 +2670,7 @@ function revSplit(c) {
 // 2. Reverse charge on a bill that may not be notified for it (no supplier GSTIN, paid in cash, or labour-like ledger).
 const dmyOf = s => { const d = String(s || '').replace(/\D/g, ''); return d.length === 8 ? `${d.slice(6)}-${d.slice(4, 6)}-${d.slice(0, 4)}` : String(s || ''); };
 const ledBase = n => String(n || '').replace(/\s*\(capital goods\)$/i, '').trim();
-const RCM_WARN = 'Check that this service is notified for reverse charge under section 9(3) (Notification 13/2017-CT(R)) or section 9(4). Labour or loading charges paid to unregistered workers are generally not; wages to your own employees are not a supply (Schedule III, para 1). If reverse charge does not apply, no tax is payable in Table 3.1(d) and no credit arises.';
+const RCM_WARN = 'Check that this service is notified for reverse charge under section 9(3) (Notification 13/2017-CT(R)) or section 9(4). Labour or loading charges paid to unregistered workers are generally not; loading, unloading, packing and storage of agricultural produce are exempt anyway (Notification 12/2017-CT(R), entry 54(e)), though processed goods such as split pulses, jaggery or processed spices are not agricultural produce (Circular 16/16/2017-GST); wages to your own employees are not a supply (Schedule III, para 1). If reverse charge does not apply, no tax is payable in Table 3.1(d) and no credit arises.';
 function rcmSuspect(r) {
   if (!(r.rcm || r.rcmCalc)) return false;
   const n = ledBase(r.ledger);
@@ -2983,6 +3005,7 @@ function judgeBuckets0() {
           const extra = ef ? itc(rs) * ef : 0;
           return set('T4', `Purchases, treated as stock bought for taxable sales. But they are bought at ${rate}% and every sale this month is at ${outRates.join('% or ')}%: ask the client what these goods are. If they are resold, the sales were billed at the wrong rate (an output tax issue). If they are used up (packing, consumables), move them to C2${extra ? `: the reversal would rise by about ₹ ${fmt(extra)}` : ''}; if they are machinery or equipment, move them to Tc.`, true);
         }
+        { const who = [...new Set(rs.map(r => r.party).filter(Boolean))].slice(0, 2).join(', '); if (PACKING.test(k + ' ' + who)) return set('C2', `Packing material${who ? ' (' + who + ')' : ''} at ${rate}%, not stock. It packs the goods for every sale, so common credit (Rule 42(1)(h)). If it packs only goods sold with GST, move it to T4; only goods sold without GST, T2.`, false); }
         return set('C2', `A small purchase at ${rate}% while every sale this month is at ${outRates.join('% or ')}%: probably something used up in the business (packing, consumables, an expense booked as a purchase), so common credit. Check the bill.`, true);
       }
       // Goods bought at a rate the business also sells at are stock, however few the bills (accounting invoices show this
@@ -2991,6 +3014,7 @@ function judgeBuckets0() {
       if (soldAt && k !== mainKey && rate !== mainRate) return set('T4', `Goods bought at ${rate}%, and the business also sells at ${rate}% (from its sales bills), so these are stock bought for taxable sales. If any are used up instead (packing, consumables), move them to C2.`, false);
       if (k !== mainKey && mainRate !== null && rate !== null && rate !== mainRate && share < 0.05) {
         const who = [...new Set(rs.map(r => r.party).filter(Boolean))].slice(0, 2).join(', ');
+        if (PACKING.test(k + ' ' + who)) return set('C2', `Packing material${who ? ' (' + who + ')' : ''} at ${rate}%, not stock (stock is bought at ${mainRate}%). It packs the goods for every sale, so common credit (Rule 42(1)(h)). If it packs only goods sold with GST, move it to T4; only goods sold without GST, T2.`, false);
         return set('C2', `Only ${rs.length} bill(s) at ${rate}% while stock is bought at ${mainRate}%${who ? ' (' + who + ')' : ''}. Probably an expense booked as a purchase, so treated as common credit. Check the bill.`, true);
       }
       if (isBuilder) return set('T4', 'Materials for construction. Credit is allowed when the business supplies works contracts or other taxable construction services. Goods and services used to build its own immovable property are blocked under section 17(5)(c) and (d): move those to T3. A builder selling flats follows Rule 42(3) to (6), which ITC Desk does not compute.', true);
@@ -5804,7 +5828,7 @@ function finalizeUpload(count) {
   const lines = [`<b>Imported ${count} file(s):</b> ${importedRows.length} ITC row(s) across ${months.size || 1} month(s). Each ledger's bucket and the reason are in the ledger-wise summary.`];
   if (months.size > 1) lines.push(`The rows cover several months: Full year is filled month by month, and Single period shows only <b>${$('meta_period').value}</b>.`);
   if (undated) lines.push(`${undated} row(s) have no readable date and are treated as ${$('meta_period').value}.`);
-  impNotes.forEach(n => lines.push(/^<b>/.test(n) ? n : n.replace(/</g, '&lt;')));
+  impNotes.forEach(n => lines.push(noteHtml(n)));
   banner.className = 'alert ' + (impTurnoverAnnual ? 'warn' : 'ok');
   banner.innerHTML = lines.join('<br>');
   if (impTurnoverMissing && !num('imp_31a') && !num('imp_31c')) {
@@ -9723,7 +9747,7 @@ function rcmInterstate(v, l, myGstin) {
 }
 function autoRcmRows(V, L, base, myGstin) {
   const info = n => L[String(n).toLowerCase()] || { head: null, party: false };
-  const rows = [], held = []; let skipped = 0;
+  const rows = [], held = [], pax = []; let skipped = 0;
   V.forEach(v => {
     if (v.cancelled || !v.rcmAny) return;
     const b = (base[v.type.toLowerCase()] || v.type).toLowerCase();
@@ -9740,6 +9764,7 @@ function autoRcmRows(V, L, base, myGstin) {
     if (v.lines.some(l => info(l.led).head && l.amt < 0)) return; // GST ledgers already carry the tax: read as a normal purchase
     v.lines.filter(l => !info(l.led).head && !info(l.led).party && l.led !== v.party && (back ? l.amt > 0 : l.amt < 0) && (l.rcm || v.rcm)).forEach(l => {
       const t = back ? -Math.abs(l.amt) : Math.abs(l.amt), R = l.rate || {};
+      if (RCM_PAX.test(l.led) && transportKind(l.led) !== 'goods') { pax.push({ led: l.led, value: t }); return; }
       const r2 = x => Math.round(x * 100 + 1e-7) / 100;
       const rate = R.i || ((R.c || 0) + (R.s || 0));
       if (!(rate > 0)) { skipped++; return; }
@@ -9750,8 +9775,11 @@ function autoRcmRows(V, L, base, myGstin) {
       rows.push({ _vi: v._i, nodetail: noDetail || undefined, vno: v.no || undefined, inv: v.ref || undefined, pgstin: v.pgstin || undefined, date: v.date, party: v.party || '', ledger: l.led, taxable: t, igst: ig, cgst: cg, sgst: sg, in2B: true, bucket: l.inelig ? 'T3' : 'C2', how: l.inelig ? 'tally' : 'auto', why: l.inelig ? INELIG_WHY : undefined, inelig: l.inelig || undefined, rcm: true, src: 'tally', rcmCalc: true, check: inter.guess || undefined, headWhy: inter.how });
     });
   });
-  return { rows, skipped, held };
+  return { rows, skipped, held, pax };
 }
+// Local travel of persons (conveyance, taxi, auto, cab rides, bus, train, air): not on the reverse-charge list
+// (Notification 13/2017-CT(R)); a ride booked on an app is taxed on the app under section 9(5). No reverse charge, no credit.
+const RCM_PAX = /local\s*conveyance|\bconveyance\b|travell?ing\s*(exp|charges?|allowance)|\btaxi\b|\bcab\s*(fare|charges?)|auto\s*(rickshaw|fare|charges?)|\bola\b|\buber\b|bus\s*fare|train\s*fare|air\s*fare|\bflight/i;
 // Reverse charge kept outside Tally's GST features: expense ledgers named "... RCM" (or "reverse charge") paid through
 // Payment or Journal vouchers, with no GST lines and no reverse-charge setting in Tally; the tax is worked out and paid
 // separately (a client: freight, loading and unloading, brokerage and advocate fees, FY 2022-23, about Rs 3.7 lakh).
@@ -9879,7 +9907,9 @@ function autoEvidence(V, L, base, rows) {
       else ev.load = { via: null };
     }
     const tax = Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0));
-    if (tax >= 0.005 && v.narr) { const hit = EV_NARR.find(x => x[0].test(v.narr)); if (hit) { nNarr++; ev.narr = { b: hit[1], what: hit[2], text: v.narr.slice(0, 90) }; } }
+    // On freight, loading and hamali bills the narration names the goods carried ("pulses, snacks"), not their use:
+    // only the building-works and personal-use rules apply there, never food, gifts or vehicles.
+    if (tax >= 0.005 && v.narr) { const cargo = EV_LOAD.test(r.ledger || ''), hit = EV_NARR.find(x => x[0].test(v.narr) && !(cargo && /17\(5\)\((b|h)\)|motor|vehicle/i.test(x[2]))); if (hit) { nNarr++; ev.narr = { b: hit[1], what: hit[2], text: v.narr.slice(0, 90) }; } }
     if (tax >= 0.005 && !r.rcm && !r.rcmCalc) {
       if (/unregistered|consumer/i.test(v.regtype || '')) { nSup++; ev.sup = 'GST charged, but Tally shows the supplier as unregistered'; }
       else if (/composition/i.test(v.regtype || '')) { nSup++; ev.sup = 'GST charged by a supplier Tally shows under composition, who cannot charge GST'; }
@@ -10121,6 +10151,10 @@ async function autoRunOne(c) {
     const tt = rc.rows.reduce((a, r) => a + r.cgst + r.sgst + r.igst, 0);
     pr.notes.push(`Reverse charge credit of ₹ ${fmt(tt)} worked out from ${rc.rows.length} reverse-charge line(s), at the GST rate Tally stores on each (Tally posts no GST ledger line for it).${rc.skipped ? ` ${rc.skipped} line(s) had no rate and were left out.` : ''} Check compares it with GSTR-3B Table 4(A)(3).`);
   }
+  if (rc.pax && rc.pax.length) {
+    const led = [...new Set(rc.pax.map(x => x.led))], v = rc.pax.reduce((a, x) => a + x.value, 0);
+    pr.notes.push(`<b>Not counted: ${rc.pax.length} reverse charge line(s) on ${led.join(', ')} (value ₹ ${fmt(v)}).</b> Local travel of persons (conveyance, taxi, auto, bus, train, air) is not on the reverse-charge list (Notification 13/2017-CT(R)); a ride booked on an app is taxed on the app under section 9(5). So no tax is due and no credit arises, and Tally's GSTR-3B leaves it out too. In Tally, remove the reverse charge mark from this ledger.`);
+  }
   if (rc.held && rc.held.length) {
     const ht = rc.held.reduce((a, h) => a + h.tax, 0);
     pr.notes.push(`${rc.held.length} reverse charge payment(s) without party details (tax ₹ ${fmt(ht)}) are counted. <b>Compare with a GSTR-3B export</b> (step 4) confirms them.`);
@@ -10255,7 +10289,7 @@ async function autoRunOne(c) {
   } catch (e) { if (AUTO.stop) throw e; autoLog('rule37-failed', { error: e.message }); impNotes.push(`Supplier bills could not be read from Tally (${escA(e.message)}). For Rule 37, drop the Bills Payable export on the 180-day tab.`); }
   calcAll();
   // Show the notes added after the import in the import banner too
-  { const b = $('importStatusBanner'); const extra = impNotes.slice(nNotes0); if (b && extra.length) b.innerHTML += extra.map(n => '<br>' + (/^<b>/.test(n) ? n : String(n).replace(/</g, '&lt;'))).join(''); }
+  { const b = $('importStatusBanner'); const extra = impNotes.slice(nNotes0); if (b && extra.length) b.innerHTML += extra.map(n => '<br>' + noteHtml(n)).join(''); }
   // Cross-check Tally's turnover with the sales vouchers: a large gap means a figure was read from the wrong place
   let turnDiff = 0;
   if (g3b) { const t = autoSalesSummary(V, L, base), mine = t.a + t.c + t.e, theirs = ['imp_31a', 'imp_31b', 'imp_31c', 'imp_31e'].reduce((x, id) => x + (+$(id).value || 0), 0);
@@ -10451,7 +10485,7 @@ async function autoRunYear(c, onMonth) {
         F.forEach(f => { const id = 'm' + k + '_' + f; if (st[id] !== undefined && st[id] !== '') mf[id] = st[id]; });
         (r.checkNames || []).forEach(n => checkNames.add(n));
         ['ex', 'tx'].forEach(w => Object.entries((r.itemSales || {})[w] || {}).forEach(([n, a]) => { ySales[w][n] = (ySales[w][n] || 0) + a; }));
-        (r.notes || []).forEach(n => notes.push(`<b>${lbls[k]}</b>: ${/^<b>/.test(n) ? n : String(n).replace(/</g, '&lt;')}`));
+        (r.notes || []).forEach(n => notes.push(`<b>${lbls[k]}</b>: ${noteHtml(n)}`));
         if (r._b1) { filed += (r._b1.i || 0) + (r._b1.c || 0) + (r._b1.s || 0) + (r._b1.z || 0); filedKnown++; }
         continue;
       }
@@ -10478,7 +10512,7 @@ async function autoRunYear(c, onMonth) {
       F.forEach(f => { const id = 'm' + k + '_' + f; if (st[id] !== undefined && st[id] !== '') mf[id] = st[id]; });
       (r.checkNames || []).forEach(n => checkNames.add(n));
       ['ex', 'tx'].forEach(w => Object.entries((r.itemSales || {})[w] || {}).forEach(([n, a]) => { ySales[w][n] = (ySales[w][n] || 0) + a; }));
-      (r.notes || []).forEach(n => notes.push(`<b>${lbls[k]}</b>: ${/^<b>/.test(n) ? n : String(n).replace(/</g, '&lt;')}`));
+      (r.notes || []).forEach(n => notes.push(`<b>${lbls[k]}</b>: ${noteHtml(n)}`));
       if (imp3B && imp3B.b1) { filed += (imp3B.b1.i || 0) + (imp3B.b1.c || 0) + (imp3B.b1.s || 0) + (imp3B.b1.z || 0); filedKnown++; }
     }
   } finally { AUTO.yr = null; buildPeriodDropdown(fullLbl); AUTO.periodOk = null; autoPeriodSync(); const p = $('auto_prog'); if (p) p.textContent = ''; }
