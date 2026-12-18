@@ -1,5 +1,5 @@
-# The financial year list follows today's date in India: FY 2026-27 is the top and default until 31-03-2027,
-# FY 2027-28 appears by itself on 01-04-2027 and is then the default, in every year picker (top bar, Auto, Full year).
+# The financial year list follows today's date in India: FY 2027-28 appears by itself on 01-04-2027 in every year
+# picker (top bar, Auto, Full year). The file opens on the return being filed: last month (March 2027 in early April).
 import asyncio, os, datetime
 from playwright.async_api import async_playwright
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
@@ -24,12 +24,12 @@ async def main():
         for f in ['index.html', 'ITC_Desk_office.html']:
             r, e = await at(p, f, datetime.datetime(2026, 12, 14, 17, 0, tzinfo=IST))
             ok(r['fy'] == '2026' and r['list'][0] == '2026' and '2027' not in r['list'], f'{f}: Dec 2026 {r}')
-            ok(r['period'] == 'September 2026', f'{f}: default period {r["period"]}')
+            ok(r['period'] == 'November 2026', f'{f}: default period {r["period"]}')
             r, e = await at(p, f, datetime.datetime(2027, 3, 31, 23, 30, tzinfo=IST))
             ok(r['fy'] == '2026' and '2027' not in r['list'], f'{f}: 31-03-2027 {r}')
             r, e = await at(p, f, datetime.datetime(2027, 4, 1, 0, 30, tzinfo=IST))
-            ok(r['fy'] == '2027' and r['list'][:2] == ['2027', '2026'], f'{f}: 01-04-2027 {r}')
-            ok(r['period'].endswith('2027') or r['period'].endswith('2028'), f'{f}: period in FY 2027-28 {r["period"]}')
+            ok(r['fy'] == '2026' and r['list'][:2] == ['2027', '2026'], f'{f}: 01-04-2027 {r}')
+            ok(r['period'] == 'March 2027', f'{f}: opens on the March 2027 return {r["period"]}')
             ok(not r['yr'] or r['yr'][0] == '2027', f'{f}: Full year picker {r["yr"]}')
             ok(not e, f'{f}: page errors {e}')
     print('fy list: all passed' if not fails else f'fy list: {len(fails)} failed')

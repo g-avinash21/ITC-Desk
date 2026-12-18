@@ -2035,7 +2035,7 @@ tr.bucket-sum td { border-bottom: 0; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.36 · Last updated 17 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.37 · Last updated 18 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -3168,7 +3168,7 @@ function pushImportToCalculator(switchTab) {
   const selPeriod = $('meta_period') ? $('meta_period').value : '';
   const defaultMIdx = fullMonths.findIndex(m => selPeriod.startsWith(m));
   const isMonthly = defaultMIdx !== -1;
-  const targetIdx = isMonthly ? defaultMIdx : 5;
+  const targetIdx = isMonthly ? defaultMIdx : FULL_MONTHS.indexOf(filingMonth().name);
   const hasRows = importedRows.length > 0;
   const rowIdx = r => { const i = rowMonthIdx(r); return i === null ? targetIdx : i; };
 
@@ -5993,11 +5993,20 @@ let cgAssets = [];
 
 const FULL_MONTHS = ['April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'January', 'February', 'March'];
 
+// The return being filed now: last month (a month's GSTR-3B is filed in the next month). In early April that is
+// still March of the old year; from 1 May it is April of the new year. Used for the opening month and every fallback.
+function filingMonth() {
+  const d = new Date(), m = d.getMonth() === 0 ? 11 : d.getMonth() - 1, y = d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear();
+  const name = FULL_MONTHS[(m + 9) % 12];
+  return { fy: m >= 3 ? y : y - 1, name, label: `${name} ${y}` };
+}
+// The same month inside a given FY (for a year other than the filing year)
+function filingMonthIn(fy) { const f = filingMonth(), i = FULL_MONTHS.indexOf(f.name); return `${f.name} ${i < 9 ? fy : fy + 1}`; }
 function buildPeriodDropdown(preferredVal) {
   const fy = parseInt($('FY').value) || 2026;
   const sel = $('meta_period');
   if (!sel) return;
-  const prev = preferredVal || sel.value || `September ${fy}`;
+  const prev = preferredVal || sel.value || filingMonthIn(fy);
   const prevMonthName = prev.split(' ')[0];
 
   let html = `<optgroup label="Monthly Return (GSTR-3B)">`;
@@ -6025,14 +6034,14 @@ function buildPeriodDropdown(preferredVal) {
       const yr = mIdx < 9 ? fy : fy + 1;
       sel.value = `${FULL_MONTHS[mIdx]} ${yr}`;
     } else {
-      sel.value = `September ${fy}`;
+      sel.value = filingMonthIn(fy);
     }
   }
 }
 
 function parsePeriodDate() {
   const fy = parseInt($('FY').value) || 2026;
-  const p = ($('meta_period') && $('meta_period').value) || `September ${fy}`;
+  const p = ($('meta_period') && $('meta_period').value) || filingMonthIn(fy);
   const mIdx = FULL_MONTHS.findIndex(m => p.startsWith(m));
   if (mIdx !== -1) {
     const yr = mIdx < 9 ? fy : fy + 1;
@@ -7068,7 +7077,7 @@ let r37Bills = [];
 
 function renderTallyVoucher(d) {
   lastTallyData = d;
-  const period = $('meta_period').value || 'September 2026';
+  const period = $('meta_period').value || filingMonth().label;
   const isHeadSplit = headSplitOk(d);
   const igstRev = d.headRows[0].rev4b1_h;
   const cgstRev = d.headRows[1].rev4b1_h;
@@ -10799,7 +10808,8 @@ window.ITC_LINK_BAT = "@echo off\ntitle ITC Tally link\necho.\necho  ITC Tally l
   }
   $('UPTO').value = todayIso();
   fyFill();
-  buildPeriodDropdown($('FY').value === '2026' ? 'September 2026' : undefined);
+  // Opens on the return being filed now (filingMonth); the new FY is in the list from 1 April
+  { const f = filingMonth(), sel = $('FY'); if (sel && sel.querySelector(`option[value="${f.fy}"]`)) sel.value = String(f.fy); buildPeriodDropdown(f.label); }
   buildMonths();
   // Every opening starts empty. Figures saved by earlier versions of this file are removed from the browser.
   try { localStorage.removeItem('r42_master_v2'); } catch (e) {}
