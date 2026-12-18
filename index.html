@@ -983,10 +983,16 @@ thead th { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
 .actrow { margin: 14px 0 14px; }
 [data-theme="dark"] .topbar { background: none; box-shadow: none; }
 /* Step 5: automatic second check; the GSTR-3B export is optional */
-.as .as4opt { margin-left: 6px; border-color: transparent; background: none; color: var(--acc); font-weight: 500; padding-left: 6px; padding-right: 6px; }
+.as .as4opt { margin-left: 4px; margin-top: 6px; border-color: transparent; background: none; color: var(--acc); font-weight: 500; padding-left: 6px; padding-right: 6px; }
 .as .as4opt:hover:not(:disabled) { text-decoration: underline; background: none; }
 .as .as4opt:disabled { background: none; color: var(--meta); }
 .as small b.as4ok { color: var(--ok); }
+/* Five steps in one row */
+.asteps { grid-template-columns: 1.25fr 1fr 1fr 1.25fr 1fr; }
+.as { padding: 18px 18px; }
+.as b { font-size: 17px; }
+.as .as4opt { margin-left: 0; padding-left: 0; margin-right: 10px; }
+.as #auto_go { margin-right: 12px; }
 .as small b.as4bad { color: var(--bad); }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
@@ -1815,9 +1821,8 @@ tr.bucket-sum td { border-bottom: 0; }
         <div class="as" id="as0"><span class="asn">1</span><div><b>Choose return period</b><small>The return period to work out, every time</small><div class="uv-radio no-print" role="radiogroup" aria-label="Single period or full year"><label class="uv-radio-opt"><input type="radio" name="auto_psw" id="psw_m" checked onchange="periodSw(0)"><span class="uv-radio-name">Single Period</span></label><label class="uv-radio-opt" title="The full year working, Rule 42(2) and 43 true-up (also under More)"><input type="radio" name="auto_psw" id="psw_y" onchange="periodSw(1)"><span class="uv-radio-name">Full Year</span></label></div><select id="auto_fy" onchange="autoPeriodPick('fy')" aria-label="Financial year"></select><select id="auto_per" onchange="autoPeriodPick('per')" aria-label="Return period"></select><button class="sm" id="auto_per_ok" onclick="autoPeriodConfirm()">Use this month</button></div></div>
         <div class="as" id="as1"><span class="asn">2</span><div><b>Find Tally</b><small>Finds the open Tally windows and their loaded companies</small><button class="sm" id="auto_find" onclick="autoFindClick()">Find Tally</button></div></div>
         <div class="as" id="as2"><span class="asn">3</span><div><b>Tick the companies</b><small>In the list below, for <b id="as2m"></b></small></div></div>
-        <div class="as" id="as3"><span class="asn">4</span><div><b>Work out</b><small>Reads each company and does the whole working</small><button class="sm" id="auto_go" onclick="autoRunSelected()" disabled>Work out selected</button></div></div>
-        <div class="as" id="as4"><span class="asn">5</span><div><b>Second check</b><small>Done for you while working out: Tally's own ledger totals for the month are compared with every voucher read, and the sums are worked out a second time. <span id="as4sum"></span></small><button class="sm" id="auto_books_btn" onclick="autoBooksFirst()" disabled title="Available once a company has been worked out">See the check</button><button class="sm as4opt" id="auto_chk_btn" onclick="autoChkAllPick()" disabled title="Available once a company has been worked out">Compare with a GSTR-3B export</button></div></div>
-        <div class="as" id="as5"><span class="asn">6</span><div><b>Review</b><small>Open each company and settle the ledgers marked Check</small></div></div>
+        <div class="as" id="as3"><span class="asn">4</span><div><b>Work out</b><small>Reads each company, does the whole working, and checks it against Tally's own books by itself. <span id="as4sum"></span></small><button class="sm" id="auto_go" onclick="autoRunSelected()" disabled>Work out selected</button><button class="sm as4opt" id="auto_books_btn" onclick="autoBooksFirst()" disabled title="Available once a company has been worked out">See the check</button><button class="sm as4opt" id="auto_chk_btn" onclick="autoChkAllPick()" disabled title="Available once a company has been worked out">Compare with a GSTR-3B export</button></div></div>
+        <div class="as" id="as5"><span class="asn">5</span><div><b>Review</b><small>Open each company and settle the ledgers marked Check</small></div></div>
       </div>
       <details class="hint" style="margin:0 0 12px"><summary style="cursor:pointer;font-size:13px"><b>Help:</b> Tally settings, loading companies and ports</summary>
       <div class="grid-2" style="margin:10px 0 0">
@@ -1857,7 +1862,7 @@ tr.bucket-sum td { border-bottom: 0; }
       </div>
       <div id="auto_results"></div>
       <div class="anext">
-        <div><b>Before filing</b>Auto works out turnover from the vouchers. When the batch has finished, ITC Desk checks every company against Tally's own books by itself (step 5). Only when a company has reverse charge vouchers without their credit, or you want Tally's own turnover, click <b>Compare with a GSTR-3B export</b> and choose the GSTR-3B exports (Tally: GSTR-3B for the month in <b>Return View</b>; Alt+F5 for Detailed; Alt+E, Export, Excel). ITC Desk then uses Tally's turnover and reverse charge credit, and compares the credit with Table 4(A).</div>
+        <div><b>Before filing</b>Auto works out turnover from the vouchers. When the batch has finished, ITC Desk checks every company against Tally's own books by itself, while working out (step 4). Only when a company has reverse charge vouchers without their credit, or you want Tally's own turnover, click <b>Compare with a GSTR-3B export</b> and choose the GSTR-3B exports (Tally: GSTR-3B for the month in <b>Return View</b>; Alt+F5 for Detailed; Alt+E, Export, Excel). ITC Desk then uses Tally's turnover and reverse charge credit, and compares the credit with Table 4(A).</div>
         <div><b>Nothing is posted to Tally</b>Auto stops after the working. Open each company, settle the ledgers marked Check, and only then export, print or import the journal. Buckets you chose before are remembered, as in manual mode.</div>
       </div>
     </div>
@@ -2041,7 +2046,7 @@ tr.bucket-sum td { border-bottom: 0; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.37 · Last updated 18 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.38 · Last updated 18 Dec 2026</footer>
 <div id="toastBox" class="toast"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -8799,7 +8804,7 @@ function autoStepsRender() {
   autoPeriodSync();
   const R = AUTO.results || [];
   const pOk = autoPeriodOk();
-  const done = [pOk, AUTO.companies.length > 0, AUTO.companies.some(c => c.sel), R.some(r => r.state), R.length > 0 && R.filter(r => r.state).every(r => r.chk || (r.books && !r.books.error && !r.books.nBad && !(r.maths && !r.maths.ok))), false];
+  const done = [pOk, AUTO.companies.length > 0, AUTO.companies.some(c => c.sel), R.some(r => r.state), true, false]; // the old step 5 (second check) now runs by itself inside step 4
   const next = done.findIndex((d, i) => !d && !(i === 4 && !done[3]));
   [0, 1, 2, 3, 4, 5].forEach(k => { const el = $('as' + k); if (el) el.className = 'as' + (done[k] ? ' done' : '') + (next === k ? ' now' : ''); });
   if ($('as2m')) $('as2m').textContent = pOk ? AUTO.periodOk : 'the month in step 1';
@@ -10115,7 +10120,7 @@ async function autoRunOne(c) {
   }
   if (rc.held && rc.held.length) {
     const ht = rc.held.reduce((a, h) => a + h.tax, 0);
-    pr.notes.push(`${rc.held.length} reverse charge payment(s) without party details (tax ₹ ${fmt(ht)}) are counted. <b>Compare with a GSTR-3B export</b> (step 5) confirms them.`);
+    pr.notes.push(`${rc.held.length} reverse charge payment(s) without party details (tax ₹ ${fmt(ht)}) are counted. <b>Compare with a GSTR-3B export</b> (step 4) confirms them.`);
   }
   { const rn = autoRcmNamedRows(V, L, base);
     if (rn.rows.length) {
@@ -10127,7 +10132,7 @@ async function autoRunOne(c) {
   if (vchCheck && vchCheck.short.length) pr.notes.push(`<b>Not every voucher was received from Tally.</b> Tally counts ${vchCheck.expected} vouchers this month; ITC Desk received ${vchCheck.got}. Dates that differ: ${vchCheck.short.slice(0, 8).map(x => `${x.day} (${x.got} of ${x.expected})`).join(', ')}${vchCheck.short.length > 8 ? ` and ${vchCheck.short.length - 8} more` : ''}. Read the month again before relying on these figures.`);
   else if (vchCheck) pr.notes.push(`Every voucher Tally holds for the month was received: ${vchCheck.expected} vouchers, checked date by date against Tally's own count.`);
   const rcmRows = pr.rows.filter(r => r.rcm).length;
-  if (rcmV && !rcmRows) pr.notes.push(`<b>${rcmV} reverse charge voucher(s) found, but their input tax credit is not in the vouchers</b> (Tally works the tax out itself). Click <b>Compare with a GSTR-3B export</b> (step 5) and choose this company's GSTR-3B export: ITC Desk then adds the reverse charge credit from Table 4(A)(3).`);
+  if (rcmV && !rcmRows) pr.notes.push(`<b>${rcmV} reverse charge voucher(s) found, but their input tax credit is not in the vouchers</b> (Tally works the tax out itself). Click <b>Compare with a GSTR-3B export</b> (step 4) and choose this company's GSTR-3B export: ITC Desk then adds the reverse charge credit from Table 4(A)(3).`);
   const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const per = `1-${MONS[M.m]}-${String(M.y).slice(2)} to ${M.last}-${MONS[M.m]}-${String(M.y).slice(2)}`;
   const top = [[c.name.replace(/[",]/g, ' ')], ['GST Registration:', c.gstin || ''], ['GSTR-3B'], [per]];
@@ -10169,7 +10174,7 @@ async function autoRunOne(c) {
     // Tally's text could not be read as GSTR-3B: fall back on the sales vouchers
     autoLog('gstr-3b-text-unread', { sample: g3b.text.slice(0, 600) }); g3b = null;
     const sc = salesCsv();
-    notes.push(`<b>Turnover worked out from the sales vouchers</b>: Tally's GSTR-3B is not read automatically. To compare, use Compare with a GSTR-3B export (step 5).`);
+    notes.push(`<b>Turnover worked out from the sales vouchers</b>: Tally's GSTR-3B is not read automatically. To compare, use Compare with a GSTR-3B export (step 4).`);
     autoSalesNotes(sc.t).forEach(n => notes.push(n));
     window._autoInject = { rows: pr.rows, notes };
     await new Promise(res => { window._afterUpload = res; processUploadedFiles([new File([toCsv(sc.rows)], `Tally ${c.name} GSTR-3B.csv`, { type: 'text/csv' })]); });
