@@ -1091,6 +1091,35 @@ td code, .gstin, .vno { font-family: var(--mono); }
 }
 [data-theme="dark"] { --soft: #202227; --soft2: #2A2C31; --info-bg: #17223A; --gold-bg: #2C2612; }
 .brand-mark .name::before { content: none !important; display: none !important; }
+/* ===== Design pass: sentence case, one focal figure, quiet structure (no hover lift, no capital labels) ===== */
+.eyebrow { text-transform: none; letter-spacing: 0; font: 600 13.5px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--acc); }
+.topbar .sub { max-width: 86ch; }
+.brand-mark .ref { text-transform: none; letter-spacing: 0; font-size: 11.5px; font-weight: 500; }
+.kband .kl, .kband .kmain .kl { text-transform: none; letter-spacing: 0; font: 600 13px/1.3 "Segoe UI", system-ui, sans-serif; color: var(--mut); }
+.kband .kmain .kl { color: var(--acc); }
+.kband .kv { font-size: 22px; font-weight: 600; color: var(--ink); margin-top: 8px; }
+.kband .kmain .kv { font-size: 42px; font-weight: 700; letter-spacing: -0.01em; color: var(--acc); margin-top: 4px; }
+.kband .ks { font-size: 12px; color: var(--meta); margin-top: 4px; }
+.kband .kv.none { font-size: 0 !important; }
+.kband .kv.none::after { content: "Not worked out yet"; font: 400 13.5px/1.6 "Segoe UI", system-ui, sans-serif; color: var(--meta); }
+.kband .kmain .kv.none::after { font-size: 15px; }
+thead th, .tile .l, .hero-label, .fmode > span { text-transform: none !important; letter-spacing: 0 !important; }
+thead th { font-size: 12.5px; font-weight: 600; color: var(--mut); }
+.tile .l { font-size: 12.5px; font-weight: 600; }
+.fsay::after { letter-spacing: 0; font-size: 12.5px; font-weight: 600; }
+/* Steps: a real sequence, so a plain number; no leading zero */
+.as .asn::before { content: none; }
+.as .asn { color: var(--acc) !important; }
+.as.done .asn::before { content: "\2713\00a0\00a0"; }
+.uv-radio { background-color: var(--soft2); box-shadow: 0 0 0 1px var(--line); }
+.achip { border: 1px solid var(--line) !important; border-left: 1px solid var(--line) !important; border-radius: 10px !important; background: var(--card) !important; padding: 10px 14px !important; }
+.achip small { color: var(--meta); }
+/* Quiet structure: borders, no lift on hover */
+.as:hover, .tile:hover { box-shadow: none !important; border-color: var(--line) !important; }
+.as, .tile { box-shadow: none !important; }
+.as.now { box-shadow: 0 0 0 1.5px var(--acc) !important; }
+/* Finalise & seal only on the last step (Vouchers, Post in Tally); Reopen stays everywhere once sealed */
+body:not([data-tab="4"]):not(.sealed) #sealBtn { display: none; }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
 [data-theme="dark"] tbody tr:hover td { background: #22191C; }
@@ -1191,7 +1220,7 @@ tr.bucket-sum td { border-bottom: 0; }
     <div class="kband no-print" id="kband" aria-label="This month's figures">
       <div class="k kmain"><div class="kl">ITC reversal required</div><div class="kv none" id="k_rev">—</div><div class="ks" id="k_revs"></div></div>
       <div class="k"><div class="kl">ITC on inputs (T)</div><div class="kv none" id="k_t">—</div><div class="ks" id="k_ts"></div></div>
-      <div class="k"><div class="kl">Rule 37 · 180 days</div><div class="kv none" id="k_r37">—</div><div class="ks" id="k_r37s"></div></div>
+      <div class="k"><div class="kl">Rule 37, unpaid after 180 days</div><div class="kv none" id="k_r37">—</div><div class="ks" id="k_r37s"></div></div>
       <div class="k"><div class="kl">Net ITC</div><div class="kv none" id="k_net">—</div><div class="ks" id="k_nets"></div></div>
     </div>
   </div>
@@ -2337,6 +2366,7 @@ document.addEventListener('click', e => { const m = $('tabMore'); if (m && !m.co
 document.addEventListener('keydown', e => { if (e.key === 'Escape') tabMoreToggle(false); });
 function showTab(k) {
   tabMoreToggle(false);
+  document.body.dataset.tab = k; // Finalise & seal shows only on the last step (Vouchers, Post in Tally)
   [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => {
     if ($('p' + i)) $('p' + i).classList.toggle('hide', i !== k);
     if ($('t' + i)) { $('t' + i).classList.toggle('on', i === k); $('t' + i).setAttribute('aria-selected', i === k ? 'true' : 'false'); $('t' + i).tabIndex = i === k ? 0 : -1; }
@@ -3214,7 +3244,7 @@ function kpiRender() {
   if (eye) {
     const ps = $('meta_period'), fy = $('FY'), nm = (($('meta_name') || {}).value || '').trim();
     const pt = ps && ps.selectedIndex >= 0 ? ps.options[ps.selectedIndex].text : '', ft = fy && fy.selectedIndex >= 0 ? fy.options[fy.selectedIndex].text : '';
-    eye.textContent = ['Return period', pt, ft && !pt.includes(ft) ? ft : '', nm].filter(Boolean).join(' · ');
+    eye.textContent = [pt ? (/^(Full Year|Q\d)/.test(pt) ? pt : pt + ' return') : '', ft && !pt.includes(ft) ? ft : '', nm].filter(Boolean).join(', ');
   }
 }
 (function kpiWatch() {
@@ -9013,7 +9043,7 @@ function flowRender() {
     nb.onclick = () => { if (x.id === 'post' && x.tab === tab) { exportTallyXMLVoucher(); flowRender(); return; } if (x.tab === tab && (x.id === 'review' || x.id === 'single' || x.id === 'cg')) {  FLOW.seen[x.id] = true; flowRender(); flowNext(); } else flowGo(nowI); };
     $('fsay').innerHTML = x.say;
   }
-  $('fsay').dataset.step = nowI === -1 ? 'ALL STEPS DONE' : `STEP ${nowI + 1} OF ${st.length}`;
+  $('fsay').dataset.step = nowI === -1 ? 'All steps done' : `Step ${nowI + 1} of ${st.length}`;
 }
 function flowGo(i) {
   const x = flowSteps()[i]; if (!x) return;
