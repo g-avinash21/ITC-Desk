@@ -43,7 +43,7 @@ async def main():
             ks = []
             for c in [dict(T='1000', T1='2000', E='10', F='100'), dict(T='1000', E='200', F='100'), dict(T='1000', E='0', F='0'), dict(T='1000', E='10', F='100')]:
                 ks.append(await pg.evaluate("""async (c) => { clr1(); Object.entries(c).forEach(([k, v]) => $(k).value = v); calcAll(); kpiRender(); return [$('k_rev').textContent, $('k_net').textContent]; }""", c))
-            ok['kpi'] = all(k[1] == '—' for k in ks[:3]) and ks[3][1].startswith('₹') and ks[3][0].startswith('₹')
+            ok['kpi'] = all(k[1] == '-' for k in ks[:3]) and ks[3][1].startswith('₹') and ks[3][0].startswith('₹')
             # 4. paise: 2 paise over 4 equal lines, and a many-line bill, from a file and from Tally vouchers
             r4 = await pg.evaluate("""() => {
               const a = allocTaxByRate([1, 2, 3, 4].map(i => ({ led: 'Purchase @ 18% ' + i, amt: 100 })), [{ h: 'i', amt: 0.02, name: 'IGST @ 18%' }]);

@@ -54,7 +54,7 @@ async def main():
               narrCar: EV_NARR.find(x => x[0].test('car repair at showroom'))?.[1] || '' })""")
             ok('9(5)' in notes['ride'], n + ': no warning for RCM on a ride')
             ok('not</b> under reverse charge' in notes['courier'], n + ': no warning for RCM on courier')
-            ok('9(5)' not in notes['porter'], n + ': Porter wrongly warned as a ride')
+            ok('a ride booked' not in notes['porter'] and '09/2026-CT(R)' in notes['porter'], n + ': Porter under RCM should say the app pays, not be called a ride')
             ok('entry 1' in notes['gta'] and 'entry 18' in notes['gta'], n + ': missing-RCM note for freight')
             ok('entry 2' in notes['adv'], n + ': missing-RCM note for advocate')
             ok(notes['sec'] == '' and notes['done'] == '' and notes['stat'] == '', n + ': missing-RCM note where it does not belong %r' % notes)
