@@ -1,7 +1,7 @@
 # The Tally link's /push filter, without PowerShell: the patterns are read from the link script inside both editions
 # (ITC_LINK_BAT, ITC_LAUNCHER_BAT) and from ITC Desk.bat, and PushWhy is mirrored here step by step. It must let
 # through only Import Data of new Journal vouchers, and refuse masters, Alter, Delete, Cancel, other voucher types,
-# Export, TDL and anything outside a message. The link's read-only filter for /tally is checked to be unchanged.
+# Export, TDL and anything outside a message. The read-only filter for /tally and the key are checked too.
 import os, re, json
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 def scripts():
@@ -77,9 +77,17 @@ def main():
     for k, t in S.items():
         P = pats(t)
         need = {'PushNeed', 'PushForbid', 'PushMsg', 'PushOne', 'PushVch', 'PushJournalCreate', 'PushAction', 'PushVtName'}
-        good = set(P) == need and "if ($route -eq '/push' -and $method -eq 'POST')" in t and '$why = PushWhy $xml' in t and 'version = 2; push = $true' in t
-        # /tally stays read-only, unchanged
-        good &= "if ($xml -notmatch '<TALLYREQUEST>\\s*Export' -or $xml -match '<TALLYREQUEST>\\s*Import' -or $xml -match 'ACTION\\s*=\\s*\"(Create|Alter|Delete|Cancel)\"')" in t
+        good = set(P) == need and "if ($route -eq '/push' -and $method -eq 'POST')" in t and '$why = PushWhy $xml' in t and 'version = 3; push = $true' in t
+        # /tally: one plain Export request, nothing else
+        R = {m.group(1): m.group(2).replace("''", "'") for m in re.finditer(r"^\$(Read\w+) = '(.*)'$", t, re.M)}
+        rd = lambda x: bool(re.search(R['ReadNeed'], x)) and len(re.findall(R['ReadAnyRequest'], x)) == 1 and len(list(re.finditer(R['ReadExport'], x))) == 1 and not re.search(R['ReadForbid'], x)
+        good &= 'if (-not (ReadOk $xml))' in t
+        E = lambda r='<TALLYREQUEST>Export</TALLYREQUEST>', b='': f'<ENVELOPE><HEADER><VERSION>1</VERSION>{r}<TYPE>Collection</TYPE></HEADER><BODY>{b}</BODY></ENVELOPE>'
+        for name, x, allow in [('read', E(b='<TDL><TDLMESSAGE><COLLECTION NAME="X" ISMODIFY="No"></COLLECTION></TDLMESSAGE></TDL>'), True), ('import', E('<TALLYREQUEST>Import Data</TALLYREQUEST>'), False), ('decoy comment', E('<TALLYREQUEST >Import</TALLYREQUEST ><!--<TALLYREQUEST>Export</TALLYREQUEST>-->'), False),
+                               ('two requests', E('<TALLYREQUEST>Export</TALLYREQUEST><TALLYREQUEST >Import</TALLYREQUEST >'), False), ('single-quoted action', E(b="<VOUCHER ACTION='Delete'/>"), False), ('message', E(b='<TALLYMESSAGE/>'), False), ('execute', E('<TALLYREQUEST>Execute</TALLYREQUEST>'), False)]:
+            if rd(x) != allow: print('FAIL', k, '/tally', name); good = False
+        # the key: everything but /ping needs it, or the published page
+        good &= "if ($route -ne '/ping' -and -not $trusted)" in t and "$origin -ne 'null'" in t and 'RandomNumberGenerator' in t
         for name, x, allow in CASES:
             r = why(P, x)
             if (r == '') != allow: print('FAIL', k, name, repr(r)); good = False
