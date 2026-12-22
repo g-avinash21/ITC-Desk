@@ -28,7 +28,7 @@ $script:viaLink = $false
 function Ask([int]$port, [string]$xml, [int]$ms) {
   # Same way as the ITC Desk link: straight to Tally on this PC, never through the Windows proxy. If Tally cannot be
   # reached directly, the requests go through the ITC Desk link (port 9800), the way ITC Desk itself reads Tally.
-  $url = 'http://127.0.0.1:' + $port + '/'; if ($script:viaLink) { $url = 'http://127.0.0.1:9800/tally?port=' + $port }
+  $url = 'http://127.0.0.1:' + $port + '/'; if ($script:viaLink) { $url = 'http://127.0.0.1:9800/tally?port=' + $port; try { $url += '&k=' + [regex]::Match([IO.File]::ReadAllText((Join-Path $env:LOCALAPPDATA 'ITC Desk\ITC Desk key.js')), '[0-9a-f]{32}').Value } catch { } }
   $req = [System.Net.HttpWebRequest]::Create($url); $req.Proxy = $null
   $req.Method = 'POST'; $req.ContentType = 'text/xml;charset=utf-8'; $req.Timeout = $ms; $req.ReadWriteTimeout = $ms
   $body = [Text.Encoding]::UTF8.GetBytes($xml); $req.ContentLength = $body.Length

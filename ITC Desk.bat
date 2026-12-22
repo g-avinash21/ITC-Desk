@@ -49,9 +49,10 @@ set "BATFILE=%~f0"
 rem The link script lives in the install folder; Windows starts it from there, hidden, with no window at all
 set "LINKPS=%INST%\ITC Desk link.ps1"
 set "LINKLOG=%TEMP%\ITC Desk link.log"
+rem A link that is waiting for Tally's answer (it leaves a "busy" file) is working, not stuck: it is left alone.
 rem Ask the link itself (/ping). A link that holds the port but does not answer (stuck, or an older copy started
 rem with Windows) is stopped and started fresh. Another program on port 9800 is named, not stopped.
-powershell -NoProfile -Command "try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 'http://127.0.0.1:9800/ping'; if ($r.Content -match 'ITC Tally link' -and $r.Content -match 'push\W+true') { exit 0 }; if ($r.Content -match 'ITC Tally link') { try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 'http://127.0.0.1:9800/quit' | Out-Null } catch { }; Start-Sleep -Milliseconds 800; exit 2 } } catch { }; $h = @(Get-NetTCPConnection -LocalPort 9800 -State Listen -ErrorAction SilentlyContinue); if (-not $h.Count) { exit 1 }; foreach ($c in $h) { $p = Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue; if ($p -and $p.ProcessName -match '^(powershell|pwsh)$') { Stop-Process -Id $p.Id -Force } else { Write-Host ('  Port 9800 is used by another program: ' + $p.ProcessName); exit 3 } }; Start-Sleep -Milliseconds 800; exit 2"
+powershell -NoProfile -Command "try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 'http://127.0.0.1:9800/ping'; $m = [regex]::Match($r.Content, 'version\W+(\d+)'); if ($r.Content -match 'ITC Tally link' -and $m.Success -and [int]$m.Groups[1].Value -ge 3) { exit 0 }; if ($r.Content -match 'ITC Tally link') { try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 'http://127.0.0.1:9800/quit' | Out-Null } catch { }; Start-Sleep -Milliseconds 800; exit 2 } } catch { }; $h = @(Get-NetTCPConnection -LocalPort 9800 -State Listen -ErrorAction SilentlyContinue); if (-not $h.Count) { exit 1 }; $b = Join-Path $env:INST 'ITC Desk busy.txt'; if ((Test-Path -LiteralPath $b) -and (Get-Item -LiteralPath $b).LastWriteTime -gt (Get-Date).AddMinutes(-6)) { exit 0 }; foreach ($c in $h) { $p = Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue; if ($p -and $p.ProcessName -match '^(powershell|pwsh)$') { Stop-Process -Id $p.Id -Force } else { Write-Host ('  Port 9800 is used by another program: ' + $p.ProcessName); exit 3 } }; Start-Sleep -Milliseconds 800; exit 2"
 if errorlevel 3 goto portbusy
 if not errorlevel 1 goto linkok
 if errorlevel 2 echo  An older Tally link (not answering, or an earlier version) was stopped.
@@ -112,6 +113,21 @@ $ErrorActionPreference = 'Stop'
 $Port = 9800
 # Pages allowed to use the link: ITC Desk opened from a file, or its published page
 $Allowed = @('null', 'https://g-avinash21.github.io')
+# The secret key of this computer. Only two pages may read or write Tally: ITC Desk's published page (a browser always
+# names it truthfully) and ITC Desk opened from its own folder, which reads the key from the file beside it. Any other
+# website, or a frame hidden in one, cannot read that file, so the link answers it with nothing but "running".
+$Dir = Join-Path $env:LOCALAPPDATA 'ITC Desk'
+if (-not (Test-Path -LiteralPath $Dir)) { New-Item -ItemType Directory -Path $Dir -Force | Out-Null }
+$KeyFile = Join-Path $Dir 'ITC Desk key.js'; $BusyFile = Join-Path $Dir 'ITC Desk busy.txt'
+$Key = ''
+try { $Key = [regex]::Match([IO.File]::ReadAllText($KeyFile), '[0-9a-f]{32}').Value } catch { }
+if (-not $Key) {
+  $kb = New-Object byte[] 16; $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($kb)
+  $Key = -join ($kb | ForEach-Object { $_.ToString('x2') })
+  [IO.File]::WriteAllText($KeyFile, "window.ITC_LINK_KEY = '$Key';")
+}
+function Busy([bool]$on) { try { if ($on) { [IO.File]::WriteAllText($BusyFile, 'busy') } else { [IO.File]::Delete($BusyFile) } } catch { } }
+Busy $false
 $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, $Port)
 try { $listener.Start() } catch { Write-Host " Port $Port is in use: the Tally link may already be running."; return }
 Write-Host " Running on http://127.0.0.1:$Port  (only this computer can reach it)"
@@ -140,6 +156,13 @@ $PushJournalCreate = '(?i)^<VOUCHER\b(?=[^>]*\bVCHTYPE\s*=\s*"Journal")(?=[^>]*\
 $PushAction = '(?i)\bACTION\s*=\s*"([^"]*)"'
 $PushVtName = '(?i)<VOUCHERTYPENAME>\s*([^<]*?)\s*</VOUCHERTYPENAME>'
 # PUSH-FILTER-END
+# READ-FILTER-START: what /tally lets through: one plain Export request, nothing that writes or runs anything
+$ReadNeed = '(?i)^\s*(<\?xml[^>]*\?>\s*)?<ENVELOPE>'
+$ReadAnyRequest = '(?i)<\s*TALLYREQUEST'
+$ReadExport = '(?i)<TALLYREQUEST>\s*Export(\s+Data)?\s*</TALLYREQUEST>'
+$ReadForbid = '(?i)<!|<\s*(TALLYMESSAGE|IMPORTDATA|REQUESTDATA|FUNCTION|ACTIONS?)\b|\bACTION\s*=|<TYPE>\s*(Action|Function|TDLAction)'
+# READ-FILTER-END
+function ReadOk([string]$x) { return ($x -match $ReadNeed) -and ([regex]::Matches($x, $ReadAnyRequest).Count -eq 1) -and ([regex]::Matches($x, $ReadExport).Count -eq 1) -and ($x -notmatch $ReadForbid) }
 function PushWhy([string]$x) {
   foreach ($n in $PushNeed) { if ($x -notmatch $n) { return 'not an import of vouchers' } }
   if ($x -match $PushForbid) { return 'only Journal vouchers may be written: no masters and no other requests' }
@@ -187,9 +210,13 @@ while ($true) {
     $q = @{}
     if ($path.Contains('?')) { foreach ($kv in $path.Split('?')[1].Split('&')) { $p = $kv.Split('='); if ($p.Length -eq 2) { $q[$p[0]] = [Uri]::UnescapeDataString($p[1]) } } }
     $route = $path.Split('?')[0]
+    # The key, or the published page: without either, only /ping answers
+    $keyOk = ($q['k'] -and ($q['k'] -ceq $Key)); $trusted = $keyOk -or ($origin -and $origin -ne 'null')
+    $wait = 0; if ($q['t'] -match '^\d{1,7}$') { $wait = [int]$q['t'] }
+    if ($route -ne '/ping' -and -not $trusted) { Send $s 403 $ao (Json @{ error = 'Open ITC Desk from its Desktop icon: this page has no key for the Tally link.'; key = $false }) 'application/json'; Write-Host " Refused $route without the key"; continue }
 
     if ($route -eq '/quit') { Send $s 200 $ao (Json @{ ok = $true; stopped = $true }) 'application/json'; $client.Close(); $listener.Stop(); return }
-    if ($route -eq '/ping') { Send $s 200 $ao (Json @{ ok = $true; name = 'ITC Tally link'; version = 2; push = $true }) 'application/json'; continue }
+    if ($route -eq '/ping') { Send $s 200 $ao (Json @{ ok = $true; name = 'ITC Tally link'; version = 3; push = $true; key = [bool]$trusted }) 'application/json'; continue }
 
     if ($route -eq '/scan') {
       $from = 9000; $to = 9010
@@ -224,7 +251,7 @@ while ($true) {
       $nv = [regex]::Matches($xml, $PushVch).Count
       try {
         $r = [System.Net.HttpWebRequest]::Create("http://127.0.0.1:$tp/"); $r.Proxy = $null
-        $r.Method = 'POST'; $r.ContentType = 'text/xml;charset=utf-8'; $r.Timeout = 120000; $r.ReadWriteTimeout = 120000
+        $r.Method = 'POST'; $r.ContentType = 'text/xml;charset=utf-8'; $r.Timeout = 120000; $r.ReadWriteTimeout = 120000; Busy $true
         $rs = $r.GetRequestStream(); $rs.Write($bodyBytes, 0, $bodyBytes.Length); $rs.Close()
         $resp = $r.GetResponse(); $out = New-Object IO.MemoryStream; $resp.GetResponseStream().CopyTo($out); $resp.Close()
         Send $s 200 $ao $out.ToArray() 'application/octet-stream'
@@ -240,12 +267,12 @@ while ($true) {
       $tp = 9000; if ($q['port']) { $tp = [int]$q['port'] }
       $xml = [Text.Encoding]::UTF8.GetString($bodyBytes)
       # Read-only: only Export requests; nothing that imports, creates, alters or deletes
-      if ($xml -notmatch '<TALLYREQUEST>\s*Export' -or $xml -match '<TALLYREQUEST>\s*Import' -or $xml -match 'ACTION\s*=\s*"(Create|Alter|Delete|Cancel)"') {
+      if (-not (ReadOk $xml)) {
         Send $s 403 $ao (Json @{ error = 'Refused: ITC Tally link only reads from Tally.' }) 'application/json'; Write-Host ' Refused a request that was not read-only'; continue
       }
       try {
         $r = [System.Net.HttpWebRequest]::Create("http://127.0.0.1:$tp/"); $r.Proxy = $null
-        $r.Method = 'POST'; $r.ContentType = 'text/xml;charset=utf-8'; $r.Timeout = 300000; $r.ReadWriteTimeout = 300000
+        $r.Method = 'POST'; $r.ContentType = 'text/xml;charset=utf-8'; $tm = 300000; if ($wait -ge 1000 -and $wait -lt $tm) { $tm = $wait }; $r.Timeout = $tm; $r.ReadWriteTimeout = $tm; Busy $true
         $rs = $r.GetRequestStream(); $rs.Write($bodyBytes, 0, $bodyBytes.Length); $rs.Close()
         $resp = $r.GetResponse(); $out = New-Object IO.MemoryStream; $resp.GetResponseStream().CopyTo($out); $resp.Close()
         Send $s 200 $ao $out.ToArray() 'application/octet-stream'
@@ -258,7 +285,7 @@ while ($true) {
     Send $s 404 $ao (Json @{ error = 'Not found' }) 'application/json'
   } catch {
     Write-Host " Error: $($_.Exception.Message)"
-  } finally { $client.Close() }
+  } finally { Busy $false; $client.Close() }
 }
 <# Desktop icon of ITC Desk (ico, base64), written once by the install step
 ICO-START
