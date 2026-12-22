@@ -90,10 +90,10 @@ async def main():
         ok &= chk("the link's /push filter accepts what the page sends", all(LF.why(P, x) == '' for x in a['pushes']))
         ok &= chk('tag in the narration', '[ITC Desk] Voucher 1 Rule 42, Sep 2026, ' + GSTIN in a['pushes'][0] and 'Section 17(5), Sep 2026' in a['pushes'][1])
         ok &= chk('CREATED read, recorded in the working', '2 of 2 created' in a['result'] and len(a['pushedRec']) == 2 and all('Pushed to Tally on' in h for h in a['hdr']))
-        ok &= chk('Download Tally XML still holds every voucher, with no tag', a['xml'].count('<VOUCHER ') == 2 and '[ITC Desk]' not in a['xml'])
+        ok &= chk('Download Tally XML holds every voucher, each with its tag, so a later push skips it', a['xml'].count('<VOUCHER ') == 2 and a['xml'].count('[ITC Desk] Voucher') == 2)
         # the voucher body pushed is the one Download writes, with the tag added to the narration
         body = lambda x: re.sub(r'\s*\[ITC Desk\][^<]*', '', re.search(r'<VOUCHER\b.*?</VOUCHER>', x, re.S).group(0))
-        ok &= chk('pushed voucher = downloaded voucher + tag', body(a['pushes'][0]) == re.search(r'<VOUCHER\b.*?</VOUCHER>', a['xml'], re.S).group(0))
+        ok &= chk('pushed voucher = downloaded voucher + tag', body(a['pushes'][0]) == body(a['xml']))
         g = await run(p, {'tick': ['r42'], 'gstin': '27AAACR5055K1Z5'})
         ok &= chk('GSTIN mismatch refused, nothing read or sent', 'modal' in g and not g['modal'] and 'not the GSTIN of any Tally company' in g['note'] and not g['pushes'] and g['reads'] == 0)
         m = await run(p, {'tick': ['r42', 'blk'], 'ledgers': [x for x in LEDGERS if x != 'CGST @ 9%']})
