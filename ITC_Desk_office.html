@@ -2281,7 +2281,7 @@ tr.bucket-sum td { border-bottom: 0; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.47 · Last updated 23 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.48 · Last updated 23 Dec 2026</footer>
 <div id="toastBox" class="toast" role="status" aria-live="polite"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -2581,8 +2581,22 @@ const PAX_WORDS = /\b(taxi|cabs?|rides?|auto|travel\w*|conveyance|passengers?)\b
 // Buying or keeping up a car or two-wheeler stays blocked even if it delivers goods: a two-wheeler is a vehicle for persons (section 17(5)(a), (ab))
 const VEH_UPKEEP = /\b(purchased?|repairs?|maintenance|servicing|insurance|spares?|spare\s+parts|tyres?|tires?|battery|emi)\b/;
 const PERS_VEH = /\b(two[\s-]?wheelers?|bikes?|scooters?|motor\s*cycles?|motorbikes?|cars?(?!go))\b/;
+// Ledger names as they are really typed in books: "Exampted", "EXEMT", "Exemted", "Purchas @ 5.5%", "Fright Charges",
+// "G S T Input". Only the reading of the name changes; the name shown and posted is always Tally's own.
+function lnm(n) {
+  return String(n || '')
+    .replace(/\b(ut[\s.]*|[cis][\s.]+)?g[\s.]+s[\s.]+t\b/gi, (m, a) => (a ? a.replace(/[\s.]/g, '') : '') + 'GST')
+    .replace(/\bex[ae]m+p?te?d?\b|\bexmpte?d?\b|\bexept?m?e?p?ted\b/gi, m => /d$/i.test(m) ? 'exempted' : 'exempt')
+    .replace(/\b(purchas|purchse|purcahse|purchaes|purhcase|purchace|purchasse)\b/gi, 'Purchase')
+    .replace(/\b(fright|frieght|freigth|freght|frght|fraight)\b/gi, 'Freight');
+}
+// GST rate in a goods or expense ledger's name: "GST PUR @28+CESS(139.15/100)" is 28, never the cess
+function nmRate(n) {
+  const s = lnm(n).replace(/\+?\s*\bcess\b.*$/i, ''), m = s.match(/(\d+(?:\.\d+)?)\s*%/) || s.match(/@\s*(\d+(?:\.\d+)?)(?![\d.])/);
+  return m ? +m[1] : null;
+}
 function transportKind(name) {
-  const k = String(name || '').toLowerCase();
+  const k = lnm(name).toLowerCase();
   if (RAPIDO.test(k)) return /\b(parcels?|goods|delivery|courier)\b/.test(k) ? 'goods' : PAX_WORDS.test(k) ? 'pax' : 'rapido';
   if (GOODS_SVC.test(k) && !/\b(staff|employees?|workers?|labou?r|passengers?)\b/.test(k) && !(PERS_VEH.test(k) && VEH_UPKEEP.test(k))) return 'goods';
   return null;
@@ -2627,12 +2641,13 @@ const ASK_BLOCKED = [
 ];
 function askBlocked(name) { const k = String(name || '').toLowerCase(), h = ASK_BLOCKED.find(x => x[0].test(k) && x[1](k)); return h ? h[2] : ''; }
 function autoClassifyLedger(ledgerName) {
-  const key = String(ledgerName || '').trim().toLowerCase();
+  const key = lnm(ledgerName).trim().toLowerCase();
 
   // Classify strictly on the Expense / Purchase Ledger name (never on Party/Supplier name to avoid "Private Ltd" or "Enterprises" false positives)
   // Word-boundary aware matching:
   // 1. T2: Exclusively Exempt Supplies
-  if (/\b(exempt|nil[\s-]?rated|fresh\s+fruits?|agri\s+inputs?|exempt\s+packing|exempt\s+raw|unbranded\s+food)\b/.test(key)) {
+  if (NOT_ITC_LED(key)) return 'C2'; // "TDS on Swiggy" is income tax deducted, not food
+  if (/\b(exempt(?:ed)?|nil[\s-]?rated|fresh\s+fruits?|agri\s+inputs?|exempt\s+packing|exempt\s+raw|unbranded\s+food)\b/.test(key)) {
     return 'T2';
   }
   // Personal use and drawings are non-business (T1), checked before the blocked list so they are not shown as T3
@@ -3226,8 +3241,8 @@ const memKeyOf = ledgerKey => clientId() + '|' + ledgerKey;
 /* ---------- BUCKET JUDGEMENT: decide each ledger with the whole month in view ---------- */
 const STD_RATES = [0.1, 0.25, 1, 1.5, 3, 5, 6, 7.5, 12, 18, 28, 40];
 function ledgerRate(name, rows) {
-  const m = String(name).match(/(\d+(?:\.\d+)?)\s*%/);
-  if (m) return parseFloat(m[1]);
+  const m = nmRate(name);
+  if (m != null) return m;
   let tx = 0, tv = 0;
   rows.forEach(r => { if (r.taxable > 0) { tx += (r.igst || 0) + (r.cgst || 0) + (r.sgst || 0); tv += r.taxable; } });
   if (!tv) return null;
@@ -3266,7 +3281,7 @@ function judgeBuckets0() {
   const mixedNote = ef !== null && ef > 0.01 ? ` Exempt sales are ${(ef * 100).toFixed(1)}% of turnover ${/^Full Year/.test(($('meta_period') || {}).value || '') ? 'for the year' : 'this month'}: if any of these goods are also sold without GST (for example loose instead of packed), move that part to T2.` : '';
 
   Object.keys(groups).forEach(k => {
-    const rs = groups[k], name = rs[0].ledger;
+    const rs = groups[k], name = lnm(rs[0].ledger);
     const remembered = memLookup(k);
     if (remembered && rs.every(r => (r.how || 'auto') === 'auto')) rs.forEach(r => { r.bucket = remembered; r.how = 'memory'; });
     const auto = rs.every(r => (r.how || 'auto') === 'auto');
@@ -4296,7 +4311,7 @@ function rcmFreightNote(o) {
 }
 // A service on the reverse charge list, booked with no GST at all: the tax may be due from the business itself
 function rcmMissingNote(o) {
-  const n = String(o.name || '');
+  const n = lnm(o.name);
   if (o.rcm || /\b(rcm|reverse\s*charge)\b/i.test(n)) return '';
   const say = (what, law) => `<div class="dnwhy"><span class="pill T3" style="margin-right:6px">Check</span><b>Reverse charge may be due.</b> ${what} If it applies, the business pays the tax itself in GSTR-3B 3.1(d) and takes the same amount as credit (${law}). Book it in Tally as a reverse charge purchase.</div>`;
   if (/\b(advocates?|legal|lawyers?|law\s+firm)\b/i.test(n)) return say('Legal fees of an advocate or a firm of advocates are under reverse charge when paid by a business entity.', 'section 9(3); Notification 13/2017-CT(R), entry 2; a business with turnover up to the registration limit in the earlier year is exempt, Notification 12/2017-CT(R), entry 45');
@@ -5674,8 +5689,8 @@ function parseTallySheetRows(rows, fileName) {
 
   // Tax columns carry a rate ("CGST 2.5%", "IGST@ 5%"): the total GST rate it belongs to
   const taxRateOf = (k, head) => { const m = String(rows[hdrIdx][k]).match(/(\d+(?:\.\d+)?)\s*%/); return m ? parseFloat(m[1]) * (head === 'igst' ? 1 : 2) : null; };
-  const ledRate = n => { const m = String(n).match(/(\d+(?:\.\d+)?)\s*%/); return m ? parseFloat(m[1]) : null; };
-  const isExemptLedger = n => /exempt|nil[\s-]?rated|non[\s-]?gst|without gst|tax[\s-]?free|\bfree\b/i.test(n);
+  const ledRate = nmRate;
+  const isExemptLedger = n => /exempt|nil[\s-]?rated|non[\s-]?gst|without gst|tax[\s-]?free|\bfree\b/i.test(lnm(n));
   let added = 0, noTax = 0;
   const startLen = importedRows.length;
   const validBuckets = ['T1', 'T2', 'T3', 'T4', 'C2', 'Tc'];
@@ -5934,7 +5949,7 @@ function parseGSTJson(rawText, fileName) {
 // ledger ("CGST @ 2.5%", "IGST 18%") goes to the line at that combined rate, split by value between lines at the same
 // rate; an exempt, nil-rated or non-GST line gets none; tax that matches no line is shared by value × rate, else by value.
 function allocTaxByRate(lines, taxL) {
-  const rateOf = n => { n = String(n || ''); if (/ex[ae]?m?pte?d?|exempt|nil[\s-]*rated|non[\s-]*gst|without\s*(gst|tax)|tax[\s-]*free|\bnil\b|(?<![\d.])0(?:\.0+)?\s*%/i.test(n)) return 0; const m = n.match(/(\d+(?:\.\d+)?)\s*%/); return m ? +m[1] : null; };
+  const rateOf = n => { n = lnm(n); if (/ex[ae]?m?pte?d?|exempt|nil[\s-]*rated|non[\s-]*gst|without\s*(gst|tax)|tax[\s-]*free|\bnil\b|(?<![\d.])0(?:\.0+)?\s*%/i.test(n)) return 0; return nmRate(n); };
   const rts = lines.map(l => rateOf(l.led)), P = { i: lines.map(() => 0), c: lines.map(() => 0), s: lines.map(() => 0) }, pool = { i: 0, c: 0, s: 0 };
   // Paise shared by running total, so the shares add up to the tax and none goes below zero
   const spread = (h, p, ks, w) => { const W = ks.reduce((a, k) => a + w(k), 0); let cum = 0, prev = 0; ks.forEach((k, n) => { cum += W ? w(k) : 1; const to = n === ks.length - 1 ? p : Math.round(p * cum / (W || ks.length)); P[h][k] += to - prev; prev = to; }); };
@@ -5961,8 +5976,13 @@ function parseTallyXML(xmlText, fileName) {
       const vType = vtParent[vName] || vName;
       // A debit note (purchase return, or a supplier's credit note entered as a debit note) reduces the credit
       if (NOT_BILL.test(vType)) return;
-      const isDN = /debit\s*note|purchase\s*return/.test(vType);
-      if (vType && !isDN && !vType.includes('purchase') && !vType.includes('journal') && !vType.includes('payment')) return;
+      // The ledger decides: a supplier's bill entered as a Credit Note (its purchase ledger debited) is a purchase
+      const vl = Array.from(v.getElementsByTagName('LEDGERNAME')).map(x => ({ n: lnm(x.textContent), a: cleanNum((Array.from(x.parentElement.children).find(y => y.tagName === 'AMOUNT') || {}).textContent || 0) }));
+      const onPur = s => vl.some(l => /\b(purchases?|pur)\b/i.test(l.n) && l.a * s > 0), onSal = vl.some(l => /\bsales?\b/i.test(l.n));
+      const cnPur = /credit\s*note/.test(vType) && onPur(-1) && !onSal;
+      const isDN = (/debit\s*note|purchase\s*return/.test(vType) && !(onPur(-1) && !onPur(1))) || (/credit\s*note/.test(vType) && onPur(1) && !onPur(-1) && !onSal);
+      if (/debit\s*note/.test(vType) && onSal && !onPur(1) && !onPur(-1)) return; // on the sales side: output tax
+      if (vType && !isDN && !cnPur && !/debit\s*note/.test(vType) && !vType.includes('purchase') && !vType.includes('journal') && !vType.includes('payment')) return;
       if (/yes/i.test(v.getElementsByTagName('ISCANCELLED')[0]?.textContent || '') || /yes/i.test(v.getElementsByTagName('ISOPTIONAL')[0]?.textContent || '')) return;
       const adj = v.getElementsByTagName('TAXADJUSTMENT')[0]?.textContent || '';
       if (/reversal of input tax/i.test(adj)) return;
@@ -5979,8 +5999,9 @@ function parseTallyXML(xmlText, fileName) {
         const signed = cleanNum(en.getElementsByTagName('AMOUNT')[0]?.textContent || 0), amt = Math.abs(signed);
         // input tax and the purchase are debits (negative in Tally's XML); on a debit note they are credits
         if (!lName || !amt || (isDN ? signed < 0 : signed > 0)) return;
-        const low = lName.toLowerCase();
-        const isLed = /\b(purchases?|sales|expenses?)\b/.test(low); // "IGST Purchase @ 18%" is a purchase ledger, not a tax ledger
+        const low = lnm(lName).toLowerCase();
+        if (NOT_ITC_LED(low) || /state\s*cess/.test(low)) return; // TDS, TCS or a State cess: not input tax credit
+        const isLed = /\b(purchases?|pur|sales|expenses?)\b/.test(low); // "IGST Purchase @ 18%" is a purchase ledger, not a tax ledger
         const tax = !isLed && !/output|payable|liabilit/.test(low);
         if (tax && GST_CESS.test(low)) { cessT += amt; return; }
         if (!tax && !isLed && /gst|integrated\s*tax|central\s*tax|state\s*(\/\s*ut\s*)?tax|\but\s*tax/.test(low)) return; // output tax: neither credit nor a purchase
@@ -5989,6 +6010,7 @@ function parseTallyXML(xmlText, fileName) {
         else if (tax && /sgst|utgst|state\s*(\/\s*ut\s*)?tax|\but\s*tax/.test(low)) taxL.push({ h: 's', amt, name: lName });
         else if (lName !== party && !NOT_SUPPLY_LINE.test(low)) expL.push({ led: lName, amt });
       });
+      if (!vType.includes('journal') && taxL.length && expL.every(l => GST_DUES.test(l.led) || GST_MOVE(lnm(l.led)) || BANK_LED(l.led)) && (vType.includes('payment') || expL.length)) return; // set-off or payment of GST
       if (vType.includes('payment') && (!expL.length || expL.every(l => GST_DUES.test(l.led)) || taxL.reduce((a, t) => a + t.amt, 0) > 0.45 * expL.reduce((a, l) => a + l.amt, 0))) return; // paying GST itself, not a purchase
       if (taxL.length) {
         const sg = isDN ? -1 : 1, lines = expL.length ? expL : [{ led: party, amt: 0 }], sh = allocTaxByRate(lines, taxL);
@@ -9059,9 +9081,15 @@ const xmlEsc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
 function tReqCollection(id, company, tdl, sv) {
   return `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>${id}</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${company ? `<SVCURRENTCOMPANY>${xmlEsc(company)}</SVCURRENTCOMPANY>` : ''}${sv || ''}</STATICVARIABLES><TDL><TDLMESSAGE>${tdl}</TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
 }
-function tReqReport(id, company, from, to, fmtName) {
-  return `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Data</TYPE><ID>${xmlEsc(id)}</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:${fmtName || 'XML'}</SVEXPORTFORMAT><SVCURRENTCOMPANY>${xmlEsc(company)}</SVCURRENTCOMPANY><SVFROMDATE>${from}</SVFROMDATE><SVTODATE>${to}</SVTODATE></STATICVARIABLES></DESC></BODY></ENVELOPE>`;
+function tReqReport(id, company, from, to, fmtName, extra) {
+  return `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Data</TYPE><ID>${xmlEsc(id)}</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:${fmtName || 'XML'}</SVEXPORTFORMAT><SVCURRENTCOMPANY>${xmlEsc(company)}</SVCURRENTCOMPANY>${svPeriod(from, to)}${extra || ''}</STATICVARIABLES></DESC></BODY></ENVELOPE>`;
 }
+// TallyPrime follows a period only when the date is sent typed: <SVFROMDATE TYPE="Date">1-Apr-2025</SVFROMDATE>. A plain
+// 20250401 is ignored by GSTR-3B (it answers for another month, with no error) and by lists of vouchers, ledgers and bills
+// (they answer for the period on Tally's own screen). Both dates are always sent: with one only, Tally keeps the other
+// from its last read. Dates here are YYYYMMDD.
+const svDay = d => { const s = String(d); return `${+s.slice(6, 8)}-${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+s.slice(4, 6) - 1]}-${s.slice(0, 4)}`; };
+const svPeriod = (from, to) => `<SVFROMDATE TYPE="Date">${svDay(from)}</SVFROMDATE><SVTODATE TYPE="Date">${svDay(to)}</SVTODATE>`;
 const kid = (el, tag) => { if (!el) return ''; for (const c of el.children) if (c.tagName.toUpperCase() === tag) return c.textContent.trim(); return ''; };
 const kids = (el, tag) => Array.from(el ? el.children : []).filter(c => c.tagName.toUpperCase() === tag);
 function autoMonth() {
@@ -9084,7 +9112,6 @@ const tdlStr = x => '"' + String(x).replace(/["\\]/g, '') + '"';
 function autoSameReg(c) { return AUTO.companies.filter(x => x !== c && x.gstin && x.gstin === c.gstin); }
 // The request's own period. Tally then reads only the vouchers of these days instead of every voucher in the company,
 // and the year chosen in ITC Desk is used whatever period is open in Tally. The $Date formula stays as a second check.
-const svPeriod = (from, to) => `<SVFROMDATE>${from}</SVFROMDATE><SVTODATE>${to}</SVTODATE>`;
 async function autoVchWhere(cc, formula, label, ms, from, to) {
   const tdl = f => `<COLLECTION NAME="ITCDeskQ" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>${VCH_FETCH}</FETCH><FILTER>ITCDeskQF</FILTER></COLLECTION><SYSTEM TYPE="Formulae" NAME="ITCDeskQF">${f}</SYSTEM>`;
   const parse = doc => Array.from(doc.getElementsByTagName('VOUCHER')).map(autoParseVch);
@@ -9175,7 +9202,7 @@ async function autoRule37(c, M, L) {
   const monthEnd = new Date(M.y, M.m + 1, 0), due = new Date(M.y, M.m + 1, 0 - 180);
   const out = { bills: [], notes: [] };
   let bills = [];
-  const doc = await tallyAsk(c.port, tReqCollection('ITCDeskBills', c.name, `<COLLECTION NAME="ITCDeskBills" ISMODIFY="No"><TYPE>Bills</TYPE><CHILDOF>Sundry Creditors</CHILDOF><BELONGSTO>Yes</BELONGSTO><FETCH>Name, Parent, BillDate, ClosingBalance, OpeningBalance</FETCH></COLLECTION>`, `<SVFROMDATE>${M.from}</SVFROMDATE><SVTODATE>${ymdOf(monthEnd)}</SVTODATE>`), 'bills payable', 60000);
+  const doc = await tallyAsk(c.port, tReqCollection('ITCDeskBills', c.name, `<COLLECTION NAME="ITCDeskBills" ISMODIFY="No"><TYPE>Bills</TYPE><CHILDOF>Sundry Creditors</CHILDOF><BELONGSTO>Yes</BELONGSTO><FETCH>Name, Parent, BillDate, ClosingBalance, OpeningBalance</FETCH></COLLECTION>`, svPeriod(M.from, ymdOf(monthEnd))), 'bills payable', 60000);
   Array.from(doc.querySelectorAll('COLLECTION > *')).forEach(b => {
     const name = b.getAttribute('NAME') || kid(b, 'NAME'), party = kid(b, 'PARENT'), bd = kid(b, 'BILLDATE'), cl = parseFloat(kid(b, 'CLOSINGBALANCE'));
     if (name && party && /^\d{8}$/.test(bd) && isFinite(cl)) bills.push({ name, party, date: isoOf(bd), unpaid: cl });
@@ -9847,7 +9874,7 @@ async function autoVerifyBooks(c, M, V, base, L) {
   const fetchBal = async (from, to, label) => {
     const o = {};
     for (const g of VERIFY_GROUPS) {
-      const doc = await tallyAsk(c.port, tReqCollection('ITCDeskBal', c.name, `<COLLECTION NAME="ITCDeskBal" ISMODIFY="No"><TYPE>Ledger</TYPE><CHILDOF>${xmlEsc(g)}</CHILDOF><BELONGSTO>Yes</BELONGSTO><FETCH>Name, OpeningBalance, ClosingBalance, TBalOpening, TBalClosing, TBalDebits, TBalCredits</FETCH></COLLECTION>`, `<SVFROMDATE>${from}</SVFROMDATE><SVTODATE>${to}</SVTODATE><SVCURRENTDATE>${to}</SVCURRENTDATE>`), `verify ${label}: ${g}`, 60000);
+      const doc = await tallyAsk(c.port, tReqCollection('ITCDeskBal', c.name, `<COLLECTION NAME="ITCDeskBal" ISMODIFY="No"><TYPE>Ledger</TYPE><CHILDOF>${xmlEsc(g)}</CHILDOF><BELONGSTO>Yes</BELONGSTO><FETCH>Name, OpeningBalance, ClosingBalance, TBalOpening, TBalClosing, TBalDebits, TBalCredits</FETCH></COLLECTION>`, `${svPeriod(from, to)}<SVCURRENTDATE TYPE="Date">${svDay(to)}</SVCURRENTDATE>`), `verify ${label}: ${g}`, 60000);
       for (const l of Array.from(doc.getElementsByTagName('LEDGER'))) {
         const n = l.getAttribute('NAME') || kid(l, 'NAME'); if (!n) continue;
         o[n] = { ob: num(l, 'OPENINGBALANCE'), cb: num(l, 'CLOSINGBALANCE'), to: num(l, 'TBALOPENING'), tc: num(l, 'TBALCLOSING'), td: num(l, 'TBALDEBITS'), tcr: num(l, 'TBALCREDITS') };
@@ -9952,6 +9979,10 @@ function autoVerifyMaths() {
 // request of earlier versions is sent, and everything works as before without the dated entries.
 const LED_FETCH = 'Name, Parent, TaxType, GSTDutyHead, AppropriateFor';
 const LED_FETCH_GST = LED_FETCH + ', RateOfTaxCalculation, GSTApplicable, GSTTypeOfSupply, IsReverseChargeApplicable, GSTDetails.*, GSTDetails.StateWiseDetails.*, GSTDetails.StateWiseDetails.RateDetails.*';
+// Tally names the parent of a main group with a hidden character and the word "Primary": it means "no parent"
+const noPrim = s => { const x = String(s || '').replace(/[^\x20-\uFFFD]|\uFFFD/g, '').trim(); return /^primary$/i.test(x) ? '' : x; };
+// GST TDS and TCS (sections 51 and 52) are claimed in the cash ledger, and a State cess is not GST: never input tax credit
+const NOT_ITC_LED = n => /(^|[^a-z])t\.?\s*[dc]\.?\s*s\.?([^a-z]|$)/i.test(n);
 async function autoLedgers(c) {
   const ask = f => tallyAsk(c.port, tReqCollection('ITCDeskLedgers', c.name, `<COLLECTION NAME="ITCDeskLedgers" ISMODIFY="No"><TYPE>Ledger</TYPE><FETCH>${f}</FETCH><COMPUTE>PrimaryGroup:$_PrimaryGroup</COMPUTE></COLLECTION>`), 'ledgers');
   let doc = null;
@@ -9961,18 +9992,19 @@ async function autoLedgers(c) {
   const L = {};
   for (const l of Array.from(doc.getElementsByTagName('LEDGER'))) {
     const name = l.getAttribute('NAME') || kid(l, 'NAME'); if (!name) continue;
-    const prim = (kid(l, 'PRIMARYGROUP') || kid(l, 'PARENT')).toLowerCase(), duty = kid(l, 'GSTDUTYHEAD').toLowerCase(), tt = kid(l, 'TAXTYPE').toLowerCase();
+    const prim = (noPrim(kid(l, 'PRIMARYGROUP')) || noPrim(kid(l, 'PARENT'))).toLowerCase(), duty = kid(l, 'GSTDUTYHEAD').toLowerCase(), tt = kid(l, 'TAXTYPE').toLowerCase();
     let head = null;
     // Only a ledger under Duties & Taxes is a tax ledger. A purchase or sales ledger named "IGST Purchase @ 5%" is not,
     // even when Tally marks it as GST-applicable: reading it as tax made the whole bill look like input tax.
     const notTax = /purchase|sales|expense|income|fixed assets|stock|sundry|bank|cash|capital|loan|investment/.test(prim);
-    const parent = kid(l, 'PARENT').toLowerCase(), inDuties = /duties/.test(prim) || /duties|\bgst\b|tax/.test(parent);
+    const parent = noPrim(kid(l, 'PARENT')).toLowerCase(), inDuties = /duties/.test(prim) || /duties|\bgst\b|tax/.test(parent);
     if (!notTax && (inDuties || tt === 'gst' || duty)) {
-      const byName = !duty && inDuties;
-      if (/integrated|igst/.test(duty) || (byName && /\bigst\b|integrated/i.test(name))) head = 'i';
-      else if (/central|cgst/.test(duty) || (byName && /\bcgst\b|central tax/i.test(name))) head = 'c';
-      else if (/state|ut tax|sgst|utgst/.test(duty) || (byName && /\b(sgst|utgst)\b|state tax/i.test(name))) head = 's';
-      else if (/cess/.test(duty) || (byName && /\bcess\b/i.test(name))) head = 'z';
+      const byName = !duty && inDuties, nm = lnm(name), noItc = /state\s*cess/.test(duty) || NOT_ITC_LED(nm);
+      if (noItc) head = null;
+      else if (/integrated|igst/.test(duty) || (byName && /\bigst\b|integrated/i.test(nm))) head = 'i';
+      else if (/central|cgst/.test(duty) || (byName && /\bcgst\b|central tax/i.test(nm))) head = 'c';
+      else if (/state|ut tax|sgst|utgst/.test(duty) || (byName && /\b(sgst|utgst)\b|state tax/i.test(nm))) head = 's';
+      else if (/cess/.test(duty) || (byName && /\bcess\b/i.test(nm) && !/state\s*cess/i.test(nm))) head = 'z';
       if (head && tt && tt !== 'gst' && !duty) head = null;
     }
     L[name.toLowerCase()] = { name, prim, head, party: /sundry|bank|cash|loans|branch/.test(prim), asset: /fixed assets/.test(prim), approp: kid(l, 'APPROPRIATEFOR').toLowerCase() };
@@ -10017,7 +10049,7 @@ function itemTaxOn(IT, item, date) {
 async function autoVoucherTypes(c) {
   const doc = await tallyAsk(c.port, tReqCollection('ITCDeskVchTypes', c.name, '<COLLECTION NAME="ITCDeskVchTypes" ISMODIFY="No"><TYPE>VoucherType</TYPE><FETCH>Name, Parent</FETCH></COLLECTION>'), 'voucher types');
   const base = {};
-  const all = Array.from(doc.getElementsByTagName('VOUCHERTYPE')).map(v => ({ n: v.getAttribute('NAME') || kid(v, 'NAME'), p: kid(v, 'PARENT') }));
+  const all = Array.from(doc.getElementsByTagName('VOUCHERTYPE')).map(v => ({ n: v.getAttribute('NAME') || kid(v, 'NAME'), p: noPrim(kid(v, 'PARENT')) }));
   const by = {}; all.forEach(v => by[v.n] = v.p);
   all.forEach(v => { let n = v.n, k = 0; while (by[n] && by[n] !== n && k++ < 10) n = by[n]; base[v.n.toLowerCase()] = n; });
   return base;
@@ -10093,7 +10125,7 @@ async function autoVouchers(c, M) {
     autoLog('voucher-count-check', countCheck);
   }
   if (!V.length) { // fall back on the Day Book report
-    const d2 = await tallyAsk(c.port, tReqReport('Day Book', c.name, M.from, M.to), 'day book');
+    const d2 = await tallyKeepPeriod(c, M, () => tallyAsk(c.port, tReqReport('Day Book', c.name, M.from, M.to), 'day book'));
     V = Array.from(d2.getElementsByTagName('VOUCHER'));
   }
   const out = V.map(autoParseVch).filter(v => v.date >= `${M.from.slice(0, 4)}-${M.from.slice(4, 6)}-01` && v.date <= `${M.to.slice(0, 4)}-${M.to.slice(4, 6)}-${M.to.slice(6)}`);
@@ -10134,6 +10166,7 @@ function autoParseVch(v) {
     const d = kid(v, 'DATE');
     // Stock lines with their GST taxability, as Tally stores it on the invoice (Taxable, Exempt, Nil Rated, Non-GST)
     const inv = kids(v, 'ALLINVENTORYENTRIES.LIST').concat(kids(v, 'INVENTORYENTRIES.LIST')).map(e => ({ item: kid(e, 'STOCKITEMNAME'), led: kid(kids(e, 'ACCOUNTINGALLOCATIONS.LIST')[0], 'LEDGERNAME'), amt: vAmt(kid(e, 'AMOUNT')) || 0, tax: kid(e, 'GSTOVRDNTAXABILITY') || kid(e, 'TAXABILITY') })).filter(x => x.amt);
+    const nat = [...new Set(Array.from(v.getElementsByTagName('GSTOVRDNNATURE')).map(x => x.textContent.trim()).filter(Boolean))].join(' ');
     // Every ledger entry of the voucher, summed by ledger, for the check against Tally's own ledger balances
     const tot = {}; const addE = e => { const n = kid(e, 'LEDGERNAME'); if (!n) return; tot[n] = (tot[n] || 0) + (vAmt(kid(e, 'AMOUNT')) || 0); };
     // ALLLEDGERENTRIES already holds the stock lines' ledgers (Sales, Purchase); LEDGERENTRIES does not
@@ -10142,15 +10175,60 @@ function autoParseVch(v) {
     else { kids(v, 'LEDGERENTRIES.LIST').forEach(addE); kids(v, 'ALLINVENTORYENTRIES.LIST').concat(kids(v, 'INVENTORYENTRIES.LIST')).forEach(ie => kids(ie, 'ACCOUNTINGALLOCATIONS.LIST').forEach(addE)); }
     const optional = /yes/i.test(kid(v, 'ISOPTIONAL')), cancelledOnly = /yes/i.test(kid(v, 'ISCANCELLED'));
     const rcmAny = /yes/i.test(kid(v, 'ISREVERSECHARGEAPPLICABLE')) || Array.from(v.getElementsByTagName('GSTOVRDNISREVCHARGEAPPL')).some(e => /^\s*(yes|applicable)\s*$/i.test(e.textContent));
-    return { narr: kid(v, 'NARRATION').replace(/\s+/g, ' ').trim(), tot, optional, cancelledOnly, inv, rcmAny, date: d.length === 8 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d, type: kid(v, 'VOUCHERTYPENAME') || v.getAttribute('VCHTYPE') || '', no: kid(v, 'VOUCHERNUMBER'), ref: kid(v, 'REFERENCE').trim(), party: kid(v, 'PARTYLEDGERNAME'),
+    return { nat, narr: kid(v, 'NARRATION').replace(/\s+/g, ' ').trim(), tot, optional, cancelledOnly, inv, rcmAny, date: d.length === 8 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d, type: kid(v, 'VOUCHERTYPENAME') || v.getAttribute('VCHTYPE') || '', no: kid(v, 'VOUCHERNUMBER'), ref: kid(v, 'REFERENCE').trim(), party: kid(v, 'PARTYLEDGERNAME'),
       rcm: /yes/i.test(kid(v, 'ISREVERSECHARGEAPPLICABLE')), adj: kid(v, 'TAXADJUSTMENT'), pgstin: kid(v, 'PARTYGSTIN').trim().toUpperCase(), regtype: kid(v, 'GSTREGISTRATIONTYPE').trim(), pstate: kid(v, 'STATENAME').trim(), pos: kid(v, 'PLACEOFSUPPLY').trim(), cancelled: /yes/i.test(kid(v, 'ISCANCELLED')) || /yes/i.test(kid(v, 'ISOPTIONAL')), lines,
       bills: Array.from(v.getElementsByTagName('BILLALLOCATIONS.LIST')).map(b => ({ name: kid(b, 'NAME'), type: kid(b, 'BILLTYPE'), amt: vAmt(kid(b, 'AMOUNT')) || 0 })) };
   }
 }
+// A report with typed dates also moves the period on Tally's own screen (a list does not). So before such a report the
+// period is noted, and afterwards one small report (Group Summary of Suspense) puts it back. Tally is asked again to see
+// that it went back; if it did not, the notes say so.
+async function tallyPeriodNow(c) {
+  const doc = await tallyAsk(c.port, tReqCollection('ITCDeskPeriod', c.name, '<COLLECTION NAME="ITCDeskPeriod" ISMODIFY="No"><TYPE>Company</TYPE><FETCH>Name</FETCH><COMPUTE>ITCFrom:##SVFromDate</COMPUTE><COMPUTE>ITCTo:##SVToDate</COMPUTE></COLLECTION>'), 'period in Tally', 20000);
+  const day = t => { const s = String((doc.getElementsByTagName(t)[0] || {}).textContent || '').trim(); let m = s.match(/^(\d{4})(\d\d)(\d\d)$/); if (m) return s;
+    m = s.match(/^(\d{1,2})[-\/ ]([A-Za-z]{3})[a-z]*[-\/ ](\d{2,4})$/); const k = m ? ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(m[2].toLowerCase()) : -1;
+    return k < 0 ? '' : `${m[3].length === 2 ? '20' + m[3] : m[3]}${String(k + 1).padStart(2, '0')}${m[1].padStart(2, '0')}`; };
+  const from = day('ITCFROM'), to = day('ITCTO');
+  return from && to ? { from, to } : null;
+}
+async function tallyKeepPeriod(c, M, run) {
+  let was = null; try { was = await tallyPeriodNow(c); } catch (e) { if (AUTO.stop) throw e; }
+  try { return await run(); }
+  finally {
+    // Not known: the financial year of the month, which is how a year's company normally stands
+    const fy = M.m >= 3 ? M.y : M.y - 1, P = was || { from: `${fy}0401`, to: `${fy + 1}0331` };
+    if (!TALLY_BUSY.has(c.port) && !AUTO.stop) try {
+      await tallyRaw(c.port, tReqReport('Group Summary', c.name, P.from, P.to, 'XML', '<GROUPNAME>Suspense A/c</GROUPNAME>'), 'putting the period back');
+      const now = await tallyPeriodNow(c);
+      if (now && (now.from !== P.from || now.to !== P.to)) AUTO.periodLeft = `${c.name}: Tally's period now shows ${svDay(now.from)} to ${svDay(now.to)}. It was ${svDay(P.from)} to ${svDay(P.to)}: set it back with Alt+F2.`;
+    } catch (e) { autoLog('period-restore-failed', { error: e.message }); }
+  }
+}
 // GSTR-3B as Tally computes it: tried under the names TallyPrime uses for the report
 // Report names tried once per Tally window; the first that answers with a full GSTR-3B is kept for the rest of the batch
-const G3B_IDS = ['GSTR3B', 'GSTR-3B', 'GSTR 3B', 'GSTR3B Return', 'GSTR-3B Return', 'GSTR3B Report', 'GSTR3BReport', 'GST GSTR3B', 'GSTR3B Summary', 'GSTR3BSummary'];
+const G3B_IDS = ['GSTR3B Returns', 'GSTR3B', 'GSTR-3B', 'GSTR 3B', 'GSTR3B Return', 'GSTR-3B Return', 'GSTR3B Report', 'GSTR3BReport', 'GST GSTR3B', 'GSTR3B Summary', 'GSTR3BSummary'];
+// Figures of another month, or blanks, are never used: Tally gives them without an error when it did not follow the dates
+function g3bSame(c, M, g) {
+  const cells = Array.isArray(g) ? g.map(r => r.slice(1).join('|')).join('\n') : String((g && g.text) || '').split('\n').map(l => l.split(',').slice(1).join('|')).join('\n');
+  const nums = (cells.match(/-?\d[\d,]*\.\d+|-?\d[\d,]*/g) || []).map(x => parseFloat(x.replace(/,/g, ''))).filter(x => Math.abs(x) >= 0.005);
+  if (!nums.length) return 'every amount in it is blank or zero';
+  const seen = AUTO.g3bSeen = AUTO.g3bSeen || {}, k = `${c.port}|${c.name}`, sig = nums.join('|'), me = `${M.y}-${M.m}`; seen[k] = seen[k] || {};
+  const twin = Object.keys(seen[k]).find(p => p !== me && seen[k][p].sig === sig);
+  seen[k][me] = { sig, label: M.label };
+  if (!twin) return '';
+  const old = seen[k][twin].label;
+  (AUTO.results || []).filter(r => r.name === c.name && r.port === c.port && r.month === old && r.from3b && !r.chk).forEach(r => { r.g3bBad = true; (r.notes = r.notes || []).unshift(`<b>GSTR-3B of ${old} was not really read:</b> Tally gave the same figures for ${M.label}. Work out ${old} again before relying on it.`); });
+  return `it is the same, figure for figure, as ${old}`;
+}
 async function autoGstr3b(c, M) {
+  if (!AUTO.try3b) return null; // off: see autoGstr3bRead
+  const g = await tallyKeepPeriod(c, M, () => autoGstr3bRead(c, M));
+  const why = g ? g3bSame(c, M, g) : '';
+  AUTO.g3bWhy = why;
+  if (why) autoLog('gstr-3b-not-read', { month: M.label, why });
+  return why ? null : g;
+}
+async function autoGstr3bRead(c, M) {
   if (!AUTO.try3b) return null; // off: Tally answers its GSTR-3B report with unreadable text, and each attempt made Tally compute the whole return (up to 19 MB), which froze it
   AUTO.g3b = AUTO.g3b || {};
   const known = AUTO.g3b[c.port];
@@ -10212,22 +10290,22 @@ function itemsMark(rows, sales) {
 const GST_DUES = /\b(interest|late\s*(fees?|filing)|penalt(y|ies)|fines?)\b/i;
 function autoPurchaseRows(V, L, base) {
   const rows = [], notes = [], info = n => L[String(n).toLowerCase()] || { name: n, prim: '', head: null, party: false };
-  const revJ = { n: 0, amt: 0 }; let skippedJ = 0, ourRev = 0, skippedPay = 0, skippedPayAmt = 0; const payNos = [], blind = [];
+  const revJ = { n: 0, amt: 0 }; let skippedJ = 0, ourRev = 0, skippedPay = 0, skippedPayAmt = 0; const payNos = [], blind = [], wrongT = [], setNos = []; let setAmt = 0;
   // GST rate of a purchase or expense line: as Tally stores it on the line, else from the ledger's name ("GST Purchase @ 5%", "Exempted")
   const lineRate = l => {
     const R = l.rate || {};
     if (R.i > 0) return R.i;
     if (R.c > 0 || R.s > 0) return (R.c || 0) + (R.s || 0);
-    const n = String(l.led || '');
+    const n = lnm(l.led);
     if (/ex[ae]?m?pte?d?|exempt|nil[\s-]*rated|non[\s-]*gst|without\s*(gst|tax)|tax[\s-]*free|\bnil\b|(?<![\d.])0(?:\.0+)?\s*%/i.test(n)) return 0;
-    const m = n.match(/(\d+(?:\.\d+)?)\s*%/);
-    return m ? +m[1] : null;
+    return nmRate(n);
   };
   V.forEach(v => {
     if (v.cancelled) return;
     const b = (base[v.type.toLowerCase()] || v.type).toLowerCase();
-    const side = noteSide(v, info, b); if (side === 'dnSale') return;
-    const isPur = /purchase/.test(b) || side === 'cnPur', isDN = /debit note/.test(b), isJ = /journal/.test(b), isPay = /payment/.test(b);
+    const side = noteSide(v, info, b); if (/^(dnSale|dnSaleRet|cnSaleAdd)$/.test(side)) return;
+    if (side) wrongT.push({ side, no: v.no || '', date: v.date, party: v.party || '', type: v.type, tax: v.lines.reduce((a, l) => a + (info(l.led).head ? Math.abs(l.amt) : 0), 0) });
+    const isPur = /purchase/.test(b) || side === 'cnPur' || side === 'dnPurAdd', isDN = (/debit note/.test(b) && side !== 'dnPurAdd') || side === 'cnPurRet', isJ = /journal/.test(b), isPay = /payment/.test(b);
     if (!(isPur || isDN || isJ || isPay)) return;
     if (/reversal of input tax/i.test(v.adj)) { ourRev++; if (!/\[ITC Desk\]|rule\s*37|180\s*day/i.test(v.narr || '')) { revJ.n++; revJ.amt += v.lines.filter(l => info(l.led).head && l.amt > 0).reduce((a, l) => a + l.amt, 0); } return; }
     const sign = isDN ? -1 : 1;
@@ -10240,6 +10318,8 @@ function autoPurchaseRows(V, L, base) {
         .forEach(l => rows.push({ _vi: v._i, noTax: true, vno: v.no || undefined, inv: v.ref || undefined, pgstin: v.pgstin || undefined, date: v.date, party: v.party || '', ledger: l.led, taxable: sign * Math.abs(l.amt), igst: 0, cgst: 0, sgst: 0, in2B: true, bucket: 'T4', how: 'auto', src: 'tally' }));
       return;
     }
+    // Set-off or payment of GST already counted (a year-end set-off with a small Round Off line is not fresh credit)
+    if (!isPay && gstSetoff(v, info)) { setNos.push(v.no || v.date); setAmt += tax.reduce((a, l) => a + Math.abs(l.amt), 0); return; }
     if (isJ && !/input tax credit/i.test(v.adj)) { skippedJ++; return; }
     const heads = { i: 0, c: 0, s: 0, z: 0 }; tax.forEach(l => heads[info(l.led).head] += Math.abs(l.amt));
     // The tax ledgers this bill used, by head, so the reversal voucher can credit the same ledgers
@@ -10251,7 +10331,7 @@ function autoPurchaseRows(V, L, base) {
     // A payment that debits only GST ledgers is the payment of GST itself (cash ledger, challan), not a purchase. So is one
     // whose other debits are only interest, late fee or penalty, or that debits output or payable tax ledgers, or whose tax
     // is far above any rate on the expense beside it
-    const gstPay = isPay && !v.rcm && (!exp.length || tax.every(l => /output|payable|liabilit/i.test(l.led)) || exp.every(l => GST_DUES.test(l.led)) || tax.reduce((a, l) => a + Math.abs(l.amt), 0) > 0.45 * exp.reduce((a, l) => a + Math.abs(l.amt), 0));
+    const gstPay = isPay && !v.rcm && (gstSetoff(v, info) || !exp.length || tax.every(l => /output|payable|liabilit/i.test(l.led)) || exp.every(l => GST_DUES.test(l.led)) || tax.reduce((a, l) => a + (info(l.led).head === 'z' ? 0 : Math.abs(l.amt)), 0) > 0.45 * exp.reduce((a, l) => a + Math.abs(l.amt), 0)); // cess can be above 100% of the value
     if (gstPay) { skippedPay++; skippedPayAmt += tax.reduce((a, l) => a + Math.abs(l.amt), 0); payNos.push(v.no || v.date); return; }
     if (!exp.length) exp = [{ led: v.rcm || isJ ? 'Reverse charge: ITC claimed by journal' : 'Purchase (ledger not read)', amt: 0 }];
     // Share the bill's tax between its lines by the tax each line carries (value × its GST rate), so an exempt line
@@ -10288,6 +10368,8 @@ function autoPurchaseRows(V, L, base) {
     });
   });
   rows.forEach(r => { r.bucket = autoClassifyLedger(r.ledger); if (r.noTax) r.check = false; if (r.inelig) { r.bucket = 'T3'; r.check = false; r.how = 'tally'; r.why = INELIG_WHY; } });
+  if (setNos.length) notes.push(`${setNos.length} GST set-off entr${setNos.length === 1 ? 'y' : 'ies'} (₹ ${fmt(setAmt)}) left out: they move tax already counted, they are not fresh credit. Voucher no. ${setNos.slice(0, 6).map(escA).join(', ')}${setNos.length > 6 ? '…' : ''}.`);
+  if (wrongT.length) notes.push(wrongTypeNote(wrongT, 'supplier'));
   if (skippedJ) notes.push(`${skippedJ} journal(s) touching input tax ledgers were left out because they carry no GST Stat Adjustment for input tax credit. Check them in Tally.`);
   const dnRows = rows.filter(r => r.dn);
   if (dnRows.length) {
@@ -10307,10 +10389,12 @@ const INELIG_WHY = 'Marked "Ineligible ITC" on the bill in Tally, so Tally itsel
 function rcmInterstate(v, l, myGstin) {
   const me = String(myGstin || ($('meta_gstin') || {}).value || '').toUpperCase(), myState = GST_STATES[me.slice(0, 2)] || '';
   if (/^\d{2}[A-Z0-9]{13}$/.test(v.pgstin || '') && /^\d{2}/.test(me)) return { v: v.pgstin.slice(0, 2) !== me.slice(0, 2), how: 'supplier GSTIN' };
+  // The ledger says IGST (section 5(3) of the IGST Act) or CGST and SGST: it was made for that kind of supply
+  if (/\bigst\b|inter[\s-]*state|outside\s+state/i.test(lnm(l.led))) return { v: true, how: 'ledger name' };
+  if (/\b(cgst|sgst|utgst)\b/i.test(lnm(l.led))) return { v: false, how: 'ledger name' };
   if (v.pos && v.pstate) return { v: v.pos.toLowerCase() !== v.pstate.toLowerCase(), how: 'place of supply' };
   if (v.pstate && myState) return { v: v.pstate.toLowerCase() !== myState.toLowerCase(), how: "supplier's state" };
-  if (/\bigst\b|inter[\s-]*state|outside\s+state/i.test(l.led)) return { v: true, how: 'ledger name' };
-  if (/\b(cgst|sgst|utgst)\b|intra[\s-]*state|local/i.test(l.led)) return { v: false, how: 'ledger name' };
+  if (/intra[\s-]*state|local/i.test(l.led)) return { v: false, how: 'ledger name' };
   return { v: false, how: 'assumed within the state', guess: true };
 }
 function autoRcmRows(V, L, base, myGstin) {
@@ -10354,7 +10438,7 @@ const RCM_PAX = /local\s*conveyance|\bconveyance\b|travell?ing\s*(exp|charges?|a
 // The credit is worked out at the usual rate (5% for transport by a GTA, 18% for the rest) and marked Check: GSTR-3B
 // Table 4(A)(3) is the figure actually claimed. Refunds credited to those ledgers in Receipt vouchers reduce it.
 const RCM_NAMED = /(^|[\s\-_(])rcm\b|reverse\s*charge/i;
-function autoRcmNamedRows(V, L, base) {
+function autoRcmNamedRows(V, L, base, myGstin) {
   const info = n => L[String(n).toLowerCase()] || { head: null, party: false };
   const r2 = x => Math.round(x * 100 + 1e-7) / 100;
   const rows = [], sum = {};
@@ -10366,11 +10450,11 @@ function autoRcmNamedRows(V, L, base) {
     v.lines.forEach(l => {
       if (!RCM_NAMED.test(l.led || '') || (RCM_PAX.test(l.led) && transportKind(l.led) !== 'goods') || l.rcm || info(l.led).head || info(l.led).party) return;
       const val = -l.amt; if (Math.abs(val) < 0.005) return; // debit = expense (positive); credit = refund (negative)
-      const rate = /freight|transport|lorry|truck|cartage|\bgta\b/i.test(l.led) ? 5 : 18;
-      const cg = r2(val * rate / 200);
-      const o = sum[l.led] = sum[l.led] || { value: 0, tax: 0, rate, n: 0 }; o.value += val; o.tax += 2 * cg; o.n++;
-      rows.push({ _vi: v._i, vno: v.no || undefined, date: v.date, party: v.party || '', ledger: l.led, taxable: r2(val), igst: 0, cgst: cg, sgst: cg, in2B: true, bucket: 'C2', how: 'auto', rcm: true, src: 'tally', rcmCalc: true, rcmNamed: true, check: true,
-        why: `Reverse charge worked out from the ledger name (paid through ${b.replace(/^\w/, c => c.toUpperCase())} vouchers, with no GST lines or reverse-charge setting in Tally), at ${rate}%${rate === 5 ? ' (transport by a goods transport agency)' : ''}. Compare the total with GSTR-3B Table 4(A)(3) and use the return's figure if it differs. Services used for the whole trade are common credit (C2).` });
+      const rate = /freight|transport|lorry|truck|cartage|\bgta\b/i.test(lnm(l.led)) ? 5 : 18;
+      const inter = rcmInterstate(v, l, myGstin).v, cg = inter ? 0 : r2(val * rate / 200), ig = inter ? r2(val * rate / 100) : 0;
+      const o = sum[l.led] = sum[l.led] || { value: 0, tax: 0, rate, n: 0 }; o.value += val; o.tax += 2 * cg + ig; o.n++;
+      rows.push({ _vi: v._i, vno: v.no || undefined, date: v.date, party: v.party || '', ledger: l.led, taxable: r2(val), igst: ig, cgst: cg, sgst: cg, in2B: true, bucket: 'C2', how: 'auto', rcm: true, src: 'tally', rcmCalc: true, rcmNamed: true, check: true,
+        why: `Reverse charge worked out from the ledger name (paid through ${b.replace(/^\w/, c => c.toUpperCase())} vouchers, with no GST lines or reverse-charge setting in Tally), at ${rate}%${rate === 5 ? ' (transport by a goods transport agency)' : ''}${inter ? ', as IGST because the supply is inter-State (section 5(3) of the IGST Act)' : ''}. Compare the total with GSTR-3B Table 4(A)(3) and use the return's figure if it differs. Services used for the whole trade are common credit (C2).` });
     });
   });
   return { rows, sum };
@@ -10405,7 +10489,7 @@ function autoSaleRates(V, L, base) {
     const g = (v.lines || []).reduce((a, l) => a + (info(l.led).head && l.amt > 0 ? l.amt : 0), 0);
     gl.forEach(l => {
       let r = l.rate ? (l.rate.i || ((l.rate.c || 0) + (l.rate.s || 0))) : null;
-      if (!r) { const m = String(l.led).match(/(\d+(?:\.\d+)?)\s*%/); if (m && !EV_EXEMPT_LED.test(l.led)) r = +m[1]; }
+      if (!r) { const m = nmRate(l.led); if (m && !EV_EXEMPT_LED.test(lnm(l.led))) r = m; }
       if (!r && gl.length === 1 && g > 0.01 && l.amt > 0) { const x = 100 * g / l.amt, near = EV_STD.find(t => Math.abs(t - x) <= 0.15); if (near) r = near; }
       if (r && EV_STD.includes(r)) out.add(r);
     });
@@ -10422,11 +10506,11 @@ function autoEvidence(V, L, base, rows) {
     if (v._g !== undefined) return v._g;
     let g = null;
     if (!v.cancelled && /purchase/.test(btype(v)) && !/debit note/.test(btype(v))) {
-      const gl = (v.lines || []).filter(l => { const f = info(l.led); return !f.head && !f.party && l.led !== v.party && l.amt < 0 && !EV_LOAD.test(l.led) && !/round(ing)?\s*-?\s*off|rounding/i.test(l.led) && (/purchase|stock/.test(f.prim) || isStockLedger(l.led)); });
+      const gl = (v.lines || []).filter(l => { const f = info(l.led); return !f.head && !f.party && l.led !== v.party && l.amt < 0 && !EV_LOAD.test(lnm(l.led)) && !/round(ing)?\s*-?\s*off|rounding/i.test(l.led) && (/purchase|stock/.test(f.prim) || isStockLedger(l.led)); });
       const items = [...new Set((v.inv || []).filter(x => x.item && !EV_LOAD.test(x.item)).map(x => x.item))];
       if (gl.length || items.length) {
         const gst = (v.lines || []).reduce((a, l) => a + (info(l.led).head && l.amt < 0 ? -l.amt : 0), 0);
-        const exL = gl.filter(l => EV_EXEMPT_LED.test(l.led)), txL = gl.filter(l => !EV_EXEMPT_LED.test(l.led));
+        const exL = gl.filter(l => EV_EXEMPT_LED.test(lnm(l.led))), txL = gl.filter(l => !EV_EXEMPT_LED.test(lnm(l.led)));
         const side = gst < 0.01 ? 'ex' : exL.length && txL.length ? 'mix' : exL.length ? 'mix' : 'tx';
         g = { side, items, led: [...new Set(gl.map(l => l.led))], no: v.no || '', ref: v.ref || '', date: v.date, party: v.party || '' };
       }
@@ -10453,7 +10537,7 @@ function autoEvidence(V, L, base, rows) {
   rows.forEach(r => {
     const v = V[r._vi]; if (!v) return;
     const ev = {};
-    if (EV_LOAD.test(r.ledger || '')) {
+    if (EV_LOAD.test(lnm(r.ledger))) {
       nLoad++;
       let m = null;
       const own = goodsOf(v);
@@ -10477,7 +10561,7 @@ function autoEvidence(V, L, base, rows) {
     const tax = Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0));
     // On freight, loading and hamali bills the narration names the goods carried ("pulses, snacks"), not their use:
     // only the building-works and personal-use rules apply there, never food, gifts or vehicles.
-    if (tax >= 0.005 && v.narr) { const cargo = EV_LOAD.test(r.ledger || ''), hit = EV_NARR.find(x => x[0].test(v.narr) && !(cargo && /17\(5\)\((b|h)\)|motor|vehicle/i.test(x[2]))); if (hit) { nNarr++; ev.narr = { b: hit[1], what: hit[2], text: v.narr.slice(0, 90) }; } }
+    if (tax >= 0.005 && v.narr) { const cargo = EV_LOAD.test(lnm(r.ledger)), hit = EV_NARR.find(x => x[0].test(v.narr) && !(cargo && /17\(5\)\((b|h)\)|motor|vehicle/i.test(x[2]))); if (hit) { nNarr++; ev.narr = { b: hit[1], what: hit[2], text: v.narr.slice(0, 90) }; } }
     if (tax >= 0.005 && !r.rcm && !r.rcmCalc) {
       if (/unregistered|consumer/i.test(v.regtype || '')) { nSup++; ev.sup = 'GST charged, but Tally shows the supplier as unregistered'; }
       else if (/composition/i.test(v.regtype || '')) { nSup++; ev.sup = 'GST charged by a supplier Tally shows under composition, who cannot charge GST'; }
@@ -10518,13 +10602,51 @@ function evJudge(rs, res, ef) {
   if (sr.length) { res.check = true; const t = `${sr.length} bill(s): ${sr[0].ev.sup} (${[...new Set(sr.map(r => r.party).filter(Boolean))].slice(0, 2).join(', ')}). Credit needs a tax invoice from a registered supplier (section 16(2)); check GSTR-2B and the supplier's registration.`; res.why += ' ' + t; res.askTxt = (res.askTxt ? res.askTxt + ' ' : '') + t; }
   return out;
 }
+// Notes entered under the wrong voucher type: counted by their ledgers, and listed so the type can be corrected in Tally
+function wrongTypeNote(w, who) {
+  const t = { cnPur: "supplier's bill entered as Credit Note: use Purchase", dnPurAdd: "supplier's bill entered as Debit Note: use Purchase", cnPurRet: 'purchase return entered as Credit Note: use Debit Note', dnSale: 'sale entered as Debit Note: use Sales (Debit Note is right only when the value or tax of an earlier bill goes up)', cnSaleAdd: 'sale entered as Credit Note: use Sales', dnSaleRet: 'sales return entered as Debit Note: use Credit Note' };
+  const by = {}; w.forEach(x => (by[x.side] = by[x.side] || []).push(x));
+  return `<b>Voucher type to correct in Tally (section 34 of the CGST Act): ${w.length} ${who} note(s).</b> The ledger decides, so ${who === 'supplier' ? 'their tax is counted as input tax' : 'they are counted as sales, and their tax is output tax'}. ` + Object.entries(by).map(([k, a]) => `${t[k]}: ${a.slice(0, 8).map(x => `${escA(x.no || '?')} of ${fmtDate(x.date)}${x.party ? ' ' + escA(x.party) : ''} (tax ₹ ${fmt(x.tax)})`).join(', ')}${a.length > 8 ? ` and ${a.length - 8} more` : ''}`).join('; ') + '.';
+}
 // Turnover from the sales vouchers, used only when Tally's GSTR-3B report cannot be read
 // Which side a debit or credit note belongs to, from the groups of its ledgers rather than from its name alone
+// (a supplier's bill entered as a Credit Note is input tax; a customer's as a Debit Note is output tax) and which way it goes:
+//   cnPur, dnPurAdd: adds to purchases     cnPurRet: reduces purchases, as a debit note does
+//   dnSale, cnSaleAdd: adds to sales       dnSaleRet: reduces sales, as a credit note does
 function noteSide(v, info, b) {
+  const isD = /debit note/.test(b), isC = /credit note/.test(b); if (!isD && !isC) return '';
+  const net = re => v.lines.reduce((a, l) => a + (re.test(info(l.led).prim || '') && !info(l.led).head ? l.amt : 0), 0);
   const has = (re, s) => v.lines.some(l => re.test(info(l.led).prim || '') && l.amt * s > 0);
-  if (/debit note/.test(b) && has(/sales/, 1) && !has(/purchase|expense|fixed/, 1)) return 'dnSale';
-  if (/credit note/.test(b) && has(/purchase/, -1) && !has(/sales|income/, -1)) return 'cnPur';
+  const cred = /creditor/.test(info(v.party).prim || '') || v.lines.some(l => /creditor/.test(info(l.led).prim || ''));
+  const sal = net(/sales/), pur = net(/purchase|fixed/), exp = cred ? net(/expense/) : 0;
+  if (isD) {
+    if (has(/sales/, 1) && !has(/purchase|expense|fixed/, 1)) return 'dnSale';
+    if (sal < -0.005 && Math.abs(pur) < 0.005) return 'dnSaleRet';
+    if (Math.abs(sal) < 0.005 && (pur < -0.005 || (Math.abs(pur) < 0.005 && exp < -0.005))) return 'dnPurAdd';
+    return '';
+  }
+  if (has(/purchase/, -1) && !has(/sales|income/, -1)) return 'cnPur';
+  if (Math.abs(sal) < 0.005) { const p = Math.abs(pur) >= 0.005 ? pur : exp; if (p < -0.005) return 'cnPur'; if (p > 0.005) return 'cnPurRet'; }
+  if (sal > 0.005 && Math.abs(pur) < 0.005) return 'cnSaleAdd';
   return '';
+}
+// Set-off and payment of GST: a voucher whose every line is a GST ledger, GST payable or paid, bank, cash, round off,
+// interest, late fee or penalty moves or pays tax already counted. It is never fresh credit.
+// The name must be made of GST words only: "GST PAID", "Output CGST @ 9%", "Electronic Cash Ledger"; not "GST Filing Fees" or "GST Audit"
+const GST_MOVE = n => { const s = String(n || '').toLowerCase(); return /\b([cis]|ut)?gst\b|input\s*tax|output\s*tax|electronic\s*(cash|credit)\s*ledger|\bitc\b/.test(s)
+  && !s.replace(/\b([cis]|ut)?gst\b|\b(integrated|central|state|ut|tax|input|output|itc|electronic|credit|cash|ledger|paid|payable|payment|liability|set|off|setoff|dues?|account|rcm|reverse|charge|fy|dr|cr|on|of|and|a|c)\b|[\d\W_]+/g, '').trim(); };
+const BANK_LED = n => /\b(bank|cash)\b/i.test(n) && !/charge|commission|fees?\b|expense|interest|loan\s*process/i.test(n);
+function gstSetoff(v, info) {
+  let gst = false;
+  const all = (v.lines || []).length > 1 && v.lines.every(l => { const f = info(l.led), n = lnm(l.led), p = f.prim || '';
+    if (f.head) return (gst = true);
+    if (/bank|cash/.test(p) || GST_DUES.test(n) || NOT_SUPPLY_LINE.test(n)) return true;
+    if (/sundry|purchase|sales|fixed/.test(p)) return false;
+    return GST_MOVE(n); });
+  if (!all || !gst) return false;
+  if (!/input tax credit/i.test(v.adj || '')) return true;
+  // With a stat adjustment for input tax credit it is a claim (reverse charge), unless every debit is to output or payable tax
+  return v.lines.filter(l => info(l.led).head && l.amt < 0).every(l => /output|payable|liabilit/i.test(l.led));
 }
 function autoSalesSummary(V, L, base) {
   const info = n => L[String(n).toLowerCase()] || { head: null, party: false };
@@ -10534,8 +10656,30 @@ function autoSalesSummary(V, L, base) {
   // and reports them in a note. Section 15(2)(c) puts them in the value of the goods sold; section 8(a) gives them the goods' taxability.
   // Exports and supplies to SEZ, told by the sales ledger's or voucher type's name: zero-rated (section 16, IGST Act), 3.1(b).
   // Under an LUT they carry no tax, but they are not exempt: section 17(2) and Rule 42 keep zero-rated supplies out of E.
-  const oth = { total: 0, n: 0, led: {} };
-  const zLed = {}, isZ = (v, n) => { const t = `${n || ''} | ${v.type || ''}`; return /\b(exports?|sez|zero[\s-]*rated|lut)\b/i.test(t) && !/export\s+quality|deemed/i.test(t); };
+  const oth = { total: 0, n: 0, led: {} }, wrongT = [];
+  // Bills with no GST at all, looked at one by one: exempt by the ledger's name, the bill or the item (sure), exempt only
+  // because no GST was charged and nothing says otherwise (plain), and taxable goods on which GST was missed (missed)
+  const noG = { n: 0, sure: 0, plain: 0, led: {} }, missed = { total: 0, n: 0, bills: [], back: 0 };
+  const untaxed = (v, sl, sign) => {
+    noG.n++;
+    const put = (kind, l, amt) => {
+      if (kind === 'e') { e += amt; noG.sure += amt; }
+      else if (kind === 'x') { c += amt; noG.sure += amt; }
+      else if (kind === 'm') { a += amt; if (sign < 0) missed.back += amt; else { missed.total += amt; const last = missed.bills[missed.bills.length - 1]; if (last && last.v === v._i && last.no === v.no && last.date === v.date) last.amt += amt; else { missed.n++; missed.bills.push({ v: v._i, no: v.no, date: v.date, party: v.party, led: l.led, amt }); } } }
+      else { c += amt; noG.plain += amt; noG.led[l.led] = (noG.led[l.led] || 0) + amt; }
+    };
+    const say = t => /non.?gst/i.test(t) ? 'e' : /exempt|nil/i.test(t) ? 'x' : /taxable/i.test(t) ? 'm' : '';
+    sl.forEach(l => {
+      const x = lnm(l.led), amt = sign * Math.abs(l.amt);
+      const own = /non[\s-]*gst|without\s*gst/i.test(x) ? 'e' : EV_EXEMPT_LED.test(x) ? 'x' : /sales/.test(info(l.led).prim || '') && !/\b(rmc|apmc|mandi|market)\b/i.test(x) && EV_STD.includes(nmRate(x)) ? 'm' : ''; // "RMC @ 0.60%" is a market cess, not a GST rate
+      const it = (v.inv || []).filter(y => String(y.led || '').toLowerCase() === String(l.led).toLowerCase() || (!y.led && sl.length === 1));
+      const val = it.reduce((s, y) => s + Math.abs(y.amt || 0), 0);
+      // The items on the bill say more than the ledger's name, when they make up the whole of its line
+      if (it.length && Math.abs(val - Math.abs(l.amt)) < 1) { let left = Math.abs(l.amt); it.forEach((y, k) => { const p = k === it.length - 1 ? left : Math.abs(y.amt || 0); left -= p; put(say(y.tax || itemTaxOn(window._autoItems, y.item, v.date) || '') || own, l, sign * p); }); }
+      else put(own, l, amt);
+    });
+  };
+  const zLed = {}, isZ = (v, n) => { const t = `${n || ''} | ${v.type || ''} | ${v.nat || ''} | ${/sez/i.test(v.regtype || '') ? 'sez' : ''}`; return /\b(exports?|sez|zero[\s-]*rated|lut)\b/i.test(t) && !/export\s+quality|deemed/i.test(t); };
   const addZ = (n, amt) => { z += amt; zLed[n || 'Sales'] = (zLed[n || 'Sales'] || 0) + amt; };
   const chg = { total: 0, onExempt: 0, onTaxed: 0, n: 0, byLed: {}, bills: [] };
   const isChg = l => /expense|income/.test(info(l.led).prim || '');
@@ -10559,7 +10703,8 @@ function autoSalesSummary(V, L, base) {
     if (v.cancelled) return;
     const b = (base[v.type.toLowerCase()] || v.type).toLowerCase();
     // A debit note raised on a customer (price increase) is a sale; a credit note on the purchase side is not a sales return
-    const side = noteSide(v, info, b), isS = /sales/.test(b) || side === 'dnSale', isCN = /credit note/.test(b) && side !== 'cnPur';
+    const side = noteSide(v, info, b), isS = /sales/.test(b) || side === 'dnSale' || side === 'cnSaleAdd', isCN = (/credit note/.test(b) && !/^(cnPur|cnPurRet|cnSaleAdd)$/.test(side)) || side === 'dnSaleRet';
+    if (/^(dnSale|dnSaleRet|cnSaleAdd)$/.test(side)) wrongT.push({ side, no: v.no || '', date: v.date, party: v.party || '', type: v.type, tax: v.lines.reduce((s2, l) => s2 + (info(l.led).head ? Math.abs(l.amt) : 0), 0) });
     if (!isS && !isCN) {
       // Income booked by Receipt or Journal with output GST: not counted, but said
       if (/receipt|journal/.test(b) && v.lines.some(l => info(l.led).head && l.amt > 0)) v.lines.forEach(l => { if (l.amt > 0 && /sales|incomes/.test(info(l.led).prim || '')) { oth.total += l.amt; oth.n++; oth.led[l.led] = (oth.led[l.led] || 0) + l.amt; } });
@@ -10571,7 +10716,7 @@ function autoSalesSummary(V, L, base) {
     if (v.inv && v.inv.length && v.inv.every(x => x.tax)) {
       const taxedInv = v.lines.some(l => info(l.led).head);
       v.inv.forEach(x => { const key = (x.item || '?') + ' | ' + x.tax + ' | ' + (taxedInv ? 'invoice with GST' : 'invoice without GST'); const o = items[key] = items[key] || { amt: 0, n: 0 }; o.amt += sign * Math.abs(x.amt); o.n++; });
-      v.inv.forEach(x => { const amt = sign * Math.abs(x.amt), t = x.tax.toLowerCase(); if (isZ(v, x.led)) addZ(x.led, amt); else if (/non.?gst/.test(t)) e += amt; else if (/exempt|nil/.test(t)) { c += amt; if (taxedInv) exGst += amt; } else a += amt; });
+      v.inv.forEach(x => { const amt = sign * Math.abs(x.amt), t = x.tax.toLowerCase(); if (isZ(v, x.led)) addZ(x.led, amt); else if (/non.?gst/.test(t)) e += amt; else if (/exempt|nil/.test(t)) { c += amt; if (taxedInv) exGst += amt; } else { a += amt; if (!taxedInv) { if (sign < 0) missed.back += amt; else { missed.total += amt; const last = missed.bills[missed.bills.length - 1]; if (last && last.no === v.no && last.date === v.date) last.amt += amt; else { missed.n++; missed.bills.push({ no: v.no, date: v.date, party: v.party, led: x.led, amt }); } } } } });
       // Ledger lines beside the stock items (packing, freight recovered, an exempt sales ledger) are not lost
       const stk = new Set(v.inv.map(x => String(x.led || '').toLowerCase()));
       if (!stk.has('')) v.lines.forEach(l => {
@@ -10580,7 +10725,7 @@ function autoSalesSummary(V, L, base) {
         if (isTcs(l)) { tcs.total += amt; tcs.byLed[l.led] = (tcs.byLed[l.led] || 0) + amt; tcs.n++; return; }
         if (isZ(v, l.led)) { addZ(l.led, amt); return; }
         if (/non[\s-]*gst|without\s*gst/i.test(l.led)) { e += amt; exLed[l.led] = (exLed[l.led] || 0) + amt; return; }
-        if (EV_EXEMPT_LED.test(l.led)) { c += amt; exLed[l.led] = (exLed[l.led] || 0) + amt; if (taxedInv) exGst += amt; return; }
+        if (EV_EXEMPT_LED.test(lnm(l.led))) { c += amt; exLed[l.led] = (exLed[l.led] || 0) + amt; if (taxedInv) exGst += amt; return; }
         if (isChg(l) && !/gst|both/.test(f.approp || '')) { noteChg(v, l, sign, taxedInv); return; }
         if (taxedInv) a += amt; else c += amt;
       });
@@ -10610,7 +10755,7 @@ function autoSalesSummary(V, L, base) {
       else ch.forEach(l => noteChg(v, l, sign, taxed));
     }
     if (sl.length && sl.some(l => isZ(v, l.led))) { const zl = sl.filter(l => isZ(v, l.led)); zl.forEach(l => addZ(l.led, sign * Math.abs(l.amt))); sl = sl.filter(l => !zl.includes(l)); if (!sl.length) return; }
-    if (!taxed) { c += sign * sl.reduce((s2, l) => s2 + Math.abs(l.amt), 0); return; }
+    if (!taxed) { untaxed(v, sl, sign); return; }
     { // A bill with GST and stock items but no taxability on its lines, charging less GST than any rate on all its goods:
       // part of it is exempt. Items sold elsewhere only with GST are the taxable part; when the GST on the bill is a rate in
       // force on them alone, everything else on the bill carried no tax and is exempt (as Tally's GSTR-3B counts it).
@@ -10658,19 +10803,22 @@ function autoSalesSummary(V, L, base) {
     // A bill without stock items that charges GST can still carry an exempt sales ledger ("Sales Exempt", "Nil rated",
     // "Non-GST"): that line is exempt turnover, as Rule 42 requires, though Tally's GSTR-3B puts the whole bill in 3.1(a)
     sl.forEach(l => {
-      const amt = sign * Math.abs(l.amt), n = String(l.led);
-      if (/non[\s-]*gst|without\s*gst/i.test(n)) { e += amt; exLed[n] = (exLed[n] || 0) + amt; }
-      else if (/exempt|nil[\s-]*rated|tax[\s-]*free|without\s*tax|\bnil\b|(?<![\d.])0(?:\.0+)?\s*%/i.test(n)) { c += amt; exGst += amt; exLed[n] = (exLed[n] || 0) + amt; }
+      const amt = sign * Math.abs(l.amt), n = String(l.led), x = lnm(n);
+      if (/non[\s-]*gst|without\s*gst/i.test(x)) { e += amt; exLed[n] = (exLed[n] || 0) + amt; }
+      else if (/exempt|nil[\s-]*rated|tax[\s-]*free|without\s*tax|\bnil\b|(?<![\d.])0(?:\.0+)?\s*%/i.test(x)) { c += amt; exGst += amt; exLed[n] = (exLed[n] || 0) + amt; }
       else a += amt;
     });
   });
   // For the diagnostic: sales by item and taxability, so a difference from Tally's GSTR-3B can be traced
   try { autoLog('sales-by-item', { a, c, e, byItem, byInvoice, items: Object.entries(items).sort((x, y) => Math.abs(y[1].amt) - Math.abs(x[1].amt)).slice(0, 80).map(([k, o]) => [k, +o.amt.toFixed(2), o.n]) }); } catch (er) {}
-  return { a, oth, b: z, zLed, c, e, byItem, byInvoice, exGst, exLed, mixedSplit, chg, unsure, tcs, byMaster };
+  return { a, oth, b: z, zLed, c, e, byItem, byInvoice, exGst, exLed, mixedSplit, chg, unsure, tcs, byMaster, noG, missed, wrongT };
 }
 // Notes on what autoSalesSummary left out of turnover or could not settle
 function autoSalesNotes(t) {
   const out = [], r2 = x => Math.round(x * 100) / 100;
+  if (t.noG && Math.abs(t.noG.plain) >= 1) out.push(`<b>Exempt sales found bill by bill:</b> ₹ ${fmt(r2(t.noG.plain))} was billed without GST through ledgers whose names do not say exempt (${Object.entries(t.noG.led).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 4).map(([n, v]) => `${escA(n)} ₹ ${fmt(r2(v))}`).join(', ')}), beside ₹ ${fmt(r2(t.noG.sure))} that Tally marks or names as exempt. It is counted in 3.1(c), so in E (section 2(47) with section 17(2)). If any of it is an export or SEZ supply, or goods on which GST was missed, correct it in Tally.`);
+  if (t.missed && t.missed.total >= 1) out.push(`<b>Check: GST missing on taxable sales of ₹ ${fmt(r2(t.missed.total))}, ${t.missed.n} bill(s).</b> The ledger or item is taxable, but the bill carries no GST. They are counted as taxable, 3.1(a), not as exempt: ${t.missed.bills.slice(0, 10).map(b => `${escA(b.no || '?')} of ${fmtDate(b.date)}${b.party ? ' ' + escA(b.party) : ''} ₹ ${fmt(r2(b.amt))} (${escA(b.led || 'item')})`).join('; ')}${t.missed.bills.length > 10 ? `; and ${t.missed.bills.length - 10} more` : ''}. If the goods are exempt, move them to an exempt sales ledger; if not, charge the GST with a debit note (section 34(3) of the CGST Act).`);
+  if (t.wrongT && t.wrongT.length) out.push(wrongTypeNote(t.wrongT, 'customer'));
   if (t.oth && t.oth.total >= 1) out.push(`<b>Check: income of ₹ ${fmt(r2(t.oth.total))} with GST booked by Receipt or Journal</b> (${Object.entries(t.oth.led).map(([n, v]) => `${escA(n)} ₹ ${fmt(r2(v))}`).join(', ')}) is not in the turnover above. If it is in GSTR-3B, add it to 3.1(a).`);
   if (Math.abs(t.b || 0) >= 1) out.push(`<b>Exports and SEZ sales ₹ ${fmt(r2(t.b))}</b> (${Object.entries(t.zLed).map(([n, v]) => `${escA(n)} ₹ ${fmt(r2(v))}`).join(', ')}) are in 3.1(b), told by the ledger or voucher type name. They are zero-rated, not exempt (section 16, IGST Act), so they do not raise the reversal.`);
   const ch = t.chg;
@@ -10719,7 +10867,7 @@ async function autoRunOne(c) {
   astepSet(3);
   // For a whole year Tally's own GSTR-3B report is not asked for: it is the heaviest report in Tally (often tried in several
   // forms, and often refused anyway) and froze Tally on large companies. Turnover comes from the sales vouchers, item by item.
-  let g3b = yr ? null : await autoGstr3b(c, M);
+  AUTO.g3bWhy = ''; let g3b = yr ? null : await autoGstr3b(c, M);
   if (yr) aliveLog('Whole year: Tally\'s GSTR-3B report is not asked for (it is the heaviest report in Tally); turnover from the sales vouchers');
   aliveLog('Turnover worked out item by item from the sales vouchers');
   astepSet(4);
@@ -10764,7 +10912,7 @@ async function autoRunOne(c) {
     const ht = rc.held.reduce((a, h) => a + h.tax, 0);
     pr.notes.push(`${rc.held.length} reverse charge payment(s) without party details (tax ₹ ${fmt(ht)}) are counted. <b>Compare with a GSTR-3B export</b> (step 4) confirms them.`);
   }
-  { const rn = autoRcmNamedRows(V, L, base);
+  { const rn = autoRcmNamedRows(V, L, base, c.gstin);
     if (rn.rows.length) {
       pr.rows.push(...rn.rows);
       const ls = Object.entries(rn.sum).sort((a, b) => b[1].tax - a[1].tax);
@@ -10781,6 +10929,8 @@ async function autoRunOne(c) {
   let rows3b;
   if (g3b) autoSalesSummary(V, L, base); // logs the item-wise split for the diagnostic
   const notes = [`Read from TallyPrime (port ${c.port}): ${V.length} voucher(s) of ${M.label}, ${pr.rows.length} purchase line(s) with input tax.`].concat(pr.notes);
+  if (AUTO.g3bWhy) notes.push(`<b>Tally's GSTR-3B of ${M.label}: not read.</b> Tally answered, but ${AUTO.g3bWhy}, so it was not used.`);
+  if (AUTO.periodLeft) { notes.push(`<b>Period in Tally:</b> ${escA(AUTO.periodLeft)}`); AUTO.periodLeft = null; }
   const salesCsv = () => { const t = autoSalesSummary(V, L, base); return { t, rows: top.concat([['Table', 'Nature of Supplies', 'Taxable Value'], ['3.1(a)', 'Outward taxable supplies', t.a.toFixed(2)], ['3.1(b)', 'Outward taxable supplies (zero rated)', (t.b || 0).toFixed(2)], ['3.1(c)', 'Other outward supplies (Nil rated, exempted)', t.c.toFixed(2)]].concat(t.e ? [['3.1(e)', 'Non-GST outward supplies', t.e.toFixed(2)]] : [])) }; };
   if (Array.isArray(g3b)) rows3b = top.concat([['Particulars', 'Taxable Amount', 'IGST', 'CGST', 'SGST/UTGST', 'Cess', 'Tax Amount']]).concat(g3b);
   else if (g3b && g3b.text) rows3b = null; // Tally's own GSTR-3B as text: used as it is
@@ -11202,7 +11352,7 @@ function autoRenderResults() {
   if ($('auto_books_btn')) { const on = R.some(r => r.state && r.books); $('auto_books_btn').disabled = !on; $('auto_books_btn').title = on ? 'Tally\'s own ledger totals for the month compared with every voucher read, and the arithmetic worked out a second time' : 'Available once a company has been worked out'; }
   if ($('auto_chk_btn')) { const on = R.some(r => r.state); $('auto_chk_btn').disabled = !on; $('auto_chk_btn').title = on ? 'Choose one or more GSTR-3B Excel exports from Tally; each file finds its company by its GSTIN' : 'Available once a company has been worked out'; }
   if (!R.length) { $('auto_results').innerHTML = ''; return; }
-  const st = r => r.error ? ['bad', 'Failed: ' + r.error] : r.books && r.books.nBad ? ['bad', `Read differs from Tally's books (${r.books.nBad} ledger${r.books.nBad === 1 ? '' : 's'})`] : r.maths && !r.maths.ok ? ['bad', 'Arithmetic check failed'] : r.vch === 0 ? ['bad', `No vouchers in ${escA(r.month || 'this month')}: check the month`] : r.rcmPending && !r.chk ? ['bad', `Reverse charge credit missing: check with GSTR-3B`] : r.turnDiff && !r.chk ? ['warn', 'Turnover differs from sales vouchers'] : r.missLed && r.missLed.length ? ['warn', `XML will create ledger: ${r.missLed[0]}`] : r.blocked ? ['bad', 'Not worked out (turnover missing or no sales)'] : r.gap ? ['warn', 'ITC differs from GSTR-3B Table 4(A)'] : r.checks ? ['warn', `To check: ${(r.checkNames || []).slice(0, 3).join(', ') || r.checks + ' ledger(s)'}${(r.checkNames || []).length > 3 ? ` +${r.checkNames.length - 3}` : ''}`] : ['ok', 'Ready to review'];
+  const st = r => r.error ? ['bad', 'Failed: ' + r.error] : r.g3bBad ? ['bad', 'GSTR-3B not read: same figures as another month'] : r.books && r.books.nBad ? ['bad', `Read differs from Tally's books (${r.books.nBad} ledger${r.books.nBad === 1 ? '' : 's'})`] : r.maths && !r.maths.ok ? ['bad', 'Arithmetic check failed'] : r.vch === 0 ? ['bad', `No vouchers in ${escA(r.month || 'this month')}: check the month`] : r.rcmPending && !r.chk ? ['bad', `Reverse charge credit missing: check with GSTR-3B`] : r.turnDiff && !r.chk ? ['warn', 'Turnover differs from sales vouchers'] : r.missLed && r.missLed.length ? ['warn', `XML will create ledger: ${r.missLed[0]}`] : r.blocked ? ['bad', 'Not worked out (turnover missing or no sales)'] : r.gap ? ['warn', 'ITC differs from GSTR-3B Table 4(A)'] : r.checks ? ['warn', `To check: ${(r.checkNames || []).slice(0, 3).join(', ') || r.checks + ' ledger(s)'}${(r.checkNames || []).length > 3 ? ` +${r.checkNames.length - 3}` : ''}`] : ['ok', 'Ready to review'];
   const order = r => r.error ? 0 : r.rcmPending && !r.chk ? 1 : r.blocked ? 1 : r.gap ? 2 : r.checks ? 3 : 4;
   const sorted = R.map((r, i) => ({ r, i })).sort((a, b) => order(a.r) - order(b.r));
   $('auto_results').innerHTML = `<div class="card-title" style="margin-top:6px"><span>Batch: ${R.length} compan${R.length === 1 ? 'y' : 'ies'}, ${$('meta_period').value}</span></div><div class="scroll"><table><thead><tr><th>Company</th><th>GSTIN</th><th style="text-align:right">ITC, T (₹)</th><th style="text-align:right">Reversal 4(B)(1) (₹)</th><th>Status</th><th>Second opinion</th><th>Turnover from</th><th>Tally's GSTR-3B</th><th></th></tr></thead><tbody>
@@ -11270,7 +11420,7 @@ async function autoChkRun(i, file, quiet) {
   // Always start from the Auto working, so checking twice (or with Check all, then Check) gives the same result
   applyState(r.autoState || r.state);
   calcAll();
-  const before = { a: r.a31 != null ? r.a31 : +$('imp_31a').value || 0, c: r.c31 != null ? r.c31 : +$('imp_31c').value || 0, T: (window._calc1 || {}).T || 0, rev: (window._calc1 || {}).rev4B1 || 0 };
+  const before = { a: r.a31 != null ? r.a31 : +$('imp_31a').value || 0, c: r.c31 != null ? r.c31 : +$('imp_31c').value || 0, e: +$('imp_31e').value || 0, T: (window._calc1 || {}).T || 0, rev: (window._calc1 || {}).rev4B1 || 0 };
   const rows = JSON.parse(JSON.stringify(importedRows));
   window._autoInject = { rows, notes: [`Checked against Tally's GSTR-3B export (${file.name}): turnover and Table 4 now come from Tally.`] };
   await new Promise(res => { window._afterUpload = res; processUploadedFiles([file]); });
@@ -11282,7 +11432,7 @@ async function autoChkRun(i, file, quiet) {
     return say(`${r.name}: ITC Desk could not read ${turn < 1 ? 'the turnover (3.1)' : 'Table 4'} in ${file.name}. Nothing changed. ${turn < 1 ? 'The export is probably condensed (only the 3.1 total, without 3.1(a) to (e)). In Tally\'s GSTR-3B press Alt+F5 for the detailed view, then Alt+E to export again.' : 'Export GSTR-3B again from Tally (Alt+E, Excel).'}`);
   }
   const k = window._calc1 || {}, tot = h => h ? h.i + h.c + h.s + h.z : null;
-  const after = { a: +$('imp_31a').value || 0, c: +$('imp_31c').value || 0, T: k.T || 0, rev: k.rev4B1 || 0 };
+  const after = { a: +$('imp_31a').value || 0, c: +$('imp_31c').value || 0, e: +$('imp_31e').value || 0, T: k.T || 0, rev: k.rev4B1 || 0 };
   const t4a = imp3B ? tot(imp3B.a) : null, b1 = imp3B ? tot(imp3B.b1) : null;
   const near = (x, y) => Math.abs((x || 0) - (y || 0)) < 1;
   // Credit in the vouchers (capital goods included, as in Table 4(A)), compared head by head as the importer does
@@ -11290,7 +11440,7 @@ async function autoChkRun(i, file, quiet) {
   const itc = got.i + got.c + got.s, headGap = imp3B && imp3B.a ? Math.abs(got.i - imp3B.a.i) + Math.abs(got.c - imp3B.a.c) + Math.abs(got.s - imp3B.a.s) : 0;
   const rcmMine = importedRows.filter(x => x.rcmCalc).reduce((a, x) => a + (x.igst || 0) + (x.cgst || 0) + (x.sgst || 0), 0);
   const chk = { file: file.name, at: fmtStamp(new Date()), before, after, itc, t4a, headGap, b1, rcm: imp3B ? tot(imp3B.a3) : null, rcmMine: rcmMine || null };
-  chk.ok = near(before.a, after.a) && near(before.c, after.c) && (t4a == null || headGap <= 1);
+  chk.ok = near(before.a, after.a) && near(before.c + before.e, after.c + after.e) && (t4a == null || headGap <= 1);
   const gapT = /differs from GSTR-3B Table 4\(A\)/.test(impNotes.join(' '));
   chk.stateT = collectState(); chk.revT = after.rev;
   // Turnover basis: Tally's GSTR-3B counts an exempt item on an invoice that also charges GST as taxable.
@@ -11303,13 +11453,15 @@ async function autoChkRun(i, file, quiet) {
       impNotes = impNotes.filter(n => !/3\.1\(a\) may include sales without tax/.test(n));
       impNotes.push(`<b>Turnover is the item-wise split from Tally's vouchers.</b> Tally's GSTR-3B shows 3.1(a) ₹ ${fmt(after.a)} and 3.1(c) ₹ ${fmt(after.c)}, because it counts exempt items worth ₹ ${fmt(S.exGst)}, sold on invoices that also charge GST on other items, as taxable. They are exempt supplies: report 3.1(a) ₹ ${fmt(before.a)} and 3.1(c) ₹ ${fmt(before.c)} in the return.`);
     }
-    $('imp_31a').value = before.a.toFixed(2); $('imp_31c').value = before.c.toFixed(2);
-    ['imp_31a', 'imp_31c'].forEach(id => { $(id).dispatchEvent(new Event('input')); $(id).dispatchEvent(new Event('change')); });
+    $('imp_31a').value = before.a.toFixed(2); $('imp_31c').value = before.c.toFixed(2); $('imp_31e').value = before.e.toFixed(2);
+    ['imp_31a', 'imp_31c', 'imp_31e'].forEach(id => { $(id).dispatchEvent(new Event('input')); $(id).dispatchEvent(new Event('change')); });
     calcAll();
     chk.revV = (window._calc1 || {}).rev4B1 || 0; chk.stateV = collectState();
   }
   chk.basis = chk.explained ? 'vouchers' : 'tally';
   if (chk.basis === 'tally') applyState(chk.stateT);
+  { const x = before.c + before.e, y = after.c + after.e;
+    if (Math.abs(x - y) >= 1) (r.notes = r.notes || []).unshift(`<b>Exempt turnover (E) differs:</b> books, bill by bill, ₹ ${fmt(x)}; GSTR-3B 3.1(c) + 3.1(e) ₹ ${fmt(y)}; difference ₹ ${fmt(Math.abs(x - y))}. The reversal shown now uses ${chk.basis === 'vouchers' ? 'the books' : "Tally's GSTR-3B"}: decide which is right in the comparison (step 4), where both reversals are shown.`); }
   Object.assign(r, { chk, rev: chk.basis === 'vouchers' ? chk.revV : chk.revT, T: after.T, from3b: true, blocked: !!k.blocked, gap: gapT, state: chk.basis === 'vouchers' ? chk.stateV : chk.stateT });
   autoRenderResults(); if (!quiet) autoChkShow(i);
   return say(chk.ok ? `${r.name}: matches Tally's GSTR-3B.` : `${r.name}: differs from Tally's GSTR-3B. See the comparison.`);
@@ -11374,12 +11526,12 @@ function autoChkShow(i) {
   box.style.marginTop = '12px';
   box.innerHTML = `<b>${escA(r.name)}: ${c.ok ? 'matches' : expl ? 'differs from, for a known reason,' : 'differs from'} Tally's GSTR-3B</b> <span class="hint">(${escA(c.file)}, ${c.at})</span>
     <div class="scroll"><table style="margin-top:8px"><thead><tr><th>Figure</th><th style="text-align:right">Auto (from vouchers)</th><th style="text-align:right">Tally's GSTR-3B</th><th style="text-align:right">Difference</th></tr></thead><tbody>
-    ${line('3.1(a) Taxable turnover', c.before.a, c.after.a)}${line('3.1(c) Exempt and nil turnover', c.before.c, c.after.c)}${line('Input tax credit in the vouchers vs Table 4(A)', c.itc != null ? c.itc : c.after.T, c.t4a)}${c.headGap > 1 && Math.abs((c.itc || 0) - (c.t4a || 0)) < 1 ? '<tr><td colspan="4" style="color:var(--bad)">Same total, but split differently between IGST, CGST and SGST.</td></tr>' : ''}
+    ${line('3.1(a) Taxable turnover', c.before.a, c.after.a)}${line('3.1(c) Exempt and nil turnover', c.before.c, c.after.c)}${c.before.e != null && (c.before.e || c.after.e) ? line('3.1(e) Non-GST turnover', c.before.e, c.after.e) : ''}${c.before.e != null ? line('E of Rule 42: 3.1(c) + 3.1(e)', c.before.c + c.before.e, c.after.c + c.after.e) : ''}${line('Input tax credit in the vouchers vs Table 4(A)', c.itc != null ? c.itc : c.after.T, c.t4a)}${c.headGap > 1 && Math.abs((c.itc || 0) - (c.t4a || 0)) < 1 ? '<tr><td colspan="4" style="color:var(--bad)">Same total, but split differently between IGST, CGST and SGST.</td></tr>' : ''}
     ${c.rcm != null && c.rcmMine != null ? line('of which reverse charge, worked out vs 4(A)(3)', c.rcmMine, c.rcm) : ''}
     <tr><td>Already reversed in Tally, 4(B)(1)</td><td></td><td style="text-align:right">${c.b1 == null ? '-' : fmt(c.b1)}</td><td></td></tr>
     ${c.revV != null ? `<tr><td><b>Reversal, 4(B)(1)</b></td><td style="text-align:right">${c.basis === 'vouchers' ? '<b>' + fmt(c.revV) + '</b> ✓' : fmt(c.revV)}</td><td style="text-align:right">${c.basis === 'tally' ? '<b>' + fmt(c.revT) + '</b> ✓' : fmt(c.revT)}</td><td class="hint">✓ = used</td></tr>` : `<tr><td><b>Reversal to report, 4(B)(1)</b></td><td></td><td style="text-align:right"><b>${fmt(c.revT)}</b></td><td></td></tr>`}
     </tbody></table></div>
-    ${c.revV != null ? `<div style="margin-top:8px">${c.explained ? `<b>The turnover difference is fully explained:</b> exempt items worth ₹ ${fmt(c.exGst)} were sold on invoices that also charge GST on other items. Tally's GSTR-3B counts them in 3.1(a); they are exempt supplies and belong in 3.1(c). ITC Desk therefore uses the item-wise split from the vouchers for Rule 42. <b>Correct 3.1(a) and 3.1(c) in the return as well</b> (3.1(a) ₹ ${fmt(c.before.a)}, 3.1(c) ₹ ${fmt(c.before.c)}).` : `The turnover difference is not explained by exempt items on GST invoices${c.exGst ? ` (₹ ${fmt(c.exGst)})` : ''}, so Tally's GSTR-3B figures are used. Find the vouchers behind the difference in Tally before filing.`}
+    ${c.revV != null ? `<div style="margin-top:8px">${c.explained ? `<b>The turnover difference is fully explained:</b> exempt items worth ₹ ${fmt(c.exGst)} were sold on invoices that also charge GST on other items. Tally's GSTR-3B counts them in 3.1(a); they are exempt supplies and belong in 3.1(c). ITC Desk therefore uses the item-wise split from the vouchers for Rule 42. <b>Correct 3.1(a) and 3.1(c) in the return as well</b> (3.1(a) ₹ ${fmt(c.before.a)}, 3.1(c) ₹ ${fmt(c.before.c)}).` : `The turnover difference is not explained by exempt items on GST invoices${c.exGst ? ` (₹ ${fmt(c.exGst)})` : ''}, so Tally's GSTR-3B figures are used for now. Both reversals are shown above: <b>choose the right one below</b>. Find the vouchers behind the difference in Tally before filing.`}
       <div style="margin-top:6px"><button class="sm${c.basis === 'vouchers' ? ' p' : ''}" onclick="autoChkBasis(${i},'vouchers')">Use the vouchers' split</button> <button class="sm${c.basis === 'tally' ? ' p' : ''}" onclick="autoChkBasis(${i},'tally')">Use Tally's GSTR-3B</button></div></div>` : ''}
     ${c.ok || c.revV != null ? '' : `<div style="margin-top:8px">A turnover difference usually means sales vouchers that Tally keeps out of GSTR-3B ("Not relevant for this return" or "Uncertain"), or an item with the wrong taxability. A credit difference usually means a debit note, a journal or a bill kept out of the return. ITC Desk now uses Tally's figures; Open the company to see the notes.</div>`}`;
   box.scrollIntoView({ behavior: glideBy(), block: 'nearest' });
