@@ -1151,6 +1151,53 @@ button.sm.danger { opacity: 1; }
 #sealBtn:hover, .topbar #sealBtn:hover { background: var(--acc-bg); color: var(--acc); border-color: var(--acc); }
 #sealBtn:disabled, .topbar #sealBtn:disabled { background: var(--soft); color: var(--meta); border-color: var(--line); }
 @media print { #sealBtn { display: none; } }
+/* ---- v1.0.45: one-step screen changes, gliding highlight, sliding controls. Movement only answers a press. ---- */
+.tab, .tab.on { font-weight: 600; } /* same weight pressed or not, so the tab bar keeps its width */
+#tmore { min-width: 118px; justify-content: center; text-align: center; }
+.tabs { position: relative; }
+.tabs > .tabpill { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 999px; background: var(--acc-fill); box-shadow: 0 1px 2px rgba(92,0,20,.25); pointer-events: none; z-index: 0; transition: transform .2s cubic-bezier(.2,0,0,1), width .2s cubic-bezier(.2,0,0,1); }
+.tabs > .tab, .tabmore > .tab { position: relative; z-index: 1; }
+.tabs.glide > .tab.on, .tabs.glide > .tab.on:hover, .tabs.glide .tabmore > .tab.on, .tabs.glide .tabmore > .tab.on:hover { background: none; box-shadow: none; }
+.fnext button { min-width: 176px; justify-content: center; text-align: center; transition: none; }
+#tpNote { min-height: 18px; }
+/* Sliding control: .sg holds real buttons or radios; .sgw holds a real checkbox or drop-down with .sgf drawn over it */
+.sg, .sgf { --i: 0; --n: 2; position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; box-sizing: border-box; max-width: 100%; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft2); vertical-align: middle; }
+.sg::before, .sgf::before { content: ""; position: absolute; left: 2px; top: 2px; bottom: 2px; width: calc((100% - 4px) / var(--n)); border-radius: 6px; background: var(--acc-fill); transform: translateX(calc(var(--i) * 100%)); transition: transform .2s cubic-bezier(.2,0,0,1); }
+.sg.sg3 { --n: 3; } .sg.sg4 { --n: 4; } .sg.sg5 { --n: 5; }
+.sg.sgnone::before { opacity: 0; }
+.sg button, .sg button:hover, .sg button.on, .sg button.on:hover, .sgf > span { position: relative; z-index: 1; margin: 0 !important; width: auto; min-width: 0; border: 0 !important; background: none !important; box-shadow: none !important; border-radius: 6px !important; padding: 5px 12px !important; font-size: 12.5px; font-weight: 600; line-height: 1.35; text-align: center !important; justify-content: center; color: var(--mut); transition: color .15s ease; white-space: normal; }
+.sg button:hover, .sgf > span:hover { color: var(--acc); }
+.sg button.on, .sg button.on:hover { color: #fff !important; }
+.sg button:active:not(:disabled) { transform: none; }
+.sg button:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.sg:has(> :nth-child(2).on), .sg:has(> :nth-child(2) input:checked) { --i: 1; }
+.sg:has(> :nth-child(3).on) { --i: 2; } .sg:has(> :nth-child(4).on) { --i: 3; } .sg:has(> :nth-child(5).on) { --i: 4; }
+.sgw { position: relative; display: inline-flex; flex: none; max-width: 100%; vertical-align: middle; }
+.sgw > .sgi { position: absolute !important; left: 0; top: 0; width: 100% !important; height: 100% !important; margin: 0 !important; opacity: 0; pointer-events: none; }
+.sgw > .sgf { cursor: pointer; }
+.sgw > .sgf > span { display: flex; align-items: center; user-select: none; }
+.sgi:checked + .sgf, .sgw:has(> select > option:nth-child(2):checked) > .sgf { --i: 1; }
+.sgf > span:first-child, .sgf > span:first-child:hover { color: #fff; }
+.sgi:checked + .sgf > span:first-child, .sgw:has(> select > option:nth-child(2):checked) > .sgf > span:first-child { color: var(--mut); }
+.sgi:checked + .sgf > span:last-child, .sgw:has(> select > option:nth-child(2):checked) > .sgf > span:last-child { color: #fff; }
+.sgi:focus-visible + .sgf { outline: 2px solid var(--acc); outline-offset: 2px; }
+.sgi:disabled + .sgf { opacity: .6; cursor: default; }
+.sw > .sgw { margin-top: -2px; }
+#meta_cat + .sgf { width: 100%; } .metabar .sgw { display: flex; }
+.metabar .sgf > span { padding: 7px 8px !important; white-space: nowrap; }
+.metabar { grid-template-columns: 1.35fr 1.05fr .75fr .85fr 2.05fr; }
+/* The Uiverse switch keeps its markup; its fill now glides, in this tool's crimson */
+.uv-radio { display: grid; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background-color: var(--soft2); box-shadow: none; }
+.uv-radio .uv-radio-opt { z-index: 1; min-width: 0; }
+.uv-radio .uv-radio-name, [data-theme="dark"] .uv-radio .uv-radio-name { padding: 6px 4px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--mut); transition: color .15s ease; }
+.uv-radio .uv-radio-opt input:checked + .uv-radio-name, [data-theme="dark"] .uv-radio .uv-radio-opt input:checked + .uv-radio-name { background: none; color: #fff; }
+[data-theme="dark"] .uv-radio { background-color: var(--soft2); box-shadow: none; }
+.topmore-pop { min-width: 236px; } .topmore-pop .sg { display: grid; margin: 2px 4px; } .topmore-pop .sg button { white-space: nowrap; }
+@media (max-width: 1365px) { .metabar .sgf > span { padding: 7px 5px !important; font-size: 12px; } }
+.coach .sg, .rcmq .rq .opts.sg { display: inline-grid; margin: 4px 0; }
+@media (prefers-reduced-motion: reduce) { .sg::before, .sgf::before, .tabs > .tabpill { transition: none !important; } button:active:not(:disabled) { transform: none; } }
+@media print { .sg::before, .sgf::before, .tabpill { display: none !important; } .sgf { border: 0; background: none; padding: 0; } .sgf > span { padding: 0 !important; color: #000 !important; font-weight: 700; }
+  .sgi:not(:checked):not(select) + .sgf > span:last-child, .sgi:checked + .sgf > span:first-child, .sgw:has(> select > option:nth-child(1):checked) > .sgf > span:last-child, .sgw:has(> select > option:nth-child(2):checked) > .sgf > span:first-child { display: none; } }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
 [data-theme="dark"] tbody tr:hover td { background: #22191C; }
@@ -1264,7 +1311,7 @@ tr.bucket-sum td { border-bottom: 0; }
           <button data-sealok onclick="exportJSON()" title="Save this client's figures as a backup file">Save backup</button>
           <button onclick="$('importFile').click()" title="Open a saved backup file">Load backup</button>
           <input type="file" id="importFile" accept=".json" class="hide" onchange="importJSON(event)">
-          <button data-sealok onclick="toggleTheme()" id="themeBtn">Dark theme</button>
+          <div class="sg" id="themeBtn" role="group" aria-label="Theme"><button data-sealok class="on" aria-pressed="true" onclick="toggleTheme('light')">Light theme</button><button data-sealok aria-pressed="false" onclick="toggleTheme('dark')">Dark theme</button></div>
           <button onclick="uxClear('all')" class="danger" title="Remove every figure on every tab">Clear all</button>
         </div></details>
       </div>
@@ -1274,8 +1321,8 @@ tr.bucket-sum td { border-bottom: 0; }
   <div class="flowbar no-print" id="flowbar">
     <div class="fmode" role="group" aria-label="How you are working">
       <span>Working from</span>
-      <button id="fm_auto" onclick="flowSetMode('auto')" title="ITC Desk reads TallyPrime directly">TallyPrime (Auto)</button>
-      <button id="fm_manual" onclick="flowSetMode('manual')" title="You drop exported files: Tally reports, GSTR-2B or the template">Files (Manual)</button>
+      <div class="sg"><button id="fm_auto" onclick="flowSetMode('auto')" title="ITC Desk reads TallyPrime directly">TallyPrime (Auto)</button>
+      <button id="fm_manual" onclick="flowSetMode('manual')" title="You drop exported files: Tally reports, GSTR-2B or the template">Files (Manual)</button></div>
     </div>
     <ol class="fsteps" id="fsteps"></ol>
     <div class="fnext"><button class="p" id="fnext_btn" onclick="flowNext()">Start</button></div>
@@ -1309,10 +1356,10 @@ tr.bucket-sum td { border-bottom: 0; }
     </div>
     <div>
       <label for="meta_cat"><b>Taxpayer type</b></label>
-      <select id="meta_cat" onchange="calc1();saveState()">
+      <span class="sgw"><select class="sgi" id="meta_cat" onchange="calc1();saveState()">
         <option value="regular">Regular (Rules 42 and 43)</option>
         <option value="bank">Bank, FI or NBFC (50% option)</option>
-      </select>
+      </select><span class="sgf" aria-hidden="true"><span>Regular (Rules 42 and 43)</span><span>Bank, FI or NBFC (50% option)</span></span></span>
     </div>
   </div>
 
@@ -1345,7 +1392,7 @@ tr.bucket-sum td { border-bottom: 0; }
 
         <details class="side-note">
           <summary class="lead" style="cursor:pointer">Manual import: where are the client's books kept, and what to export</summary>
-          <div class="seg no-print" role="tablist" style="margin:6px 0 10px">
+          <div class="sg sg3 no-print" role="group" aria-label="Where the client's books are kept" style="margin:6px 0 10px">
             <button class="sm on" id="rt_tally" onclick="importRoute('tally')">TallyPrime</button>
             <button class="sm" id="rt_portal" onclick="importRoute('portal')">Other software, or none</button>
             <button class="sm" id="rt_tmpl" onclick="importRoute('tmpl')">Excel template</button>
@@ -1390,10 +1437,10 @@ tr.bucket-sum td { border-bottom: 0; }
           </div>
         </div>
         <div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap">
-          <select id="ai_scope" style="width:auto">
+          <span class="sgw"><select class="sgi" id="ai_scope" aria-label="Which ledgers">
             <option value="check">Ledgers marked Check</option>
             <option value="auto">Every ledger not set by you</option>
-          </select>
+          </select><span class="sgf" aria-hidden="true"><span>Ledgers marked Check</span><span>Every ledger not set by you</span></span></span>
           <button class="sm p" id="ai_go" onclick="aiSuggest()">Suggest buckets</button>
           <button class="sm hide" id="ai_stop" onclick="aiStop()">Stop</button>
           <span class="hint" id="ai_status">Not checked yet.</span>
@@ -1500,7 +1547,7 @@ tr.bucket-sum td { border-bottom: 0; }
         <span>A. Input tax credit for the period</span>
         <div class="row no-print">
           <label style="margin:0;display:flex;align-items:center;gap:6px;color:var(--ink)">
-            <input type="checkbox" id="headMode" onchange="toggleHeadMode();calc1();saveState()">
+            <span class="sgw"><input type="checkbox" role="switch" class="sgi" id="headMode" onchange="toggleHeadMode();calc1();saveState()"><span class="sgf" aria-hidden="true"><span>Off</span><span>On</span></span></span>
             Enter IGST, CGST and SGST separately
           </label>
           <button class="sm" onclick="loadEx1()" title="Fills in a new set of made-up figures each time">Load example</button>
@@ -1596,7 +1643,7 @@ tr.bucket-sum td { border-bottom: 0; }
       </div>
 
       <div class="sw">
-        <input type="checkbox" id="D2on" onchange="calc1();saveState()">
+        <span class="sgw"><input type="checkbox" role="switch" class="sgi" id="D2on" onchange="calc1();saveState()"><span class="sgf" aria-hidden="true"><span>Off</span><span>On</span></span></span>
         <label for="D2on">
           <b>Apply D2, 5% of common credit.</b> Tick only if common inputs or input services are partly used for non-business purposes (Rule 42(1)(j)). Leave it off if all non-business use is already in T1, or there is none.
         </label>
@@ -1846,7 +1893,7 @@ tr.bucket-sum td { border-bottom: 0; }
         </div>
       </div>
       <div class="sw">
-        <input type="checkbox" id="D2on2" onchange="calc2();saveState()">
+        <span class="sgw"><input type="checkbox" role="switch" class="sgi" id="D2on2" onchange="calc2();saveState()"><span class="sgf" aria-hidden="true"><span>Off</span><span>On</span></span></span>
         <label for="D2on2">Include D2, 5% of common credit, in the monthly and annual figures. Scroll the table right for the reversal, shortfall and interest.</label>
       </div>
 
@@ -1975,7 +2022,7 @@ tr.bucket-sum td { border-bottom: 0; }
         </div>
       </div>
       <div class="asteps" id="asteps">
-        <div class="as" id="as0"><span class="asn">1</span><div><b>Choose return period</b><small>The return period to work out, every time</small><div class="uv-radio no-print" role="radiogroup" aria-label="Single period or full year"><label class="uv-radio-opt"><input type="radio" name="auto_psw" id="psw_m" checked onchange="periodSw(0)"><span class="uv-radio-name">Single period</span></label><label class="uv-radio-opt" title="The full year working, Rule 42(2) and 43 true-up (also under More)"><input type="radio" name="auto_psw" id="psw_y" onchange="periodSw(1)"><span class="uv-radio-name">Full year</span></label></div><select id="auto_fy" onchange="autoPeriodPick('fy')" aria-label="Financial year"></select><select id="auto_per" onchange="autoPeriodPick('per')" aria-label="Return period"></select><button class="sm" id="auto_per_ok" onclick="autoPeriodConfirm()">Use this month</button></div></div>
+        <div class="as" id="as0"><span class="asn">1</span><div><b>Choose return period</b><small>The return period to work out, every time</small><div class="uv-radio sg no-print" role="radiogroup" aria-label="Single period or full year"><label class="uv-radio-opt"><input type="radio" name="auto_psw" id="psw_m" checked onchange="periodSw(0)"><span class="uv-radio-name">Single period</span></label><label class="uv-radio-opt" title="The full year working, Rule 42(2) and 43 true-up (also under More)"><input type="radio" name="auto_psw" id="psw_y" onchange="periodSw(1)"><span class="uv-radio-name">Full year</span></label></div><select id="auto_fy" onchange="autoPeriodPick('fy')" aria-label="Financial year"></select><select id="auto_per" onchange="autoPeriodPick('per')" aria-label="Return period"></select><button class="sm" id="auto_per_ok" onclick="autoPeriodConfirm()">Use this month</button></div></div>
         <div class="as" id="as1"><span class="asn">2</span><div><b>Find Tally</b><small>Finds the open Tally windows and their loaded companies</small><button class="sm" id="auto_find" onclick="autoFindClick()">Find Tally</button></div></div>
         <div class="as" id="as2"><span class="asn">3</span><div><b>Tick the companies</b><small>In the list below, for <b id="as2m"></b></small></div></div>
         <div class="as" id="as3"><span class="asn">4</span><div><b>Work out</b><small>Reads each company, does the whole working, and checks it against Tally's own books by itself. <span id="as4sum"></span></small><button class="sm" id="auto_go" onclick="autoRunSelected()" disabled>Work out selected</button><button class="sm as4opt" id="auto_books_btn" onclick="autoBooksFirst()" disabled title="Available once a company has been worked out">See the check</button><button class="sm as4opt" id="auto_chk_btn" onclick="autoChkAllPick()" disabled title="Available once a company has been worked out">Compare with a GSTR-3B export</button></div></div>
@@ -2047,7 +2094,7 @@ tr.bucket-sum td { border-bottom: 0; }
     </div>
 
     <div class="card rcmall" id="rcm_all">
-      <div class="card-title"><button class="rcmall-t" aria-expanded="false" onclick="rcmAllToggle()"><span class="chev">▸</span> All reverse charge cases <span class="hint" id="rcm_allN"></span></button><div class="row no-print" style="gap:6px"><input type="search" id="rcm_q" placeholder="Search: rent, advocate, scrap…" oninput="rcmFilter()" style="width:220px"><span class="seg" id="rcm_grp"><button class="sm on" onclick="rcmGroup(this,'')">All</button><button class="sm" onclick="rcmGroup(this,'Services')">Services</button><button class="sm" onclick="rcmGroup(this,'Goods')">Goods</button><button class="sm" onclick="rcmGroup(this,'Real estate')">Real estate</button></span></div></div>
+      <div class="card-title"><button class="rcmall-t" aria-expanded="false" onclick="rcmAllToggle()"><span class="chev">▸</span> All reverse charge cases <span class="hint" id="rcm_allN"></span></button><div class="row no-print" style="gap:6px"><input type="search" id="rcm_q" placeholder="Search: rent, advocate, scrap…" oninput="rcmFilter()" style="width:220px"><span class="sg sg4" id="rcm_grp" role="group" aria-label="Show"><button class="sm on" onclick="rcmGroup(this,'')">All</button><button class="sm" onclick="rcmGroup(this,'Services')">Services</button><button class="sm" onclick="rcmGroup(this,'Goods')">Goods</button><button class="sm" onclick="rcmGroup(this,'Real estate')">Real estate</button></span></div></div>
       <div class="alert" style="margin:0 0 10px"><b>Think in order.</b> <b>Step 1: is GST payable at all?</b> If the supply is exempt or not a supply (for example an exempt service, or rent of a house used as a residence by an unregistered person), stop: there is no GST, so no forward or reverse charge. <b>Step 2: only if GST is payable, who pays it?</b> The supplier (forward charge, the normal rule) or the recipient (reverse charge, only for the cases below). Getting the order wrong gives the wrong answer.</div>
       <p class="hint" style="margin:0 0 8px">ITC Desk does not decide whether reverse charge applies: it takes what is marked in Tally. Use this table when entering the bill. Under reverse charge the <b>buyer</b> pays the GST in cash (GSTR-3B Table 3.1(d)) and takes the same amount as credit in Table 4(A)(3) of the same month, if used for business; Rule 42 then applies to it like any other credit. Anything not in this table is a normal bill: the supplier charges GST, if registered. A recipient liable to pay under reverse charge must register under GST, whatever its turnover (section 24).</p>
       <div class="hint" style="margin:0 0 8px"><b>Common mix-ups:</b> CA / audit / accounting fees → never RCM · buying from an unregistered supplier → no RCM (except cases below) · legal fees to an advocate → RCM even if the advocate is registered · rent from a registered landlord → normal bill · rent from an unregistered landlord for a shop or godown → RCM · freight to a GTA charging GST on its bill → normal bill · watchmen from a security company (Pvt Ltd) → normal bill · cab, hotel, restaurant, housekeeping or local delivery booked through an app → the app (e-commerce operator) pays the GST, not you.</div>
@@ -2205,7 +2252,7 @@ tr.bucket-sum td { border-bottom: 0; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.44 · Last updated 22 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.45 · Last updated 23 Dec 2026</footer>
 <div id="toastBox" class="toast" role="status" aria-live="polite"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -2397,7 +2444,70 @@ function tabMoreToggle(v) {
 }
 document.addEventListener('click', e => { const m = $('tabMore'); if (m && !m.contains(e.target)) tabMoreToggle(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') tabMoreToggle(false); });
+// ---- Movement (v1.0.45): it only answers a press, and is off when the computer asks for reduced motion ----
+const moveOk = () => !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const glideBy = () => moveOk() ? 'smooth' : 'auto';
+// Run a redraw once, after the present click has finished but before the screen is painted, however many times it is asked for
+const _soon = new Set();
+function redrawSoon(f) { if (_soon.has(f)) return; _soon.add(f); queueMicrotask(() => { _soon.delete(f); try { f(); } catch (e) { console.error(e); } }); }
+// Write HTML only when it is different from what this box was last given
+function putHtml(el, h) { if (!el || (el._put === h && el._was === el.innerHTML)) return; el.innerHTML = h; el._put = h; el._was = el.innerHTML; }
+// The highlight behind the tabs glides to the pressed one
+function tabGlide(still) {
+  const bar = document.querySelector('.tabs'); if (!bar) return;
+  let p = bar.querySelector('.tabpill');
+  if (!p) { p = document.createElement('span'); p.className = 'tabpill'; p.setAttribute('aria-hidden', 'true'); bar.prepend(p); still = true; }
+  const on = [...bar.querySelectorAll(':scope > .tab.on, .tabmore > .tab.on')].find(b => b.offsetParent !== null);
+  if (!on) { bar.classList.remove('glide'); p.style.width = '0px'; return; }
+  const a = bar.getBoundingClientRect(), r = on.getBoundingClientRect();
+  if (still || !bar.classList.contains('glide')) p.style.transition = 'none';
+  p.style.width = r.width + 'px'; p.style.height = r.height + 'px';
+  p.style.transform = `translate(${r.left - a.left - bar.clientLeft + bar.scrollLeft}px, ${r.top - a.top - bar.clientTop}px)`;
+  bar.classList.add('glide');
+  if (p.style.transition) { void p.offsetWidth; p.style.transition = ''; }
+}
+window.addEventListener('resize', () => tabGlide(true));
+// Sliding controls that are drawn again after a press: glide from the old place, and keep the keyboard on them
+const sgAt = g => { const f = g.classList.contains('sgw'); if (f) { const c = g.querySelector('.sgi'); return c.tagName === 'SELECT' ? c.selectedIndex : c.checked ? 1 : 0; } return [...g.children].findIndex(x => x.classList.contains('on')); };
+function sgKeep(root, draw) {
+  const was = {}, act = document.activeElement, ag = act && act.closest && act.closest('[data-sg]');
+  const key = ag && root.contains(ag) ? ag.dataset.sg : '';
+  root.querySelectorAll('[data-sg]').forEach(g => { was[g.dataset.sg] = sgAt(g); });
+  draw();
+  root.querySelectorAll('[data-sg]').forEach(g => {
+    const o = was[g.dataset.sg], n = sgAt(g), face = g.classList.contains('sgw') ? g.querySelector('.sgf') : g;
+    if (o >= 0 && n >= 0 && o !== n && moveOk() && face.animate) face.animate([{ transform: `translateX(${o * 100}%)` }, { transform: `translateX(${n * 100}%)` }], { duration: 200, easing: 'cubic-bezier(.2,0,0,1)', pseudoElement: '::before' });
+    if (g.dataset.sg === key) { const t = g.querySelector('.sgi') || g.children[Math.max(0, n)]; if (t) t.focus({ preventScroll: true }); }
+  });
+}
+// A press on a word picks that word (pressing the one already picked does nothing); the real checkbox or drop-down underneath does the work
+function sgOn(b, on) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+function sgPick(c, i) {
+  if (!c || c.disabled) return;
+  if (c.tagName === 'SELECT') { if (c.selectedIndex === i) return; c.selectedIndex = i; c.dispatchEvent(new Event('input', { bubbles: true })); c.dispatchEvent(new Event('change', { bubbles: true })); }
+  else if (c.checked !== !!i) c.click();
+}
+document.addEventListener('click', e => {
+  const s = e.target.closest && e.target.closest('.sgf > span'); if (!s) return;
+  e.preventDefault();
+  const c = s.parentElement.previousElementSibling; if (c && !c.disabled) c.focus({ preventScroll: true });
+  sgPick(c, [...s.parentElement.children].indexOf(s));
+});
+// Arrow keys move the choice; Space and Enter switch it
+document.addEventListener('keydown', e => {
+  const t = e.target; if (!t || !t.classList || e.ctrlKey || e.altKey || e.metaKey) return;
+  const step = /^(ArrowRight|ArrowDown)$/.test(e.key) ? 1 : /^(ArrowLeft|ArrowUp)$/.test(e.key) ? -1 : 0;
+  if (t.classList.contains('sgi')) {
+    const now = t.tagName === 'SELECT' ? t.selectedIndex : t.checked ? 1 : 0;
+    if (step) { e.preventDefault(); sgPick(t, step > 0 ? 1 : 0); }
+    else if (e.key === 'Enter' || (e.key === ' ' && t.tagName === 'SELECT')) { e.preventDefault(); sgPick(t, now ? 0 : 1); }
+  } else if (step && t.tagName === 'BUTTON' && t.parentElement.classList.contains('sg')) {
+    const b = t.parentElement.children[[...t.parentElement.children].indexOf(t) + step];
+    if (b && !b.disabled) { e.preventDefault(); b.focus({ preventScroll: true }); b.click(); }
+  }
+});
 function showTab(k) {
+  const fresh = $('p' + k) && $('p' + k).classList.contains('hide'); // a different screen, not a second press on the same tab
   tabMoreToggle(false);
   document.body.dataset.tab = k; // Finalise & seal shows only on the last step (Vouchers, Post in Tally)
   [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => {
@@ -2413,7 +2523,14 @@ function showTab(k) {
   if (k === 3 && typeof yrSync === 'function') yrSync();
   if (k === 6 && typeof autoCheckLink === 'function') autoCheckLink();
   if (k === 4 && typeof tpCheckLink === 'function') tpCheckLink();
-  if (typeof flowRender === 'function') setTimeout(flowRender, 0);
+  tabGlide();
+  redrawSoon(flowRender);
+  if (fresh && document.readyState !== 'loading') {
+    // Same press, same frame: when scrolled down, start the new screen just under the top bar (no scrolling animation)
+    const p = $('p' + k), bar = document.querySelector('.side'), y = p.getBoundingClientRect().top - (bar ? bar.offsetHeight : 0) - 14;
+    if (y < 0) window.scrollBy({ top: y, behavior: 'instant' });
+    if (moveOk() && p.animate) p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 130, easing: 'ease-out' });
+  }
 }
 
 /* ---------- SMART TALLY / EXCEL / JSON / XML AUTO-IMPORTER (TAB 0) ---------- */
@@ -2653,7 +2770,7 @@ function renderLedgerSummary() {
   const SN = setupNotes(), SNshown = new Set();
   const aiDiff = keys.filter((k) => aiSug[k] && !(Object.keys(g[k].buckets).length === 1 && g[k].buckets[aiSug[k].bucket])).length;
   box.innerHTML = `
-    <div class="card-title" style="margin-top:6px"><span>Ledger-wise summary</span><span class="row"><label class="hint" style="display:inline-flex;align-items:center;gap:6px;margin-right:8px;font-weight:normal" title="Coach: a Coach button on each ledger with guided questions for the bucket and reverse charge. Optional; off by default."><input type="checkbox" ${coachOn() ? 'checked' : ''} onchange="coachToggle(this.checked)"> Coach</label>${coachOn() ? `<label class="hint" style="display:inline-flex;align-items:center;gap:6px;margin-right:8px;font-weight:normal" title="When a month is read from Tally, ledgers with saved coach answers get the bucket from those answers. Off by default."><input type="checkbox" ${coachAutoOn() ? 'checked' : ''} onchange="coachAutoToggle(this.checked)"> Apply saved coach answers automatically</label>` : ''}${memKeysOfClient().length ? '<button class="sm" onclick="resetAllLedgers()">Forget remembered choices</button>' : ''}${aiDiff ? `<button class="sm" onclick="aiUseAll()">Use all ${aiDiff} assistant suggestion(s)</button>` : ''}</span></div>
+    <div class="card-title" style="margin-top:6px"><span>Ledger-wise summary</span><span class="row"><label class="hint" style="display:inline-flex;align-items:center;gap:6px;margin-right:8px;font-weight:normal" title="Coach: a Coach button on each ledger with guided questions for the bucket and reverse charge. Optional; off by default."><span class="sgw" data-sg="coach"><input type="checkbox" role="switch" class="sgi" ${coachOn() ? 'checked' : ''} onchange="const v=this.checked;sgKeep($('p0'),()=>coachToggle(v))"><span class="sgf" aria-hidden="true"><span>Off</span><span>On</span></span></span> Coach</label>${coachOn() ? `<label class="hint" style="display:inline-flex;align-items:center;gap:6px;margin-right:8px;font-weight:normal" title="When a month is read from Tally, ledgers with saved coach answers get the bucket from those answers. Off by default."><span class="sgw" data-sg="coachAuto"><input type="checkbox" role="switch" class="sgi" ${coachAutoOn() ? 'checked' : ''} onchange="const v=this.checked;sgKeep($('p0'),()=>coachAutoToggle(v))"><span class="sgf" aria-hidden="true"><span>Off</span><span>On</span></span></span> Apply saved coach answers automatically</label>` : ''}${memKeysOfClient().length ? '<button class="sm" onclick="resetAllLedgers()">Forget remembered choices</button>' : ''}${aiDiff ? `<button class="sm" onclick="aiUseAll()">Use all ${aiDiff} assistant suggestion(s)</button>` : ''}</span></div>
     ${(() => {
       // Goods bought without GST, but no exempt sales this month: if they were sold, the exempt sales are missing from 3.1(c)
       const ntv = importedRows.filter(r => r.noTax && !r.rcmHeld && r.in2B !== false).reduce((a, r) => a + (r.taxable || 0), 0);
@@ -3312,7 +3429,7 @@ function kpiRender() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0);
 })();
 // Step 1's switch: Single Period stays on Auto; Full Year opens the full-year working (kept under More, not as a tab)
-function periodSw(y) { if (y) { showTab(3); setTimeout(() => { if ($('psw_m')) $('psw_m').checked = true; }, 0); } }
+function periodSw(y) { if (y) { showTab(3); if ($('psw_m')) $('psw_m').checked = true; } }
 function todayIso() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function fmtDate(v) {
   if (v === null || v === undefined || v === '') return '';
@@ -5243,7 +5360,7 @@ function setDropPeriod(d1, d2) {
 }
 
 function importRoute(k) {
-  ['tally', 'portal', 'tmpl'].forEach(x => { $('rv_' + x).classList.toggle('hide', x !== k); $('rt_' + ({ tally: 'tally', portal: 'portal', tmpl: 'tmpl' })[x]).classList.toggle('on', x === k); });
+  ['tally', 'portal', 'tmpl'].forEach(x => { $('rv_' + x).classList.toggle('hide', x !== k); $('rt_' + ({ tally: 'tally', portal: 'portal', tmpl: 'tmpl' })[x]).classList.toggle('on', x === k); $('rt_' + x).setAttribute('aria-pressed', x === k ? 'true' : 'false'); });
   try { localStorage.setItem('r42_route', k); } catch (e) {}
 }
 function parseTallyWorkbook(wb, fileName) {
@@ -6217,10 +6334,11 @@ function clearAllSheets() {
   notify('Everything cleared.');
 }
 
-function toggleTheme() {
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+function themeShow() { const d = document.documentElement.getAttribute('data-theme') === 'dark'; [...$('themeBtn').children].forEach((b, i) => sgOn(b, i === (d ? 1 : 0))); }
+function toggleTheme(to) {
+  const isDark = to ? to === 'light' : document.documentElement.getAttribute('data-theme') === 'dark';
   document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
-  $('themeBtn').textContent = isDark ? 'Dark theme' : 'Light theme';
+  themeShow();
   try { localStorage.setItem('r42_master_theme', isDark ? 'light' : 'dark'); } catch (e) {}
 }
 
@@ -7457,10 +7575,10 @@ function renderTallyVoucher(d) {
   const gst = ($('meta_gstin').value || '').trim().toUpperCase();
   const tlBar = `<div class="row no-print" style="gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap">
       <span class="hint"><b>Credit ledgers</b></span>
-      <select style="width:auto" aria-label="Credit ledgers" onchange="tlSetMode(this.value)" ${d.HB && !d.isBank ? '' : 'disabled title="Needs the imported bills"'}>
+      <span class="sgw" data-sg="tlmode"><select class="sgi" aria-label="Credit ledgers" onchange="const v=this.value;sgKeep($('p4'),()=>tlSetMode(v))" ${d.HB && !d.isBank ? '' : 'disabled title="Needs the imported bills"'}>
         <option value="rate" ${tlMode === 'rate' ? 'selected' : ''}>One per tax and rate (CGST @ 2.5%, CGST @ 9%…)</option>
         <option value="head" ${tlMode === 'head' ? 'selected' : ''}>One per tax (Input CGST, Input SGST…)</option>
-      </select>
+      </select><span class="sgf" aria-hidden="true"><span>One per tax and rate (CGST @ 2.5%, CGST @ 9%…)</span><span>One per tax (Input CGST, Input SGST…)</span></span></span>
       <span class="hint"><b>GST registration in Tally</b></span>
       <input class="ledname" value="${escA(tlRegName())}" size="${Math.max(14, tlRegName().length + 2)}" oninput="tlSetName('reg', this.value)" title="As Tally names it under F11 > GST registration; usually State Registration" spellcheck="false">
       <button class="sm" onclick="tlReset()">Reset names</button>
@@ -7511,7 +7629,7 @@ function renderTallyVoucher(d) {
       <div style="margin-top:4px"><b>In TallyPrime:</b> keep these bills out of this month's GSTR-3B, with no journal. In the GSTR-2B reconciliation, select each bill (status Available Only in Books) and use <b>Set Effective Date (Alt+L)</b> to change its <b>GST Return Effective Date</b> to the month whose GSTR-2B shows it. Tally then counts its credit in that month's Table 4(A)(5). Claim it by 30 November after the end of the bill's financial year (section 16(4)).</div>
       <div style="margin-top:4px"><b>Return already filed with this credit in Table 4(A)?</b> Then it was taken too early: reverse it in Table 4(B)(2) (Tally: Reversal of Input Tax Credit, Others; Circular 170/02/2022-GST, para 4.3), with interest under section 50(3) if the credit was used, and take it back in Table 4(A)(5) and 4(D)(1) in the month it shows in GSTR-2B.</div>
     </div>` : '';
-  setTimeout(tpSync, 0);
+  redrawSoon(tpSync);
   $('tallyVoucherText').innerHTML = dl + tlBar + vHtml + n2bHtml + (r37Totals.revTotal >= 0.005 || r37Totals.reclaimTotal >= 0.005 ? `
     <div class="tally-screen" style="margin-top:14px">
       <div class="tally-hdr">
@@ -7734,6 +7852,7 @@ function tpSync() {
     : TP.link === 'push' ? (n ? '' : 'Tick the vouchers to push (Voucher 1, 2, 3 each on its own). Copy voucher and Download Tally XML give all the vouchers for Table 4(B)(1). The Rule 37 voucher is entered by hand.') : '';
 }
 async function tpCheckLink() {
+  if (!TP.link && AUTO.linkAsked && !AUTO.linkOk) { TP.link = 'off'; tpSync(); } // Auto already knows: say it with the screen, then check again
   try {
     const r = await linkFetch('/ping', null, 2500);
     let j = {}; try { j = JSON.parse(new TextDecoder().decode(r.buf)); } catch (e) {}
@@ -8503,11 +8622,12 @@ function coachResult() {
   }
   return out;
 }
-function coachRender() {
-  const d = $('coachDlg'); if (!d) return;
+function coachRender() { const d = $('coachDlg'); if (d) sgKeep(d, () => coachDraw(d)); }
+function coachDraw(d) {
   const a = COACH.a, rs = coachRows(COACH.key), r = coachResult();
   const e = x => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const radio = (grp, val, label, sub, on, fn) => `<label class="copt${on ? ' on' : ''}"><input type="radio" name="${grp}" ${on ? 'checked' : ''} onchange="${fn}"> <span><b>${label}</b>${sub ? `<br><span class="hint">${sub}</span>` : ''}</span></label>`;
+  const pick = (key, opts, val, fn) => `<div><div class="sg sg${opts.length}${opts.some(o => o[0] === val) ? '' : ' sgnone'}" role="group" data-sg="${key}">${opts.map(([v, t]) => `<button type="button" class="${v === val ? 'on' : ''}" aria-pressed="${v === val}" onclick="${fn(v)}">${e(t)}</button>`).join('')}</div></div>`;
   const natures = [['goods', 'Goods bought for resale or as raw material']].concat(RCM_CASES.map(c => [c.id, c.label]));
   const isRent = a.nature === 'comm' || a.nature === 'resi';
   const c = RCM_CASES.find(x => x.id === a.nature), ans = a.rcm || {};
@@ -8519,9 +8639,9 @@ function coachRender() {
     <div class="cq"><label for="coachNature"><b>1. What is this ledger for?</b></label>
       <select id="coachNature" onchange="coachSet('nature', this.value)">${natures.map(([v, t]) => `<option value="${v}" ${a.nature === v ? 'selected' : ''}>${e(t)}</option>`).join('')}</select>
       <div class="hint">ITC Desk guessed this from the ledger name. Change it if the bills show something else.</div></div>
-    ${isRent ? `<div class="cq"><b>2. Does the client own these premises?</b><div class="hint">If the client owns the place, there is no rent to pay, so no credit on rent.</div>${radio('cown', 'y', 'Yes, the client owns them', '', a.own === 'y', "coachSet('own','y')")}${radio('cown', 'n', 'No, the client pays rent to someone', '', a.own === 'n', "coachSet('own','n')")}</div>` : ''}
+    ${isRent ? `<div class="cq"><b>2. Does the client own these premises?</b><div class="hint">If the client owns the place, there is no rent to pay, so no credit on rent.</div>${pick('cown', [['y', 'Yes, the client owns them'], ['n', 'No, the client pays rent to someone']], a.own, v => `coachSet('own','${v}')`)}</div>` : ''}
     ${!(isRent && a.own === 'y') && (!isRent || a.own === 'n') ? `<div class="cq"><b>${isRent ? 3 : 2}. What is it used for?</b><div class="hint">This decides the Rule 42 bucket: whether the credit is kept, shared or reversed.</div>${COACH_USE.map(([v, t, s]) => radio('cuse', v, `${v}: ${t}`, s, a.use === v, `coachSet('use','${v}')`)).join('')}</div>` : ''}
-    ${c && c.qs.length && !(isRent && a.own !== 'n') ? `<div class="cq"><b>${isRent ? 4 : 3}. Reverse charge: who pays the GST?</b><div class="hint">${e(c.src)}</div>${c.qs.filter(q => !q.show || q.show(ans)).map(q => `<div style="margin:8px 0 2px">${e(q.t)}</div>${(a.fromTally || {})[q.id] ? `<div class="hint">Filled from Tally: ${e(a.fromTally[q.id])}. Change it if wrong.</div>` : ''}${q.o.map(([v, t]) => radio('cr_' + q.id, v, e(t), '', ans[q.id] === v, `coachSetR('${q.id}','${v}')`)).join('')}`).join('')}</div>` : ''}
+    ${c && c.qs.length && !(isRent && a.own !== 'n') ? `<div class="cq"><b>${isRent ? 4 : 3}. Reverse charge: who pays the GST?</b><div class="hint">${e(c.src)}</div>${c.qs.filter(q => !q.show || q.show(ans)).map(q => `<div style="margin:8px 0 2px">${e(q.t)}</div>${(a.fromTally || {})[q.id] ? `<div class="hint">Filled from Tally: ${e(a.fromTally[q.id])}. Change it if wrong.</div>` : ''}${pick('cr_' + q.id, q.o, ans[q.id], v => `coachSetR('${q.id}','${v}')`)}`).join('')}</div>` : ''}
     <div class="cres">
       ${r.rcm ? `<div class="cv"><b>Reverse charge: ${e(r.rcm.h)}</b><br>${r.rcm.w}</div>` : ''}
       ${r.notes.map(([k, t]) => `<div class="cn ${k}">${t}</div>`).join('')}
@@ -8808,7 +8928,7 @@ function periodGuard() {
   e.innerHTML = `<b>These bills are of ${escA(p)}, but the return period now says ${escA($('meta_period').value)}.</b> Read or import that month, or <button type="button" class="sm" onclick="buildPeriodDropdown('${escA(p)}');calcAll();autoStepsRender()">go back to ${escA(p)}</button>. Until then no voucher can be posted.`;
 }
 function calcAll() {
-  setTimeout(() => { try { flowRender(); } catch (e) {} }, 0);
+  redrawSoon(flowRender);
   checkGstin();
   periodGuard();
   monthSync();
@@ -9139,21 +9259,28 @@ function autoConnRender(linkOk) {
   if (dot) { dot.className = 'tdot' + (AUTO.companies.length ? ' on' : ''); dot.title = AUTO.companies.length ? `Connected: ${AUTO.ports.length} Tally window(s), ${AUTO.companies.length} compan${AUTO.companies.length === 1 ? 'y' : 'ies'}` : 'Link running, no company loaded'; }
 }
 async function autoCheckLink() {
-  autoStepsRender();
-  if (AUTO.companies.length) return;
+  redrawSoon(autoStepsRender);
+  if (AUTO.companies.length || AUTO.linkBusy) return; // a check already running is enough
+  AUTO.linkBusy = true;
+  try { await autoCheckLinkRun(); } finally { AUTO.linkBusy = false; }
+}
+async function autoCheckLinkRun() {
   let ok = false;
   const ping = async () => { try { const r = await linkFetch('/ping', null, 2500); return !!(r && (r.ok || /ITC Tally link/.test(JSON.stringify(r)))); } catch (e) { return false; } };
   // ITC Desk.bat opens this page and starts the link a moment later: keep looking for a few seconds before saying it is not running
   for (let k = 0; k < 6 && !ok; k++) {
     ok = await ping();
+    if (!ok && AUTO.linkAsked) break; // the first long look is over: later visits ask once, quietly
     if (!ok && k < 5) { if (!AUTO.linkOk) $('auto_conn').innerHTML = `<div class="achip"><div><b>Looking for the Tally link…</b><small>A few seconds after ITC Desk opens</small></div></div>`; await pause(1500); }
   }
-  AUTO.linkOk = ok;
+  const same = AUTO.linkAsked && AUTO.linkOk === ok; // same answer as last time: leave the screen as it is
+  AUTO.linkOk = ok; AUTO.linkAsked = true;
   // Keep watching while Auto is open: the moment the link starts, the setup steps go away by themselves
   if (!ok && !AUTO.linkWatch) AUTO.linkWatch = setInterval(async () => {
     if (AUTO.linkOk || AUTO.companies.length || !$('p6') || $('p6').classList.contains('hide')) return;
     if (await ping()) { clearInterval(AUTO.linkWatch); AUTO.linkWatch = null; autoCheckLink(); }
   }, 4000);
+  if (same) return;
   if (ok) { try { localStorage.setItem('itc_link_seen', '1'); } catch (e) {} $('auto_conn').innerHTML = `<div class="achip link"><div><b>Tally link running</b><small>Read-only · this computer only. Click Find Tally.</small></div></div>`; if ($('auto_dot')) { $('auto_dot').className = 'tdot'; $('auto_dot').title = 'Link running, not yet connected to Tally'; } }
   else autoConnRender(false);
 }
@@ -9227,7 +9354,8 @@ function flowSetMode(m) {
   const onTab = [0, 1, 2, 3, 4, 5, 6, 7].find(i => $('p' + i) && !$('p' + i).classList.contains('hide'));
   if (FLOW.mode === 'manual' && onTab === 6) showTab(0);
   else if (FLOW.mode === 'auto' && onTab === 0 && !importedRows.length) showTab(6);
-  flowRender();
+  tabGlide(); // the Auto tab comes and goes with this choice
+  redrawSoon(flowRender);
 }
 // One rule for "this bill still needs checking", used by the ledger summary and by the next-step button
 function flowRowNeedsCheck(r) { return r.in2B !== false && !!r.check && !r.noTax && !r.inelig && Math.abs((r.igst || 0) + (r.cgst || 0) + (r.sgst || 0)) >= 0.005 && r.how !== 'user' && r.how !== 'memory'; }
@@ -9243,7 +9371,7 @@ function flowShowCheck() {
   notify(`Choose a bucket first for: ${names.slice(0, 3).join(', ')}${names.length > 3 ? ` and ${names.length - 3} more` : ''} (marked Check).`);
   const row = [...document.querySelectorAll('#impLedgerSummary tr')].find(t => t.cells[0] && names.some(n => t.cells[0].textContent.trim() === n));
   const tgt = row || $('impLedgerSummary');
-  if (tgt) { tgt.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (row) { row.style.outline = '2px solid var(--acc)'; setTimeout(() => { row.style.outline = ''; }, 4000); } }
+  if (tgt) { tgt.scrollIntoView({ behavior: glideBy(), block: 'center' }); if (row) { row.style.outline = '2px solid var(--acc)'; setTimeout(() => { row.style.outline = ''; }, 4000); } }
 }
 function flowSteps() {
   const auto = FLOW.mode === 'auto', have = importedRows.length > 0;
@@ -9272,31 +9400,37 @@ function flowRender() {
   // A new client or month starts the path again
   const key = [($('meta_gstin') || {}).value, ($('meta_period') || {}).value, importedRows.length ? 'x' : ''].join('|');
   if (key !== FLOW.key) { FLOW.key = key; FLOW.seen = {}; FLOW.posted = false; }
-  ['fm_auto', 'fm_manual'].forEach(id => $(id) && $(id).classList.toggle('on', id === 'fm_' + FLOW.mode));
+  ['fm_auto', 'fm_manual'].forEach(id => $(id) && sgOn($(id), id === 'fm_' + FLOW.mode));
   const st = flowSteps(), tab = flowCurrentTab();
   const nowI = st.findIndex(x => x.need && !x.done);
-  ol.innerHTML = st.map((x, i) => {
+  const lis = st.map((x, i) => {
     const cls = !x.need ? (importedRows.length ? 'skip' : 'wait') : x.done ? 'done' : i === nowI ? 'now' : '';
     const here = x.tab === tab ? ' here' : '';
     return `<li class="${cls}${here}" ${cls === 'wait' ? '' : `onclick="flowGo(${i})" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flowGo(${i})}"`} title="${x.need || !importedRows.length ? '' : 'Not needed this month'}"><span><b>${x.label}</b><small>${escA(x.sub)}</small></span></li>`;
-  }).join('');
+  });
+  // Redraw only the steps that changed, and leave the keyboard where it was
+  const at = [...ol.children].indexOf(document.activeElement);
+  if (ol.children.length !== lis.length) { ol.innerHTML = lis.join(''); ol._lis = []; }
+  else lis.forEach((h, i) => { if (!ol._lis || ol._lis[i] !== h) ol.children[i].outerHTML = h; });
+  ol._lis = lis;
+  if (at >= 0 && ol.children[at] !== document.activeElement && ol.children[at].tabIndex === 0) ol.children[at].focus({ preventScroll: true });
   const nb = $('fnext_btn');
-  if (nowI === -1) { nb.textContent = 'Month done: Save backup'; nb.onclick = () => exportJSON(); $('fsay').innerHTML = '<b>All steps done for this client and month.</b> Click <b>Save backup</b> to keep the work, then <b>More ▾ &gt; Clear all</b> before the next client.'; }
+  if (nowI === -1) { nb.textContent = 'Month done: Save backup'; nb.onclick = () => exportJSON(); putHtml($('fsay'), '<b>All steps done for this client and month.</b> Click <b>Save backup</b> to keep the work, then <b>More ▾ &gt; Clear all</b> before the next client.'); }
   else {
     const x = st[nowI];
     nb.disabled = false;
     nb.textContent = x.tab === tab ? (x.id === 'review' ? 'Reviewed: next step' : x.id === 'single' || x.id === 'cg' ? 'Checked: next step' : x.id === 'post' ? (((window._calc1 || {}).rev4B1 || 0) > 0.004 ? 'Download Tally XML' : 'Entered in Tally') : 'Finish this step first') : `Go to: ${x.label}`;
     if (x.id === 'get' && x.tab === tab) nb.disabled = true;
     nb.onclick = () => { if (x.id === 'post' && x.tab === tab) { if (((window._calc1 || {}).rev4B1 || 0) > 0.004) exportTallyXMLVoucher(); else FLOW.posted = 'entered by hand'; flowRender(); return; } if (x.tab === tab && (x.id === 'review' || x.id === 'single' || x.id === 'cg')) {  FLOW.seen[x.id] = true; flowRender(); flowNext(); } else flowGo(nowI); };
-    $('fsay').innerHTML = x.say;
+    putHtml($('fsay'), x.say);
   }
   $('fsay').dataset.step = nowI === -1 ? 'All steps done' : `Step ${nowI + 1} of ${st.length}`;
 }
 function flowGo(i) {
   const x = flowSteps()[i]; if (!x) return;
   showTab(x.tab);
-  if (x.id === 'review' && importedRows.length) { const e = $('impLedgerSummary'); if (e) setTimeout(() => e.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }
-  else window.scrollTo({ top: 0, behavior: 'smooth' });
+  // The review step opens at the ledger list, in the same step as the screen change
+  if (x.id === 'review' && importedRows.length) { const e = $('impLedgerSummary'); if (e) { flowRender(); e.scrollIntoView({ behavior: 'instant', block: 'start' }); } }
 }
 function flowNext() {
   const st = flowSteps(), i = st.findIndex(x => x.need && !x.done);
@@ -9530,20 +9664,22 @@ function rcmHowHtml(v, open) {
   const h = RCM_HOW[v === 'none' ? 'ex' : v]; if (!h) return '';
   return `<details class="rcmhow"${open ? ' open' : ''}><summary>How to do it in Tally and on the GST portal</summary><div class="cols"><div><b>In TallyPrime</b><ol>${h.tally.map(x => `<li>${x}</li>`).join('')}</ol></div><div><b>On the GST portal (GSTR-3B)</b><ol>${h.portal.map(x => `<li>${x}</li>`).join('')}</ol></div></div><div class="src">Tally steps as in TallyPrime Help (version 3.0 and later, including 6.x).</div></details>`;
 }
-function rcmRender(reset) {
+function rcmChatNow() { rcmChat(); }
+function rcmRender(reset) { sgKeep($('p7'), () => rcmDraw(reset)); }
+function rcmDraw(reset) {
   if ($('rcm_allN') && !$('rcm_allN').textContent) $('rcm_allN').textContent = '(' + document.querySelectorAll('.rcmref tbody tr').length + ', click to show)';
   const sel = $('rcm_case'); if (!sel) return;
   if (!sel.options.length) sel.innerHTML = '<option value="">Choose…</option>' + RCM_CASES.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
   const c = RCM_CASES.find(x => x.id === sel.value);
   if (reset) for (const k in RCM_ANS) delete RCM_ANS[k];
   if (!c) { $('rcm_qs').innerHTML = ''; $('rcm_out').innerHTML = '<span class="hint">Choose what the bill is for.</span>'; return; }
-  const a = RCM_ANS; setTimeout(() => rcmChat(), 0);
+  const a = RCM_ANS; redrawSoon(rcmChatNow);
   // questions appear one after another, as each is answered
   let html = '';
   for (const q of c.qs) {
     if (q.show && !q.show(a)) continue;
     const t = typeof q.t === 'function' ? q.t(a) : q.t;
-    html += `<div class="rq"><b>${t}</b><div class="opts">${q.o.map(([v, l]) => `<button class="${a[q.id] === v ? 'on' : ''}" onclick="rcmAns('${q.id}','${v}')">${l}</button>`).join('')}</div></div>`;
+    html += `<div class="rq"><b>${t}</b><div class="opts sg sg${q.o.length}${a[q.id] ? '' : ' sgnone'}" role="group" data-sg="rq_${q.id}">${q.o.map(([v, l]) => `<button class="${a[q.id] === v ? 'on' : ''}" aria-pressed="${a[q.id] === v}" onclick="rcmAns('${q.id}','${v}')">${l}</button>`).join('')}</div></div>`;
     if (!a[q.id]) break;
   }
   $('rcm_qs').innerHTML = html;
@@ -9567,13 +9703,13 @@ function rcmAns(q, v) {
   c.qs.forEach(x => { if (after) delete RCM_ANS[x.id]; if (x.id === q) after = true; });
   rcmRender(false);
 }
-function rcmShowAll() { rcmAllToggle(true); $('rcm_all').scrollIntoView({ behavior: 'smooth' }); }
+function rcmShowAll() { rcmAllToggle(true); $('rcm_all').scrollIntoView({ behavior: glideBy() }); }
 function rcmAllToggle(force) {
   const c = $('rcm_all'), open = force != null ? force : !c.classList.contains('open');
   c.classList.toggle('open', open); c.querySelector('.rcmall-t').setAttribute('aria-expanded', open);
 }
 let RCM_GRP = '';
-function rcmGroup(btn, g) { RCM_GRP = g; document.querySelectorAll('#rcm_grp button').forEach(b => b.classList.toggle('on', b === btn)); rcmFilter(); }
+function rcmGroup(btn, g) { RCM_GRP = g; document.querySelectorAll('#rcm_grp button').forEach(b => sgOn(b, b === btn)); rcmFilter(); }
 function rcmFilter() {
   const q = String(($('rcm_q') || {}).value || '').toLowerCase().trim();
   document.querySelectorAll('.rcmref tbody tr').forEach(tr => {
@@ -9610,7 +9746,7 @@ async function autoConnect() {
     autoStatus('<b>The Tally link is not running.</b> Follow the steps below.', 'bad');
     autoConnRender(false);
     // The setup steps appear only now, when they are needed: never for a computer where the link already runs
-    if ($('link_setup')) { $('link_setup').classList.remove('hide'); $('link_setup').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    if ($('link_setup')) { $('link_setup').classList.remove('hide'); $('link_setup').scrollIntoView({ behavior: glideBy(), block: 'nearest' }); }
     return;
   }
   const pr = String($('auto_ports').value || '9000-9005').match(/(\d+)\s*-\s*(\d+)/) || [0, '9000', '9005'];
@@ -9645,7 +9781,7 @@ async function autoConnect() {
   autoRenderCompanies();
 }
 function autoRenderCompanies() {
-  setTimeout(autoStepsRender, 0);
+  redrawSoon(autoStepsRender);
   const box = $('auto_companies');
   if (!AUTO.companies.length && !AUTO.ports.length) { box.innerHTML = ''; $('auto_go').disabled = true; return; }
   if (!AUTO.companies.length) { box.innerHTML = '<div class="alert warn">Tally answered, but no company is loaded. Load companies with F3 and click Find Tally again.</div>'; $('auto_go').disabled = true; return; }
@@ -11020,7 +11156,7 @@ function autoStop() {
   $('auto_prog').textContent = 'Stopping…';
 }
 function autoRenderResults() {
-  setTimeout(autoStepsRender, 0);
+  redrawSoon(autoStepsRender);
   const R = AUTO.results;
   if ($('auto_books_btn')) { const on = R.some(r => r.state && r.books); $('auto_books_btn').disabled = !on; $('auto_books_btn').title = on ? 'Tally\'s own ledger totals for the month compared with every voucher read, and the arithmetic worked out a second time' : 'Available once a company has been worked out'; }
   if ($('auto_chk_btn')) { const on = R.some(r => r.state); $('auto_chk_btn').disabled = !on; $('auto_chk_btn').title = on ? 'Choose one or more GSTR-3B Excel exports from Tally; each file finds its company by its GSTIN' : 'Available once a company has been worked out'; }
@@ -11182,7 +11318,7 @@ function autoBooksShow(i) {
     ${b.bad && b.bad.length ? `<div class="scroll"><table style="margin-top:6px"><thead><tr><th>Ledger</th><th style="text-align:right">Tally's books</th><th style="text-align:right">Vouchers read</th><th style="text-align:right">Difference</th></tr></thead><tbody>${b.bad.map(x => `<tr><td>${escA(x.n)}</td><td style="text-align:right">${x.tally == null ? 'not found' : fmt(x.tally)}</td><td style="text-align:right">${fmt(x.read)}</td><td style="text-align:right;color:var(--bad)">${fmt((x.tally || 0) - x.read)}</td></tr>`).join('')}</tbody></table></div>` : ''}
     <div style="margin-top:6px"><b>2. The arithmetic.</b> ${!m || m.skipped ? 'Not repeated (E and F come from an earlier month).' : m.ok ? `Worked out a second time from the bills by a separate routine: T ₹ ${fmt(m.T)}, reversal before capital goods ₹ ${fmt(m.mine)}. Same as the working.` : `The second routine gives T ₹ ${fmt(m.T)} and ₹ ${fmt(m.mine)}, the working ₹ ${fmt(m.kT)} and ₹ ${fmt(m.theirs)}. Report this.`}</div>
     <div class="hint" style="margin-top:6px">Signs as in Tally's XML: debits negative, credits positive.</div>`;
-  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  box.scrollIntoView({ behavior: glideBy(), block: 'nearest' });
 }
 function autoChkBasis(i, b) {
   const r = AUTO.results[i], c = r && r.chk; if (!c || (b === 'vouchers' && !c.stateV)) return;
@@ -11205,7 +11341,7 @@ function autoChkShow(i) {
     ${c.revV != null ? `<div style="margin-top:8px">${c.explained ? `<b>The turnover difference is fully explained:</b> exempt items worth ₹ ${fmt(c.exGst)} were sold on invoices that also charge GST on other items. Tally's GSTR-3B counts them in 3.1(a); they are exempt supplies and belong in 3.1(c). ITC Desk therefore uses the item-wise split from the vouchers for Rule 42. <b>Correct 3.1(a) and 3.1(c) in the return as well</b> (3.1(a) ₹ ${fmt(c.before.a)}, 3.1(c) ₹ ${fmt(c.before.c)}).` : `The turnover difference is not explained by exempt items on GST invoices${c.exGst ? ` (₹ ${fmt(c.exGst)})` : ''}, so Tally's GSTR-3B figures are used. Find the vouchers behind the difference in Tally before filing.`}
       <div style="margin-top:6px"><button class="sm${c.basis === 'vouchers' ? ' p' : ''}" onclick="autoChkBasis(${i},'vouchers')">Use the vouchers' split</button> <button class="sm${c.basis === 'tally' ? ' p' : ''}" onclick="autoChkBasis(${i},'tally')">Use Tally's GSTR-3B</button></div></div>` : ''}
     ${c.ok || c.revV != null ? '' : `<div style="margin-top:8px">A turnover difference usually means sales vouchers that Tally keeps out of GSTR-3B ("Not relevant for this return" or "Uncertain"), or an item with the wrong taxability. A credit difference usually means a debit note, a journal or a bill kept out of the return. ITC Desk now uses Tally's figures; Open the company to see the notes.</div>`}`;
-  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  box.scrollIntoView({ behavior: glideBy(), block: 'nearest' });
 }
 // Before another company is opened, the work done on the one on screen goes back into the batch
 function autoKeep() {
@@ -11300,7 +11436,7 @@ window.ITC_LINK_BAT = "@echo off\ntitle ITC Tally link\necho.\necho  ITC Tally l
   try { savedTheme = localStorage.getItem('r42_master_theme'); } catch (e) {}
   if (savedTheme === 'dark') {
     document.documentElement.setAttribute('data-theme', 'dark');
-    $('themeBtn').textContent = 'Light theme';
+    themeShow();
   }
   const badge = $('xlsxStatusBadge');
   if (badge) {
