@@ -1198,6 +1198,21 @@ button.sm.danger { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .sg::before, .sgf::before, .tabs > .tabpill { transition: none !important; } button:active:not(:disabled) { transform: none; } }
 @media print { .sg::before, .sgf::before, .tabpill { display: none !important; } .sgf { border: 0; background: none; padding: 0; } .sgf > span { padding: 0 !important; color: #000 !important; font-weight: 700; }
   .sgi:not(:checked):not(select) + .sgf > span:last-child, .sgi:checked + .sgf > span:first-child, .sgw:has(> select > option:nth-child(1):checked) > .sgf > span:last-child, .sgw:has(> select > option:nth-child(2):checked) > .sgf > span:first-child { display: none; } }
+/* ---- v1.0.46: step bar as pills again, with the client, figure or count under each step; sliding controls are pills too ---- */
+/* One row always: the client's name shortens first, a figure never */
+.fsteps { flex-wrap: nowrap; min-width: 0; } .fsteps li { flex: none; }
+.fsteps li:first-child { flex: 0 1 auto; min-width: 141px; } .fsteps li:first-child > span { min-width: 0; } .fsteps li:first-child small { overflow: hidden; text-overflow: ellipsis; }
+.fsteps li small { display: block; font-size: 12px; line-height: 1.3; color: var(--mut); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fsteps li b { white-space: nowrap; line-height: 1.3; }
+.fsteps li, .fsteps li + li { padding: 5px 14px 5px 7px; gap: 8px; }
+.fsteps li.now, [data-theme="dark"] .fsteps li.now { background: var(--card); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 38%, transparent), 0 0 0 4px var(--acc-bg) !important; }
+.fsteps li + li::after { content: ""; left: -19px; top: 50%; width: 14px; height: 2px; transform: none; border-radius: 2px; background: var(--line); }
+.fsteps li.done + li::after { background: var(--ok); opacity: .45; }
+@media (max-width: 1560px) { .fsteps li, .fsteps li + li { padding: 5px 9px 5px 5px; gap: 6px; } .fsteps li + li { margin-left: 13px; } .fsteps li + li::after { left: -11px; width: 7px; } .fsteps li:first-child small { max-width: 112px; } }
+@media (max-width: 1365px) { .fsteps li, .fsteps li + li { padding: 5px 7px 5px 4px; gap: 5px; } .fsteps li + li { margin-left: 9px; } .fsteps li + li::after { left: -8px; width: 5px; } .fsteps li:first-child small { max-width: 98px; } .fsteps li::before { width: 20px; height: 20px; } .fmode .sg button { padding: 5px 8px !important; } .flowbar { padding-left: 12px; padding-right: 12px; column-gap: 8px; } .fsay { margin-left: -12px; margin-right: -12px; } .fnext button { min-width: 164px; padding-left: 8px; padding-right: 8px; } }
+.sg, .sgf, .uv-radio { border-radius: 18px; }
+.sg::before, .sgf::before { border-radius: 16px; }
+.sg button, .sg button:hover, .sg button.on, .sg button.on:hover, .sgf > span, .uv-radio .uv-radio-name { border-radius: 16px !important; }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
 [data-theme="dark"] tbody tr:hover td { background: #22191C; }
@@ -2252,7 +2267,7 @@ tr.bucket-sum td { border-bottom: 0; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.45 · Last updated 23 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.46 · Last updated 23 Dec 2026</footer>
 <div id="toastBox" class="toast" role="status" aria-live="polite"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -9390,7 +9405,7 @@ function flowSteps() {
       say: '<b>Step 3, Single period:</b> the figure at the top is the reversal for GSTR-3B Table 4(B)(1), split into IGST, CGST and SGST. Check that the turnover figures (E and F) look right for this client.' },
     { id: 'cg', tab: 2, label: 'Capital goods', need: have && assets > 0, done: !!FLOW.seen.cg, sub: !have ? after1 : assets ? `${assets} asset${assets > 1 ? 's' : ''}` : 'none this month',
       say: '<b>Step 4, Capital goods:</b> check each machine or asset listed. Mark one used only for taxable sales, or only for exempt sales, if that is the case; the rest stay common and are spread over 60 months (Rule 43).' },
-    { id: 'post', tab: 4, label: 'Post in Tally', need: have && (rev > 0.004 || r37 > 0.004), done: !!FLOW.posted, sub: !have ? after1 : rev > 0.004 || r37 > 0.004 ? (FLOW.posted ? (typeof FLOW.posted === 'string' ? FLOW.posted : 'done') : rev > 0.004 ? 'push, or download the XML' : 'Rule 37 voucher, by hand') : 'no journal needed',
+    { id: 'post', tab: 4, label: 'Post in Tally', need: have && (rev > 0.004 || r37 > 0.004), done: !!FLOW.posted, sub: !have ? after1 : rev > 0.004 || r37 > 0.004 ? (FLOW.posted ? (typeof FLOW.posted === 'string' ? FLOW.posted : 'done') : rev > 0.004 ? 'push, or XML' : 'Rule 37, by hand') : 'no journal needed',
       say: SEAL.seal ? '<b>This month is sealed.</b> Post the vouchers in Tally, or click Reopen to change the working.' : !(rev > 0.004) && r37 > 0.004 ? '<b>Step 5, Post in Tally:</b> only the Rule 37 voucher is due. Enter it by hand in Tally as shown on the Vouchers tab, then see the amount in GSTR-3B Table 4(B)(2). Click <b>Save backup</b> to keep this client\'s work.' : '<b>Step 5, Post in Tally:</b> on the Vouchers tab, check that every ledger shows <b>✓ from Tally</b>. Then tick the vouchers and click <b>Push to Tally</b>, or click <b>Download Tally XML</b> and import it in Tally (Alt+O &gt; Import &gt; Transactions). Do one, not both. Then open GSTR-3B in Tally and see the amount in Table 4(B)(1). Click <b>Save backup</b> to keep this client\'s work.' }
   ];
 }

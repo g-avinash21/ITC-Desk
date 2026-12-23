@@ -54,6 +54,8 @@ async def main():
                 await pg.evaluate("toggleTheme('dark')"); check(f'{tag}: theme words', await pg.evaluate("document.documentElement.dataset.theme === 'dark' && $('themeBtn').children[1].classList.contains('on') && localStorage.getItem('r42_master_theme') === 'dark'"))
                 names = await pg.evaluate("[...document.querySelectorAll('.sgi')].filter(e => !(e.labels && e.labels.length) && !e.getAttribute('aria-label')).length")
                 check(f'{tag}: every switch has a name', names == 0, names)
+                r = await pg.evaluate("(() => { flowRender(); const L = [...$('fsteps').children]; return { rows: new Set(L.map(e => Math.round(e.getBoundingClientRect().y))).size, fig: L[2].textContent, seen: L.every(e => e.querySelector('small').offsetHeight > 0) }; })()")
+                check(f'{tag}: steps on one row, each with its line, reversal in rupees', r['rows'] == 1 and r['seen'] and 'reversal ₹' in r['fig'], r)
                 check(f'{tag}: no page errors', not errs, errs); await c.close()
         await b.close()
     raise SystemExit(1 if bad else 0)
