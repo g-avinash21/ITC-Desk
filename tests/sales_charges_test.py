@@ -32,7 +32,7 @@ async def main():
           return { a: +t.a.toFixed(2), c: +t.c.toFixed(2), chg: +t.chg.total.toFixed(2), onEx: t.chg.onExempt, onTx: t.chg.onTaxed, unsure: t.unsure.map(x => x.no + ':' + x.item), notes: autoSalesNotes(t).length, tcs: t.tcs.total };
         }""")
         print(r)
-        exp = {'tcs': 4, 'a': 2000 + 1200 + 1000 + 850 + 4000, 'c': 1000 + 500 + 700, 'chg': 200, 'onEx': 100, 'onTx': 100, 'unsure': ['5:Ragi', '5:Sooji'], 'notes': 3}
+        exp = {'tcs': 4, 'a': 2000 + 1200 + 1000 + 850 + 4000, 'c': 1000 + 500 + 700, 'chg': 200, 'onEx': 100, 'onTx': 100, 'unsure': ['5:Ragi', '5:Sooji'], 'notes': 4} # with the note on exempt sales found bill by bill
         bad = [k for k in exp if r[k] != exp[k]]
         print('FAIL ' + str(bad) if bad or errs else 'PASS', errs); await b.close()
 asyncio.run(main())
