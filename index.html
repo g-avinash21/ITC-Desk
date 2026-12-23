@@ -1213,6 +1213,20 @@ button.sm.danger { opacity: 1; }
 .sg, .sgf, .uv-radio { border-radius: 18px; }
 .sg::before, .sgf::before { border-radius: 16px; }
 .sg button, .sg button:hover, .sg button.on, .sg button.on:hover, .sgf > span, .uv-radio .uv-radio-name { border-radius: 16px !important; }
+/* ---- v1.0.47: one crimson button at a time. mainPick() puts .main1 on the button to press next; every other button is plain ---- */
+button.p, .as.now button, .as #auto_go, #sealBtn, .rcmsugg button.top { background: var(--card); border-color: var(--edge); color: var(--ink); box-shadow: none; }
+button.p:hover:not(:disabled), .as.now button:hover:not(:disabled), .as #auto_go:hover:not(:disabled), #sealBtn:hover:not(:disabled), .rcmsugg button.top:hover { background: var(--acc-bg); border-color: var(--acc-border); color: var(--acc); }
+button.p:active, #sealBtn:active { background: var(--acc-bg); }
+.as.now .as4opt { background: none; border-color: transparent; }
+button.p:disabled, button.p:disabled:hover, .as #auto_go:disabled, #sealBtn:disabled, .as.now button:disabled { background: var(--soft); color: var(--meta); border-color: var(--line); }
+button.main1:not(:disabled), .as button.main1:not(:disabled), .as.now button.main1:not(:disabled), .as #auto_go.main1:not(:disabled), .onedlg button.p:not(:disabled) { background: var(--acc-fill); border-color: var(--acc-fill); color: #fff; }
+button.main1:hover:not(:disabled), .as button.main1:hover:not(:disabled), .as.now button.main1:hover:not(:disabled), .as #auto_go.main1:hover:not(:disabled), .onedlg button.p:hover:not(:disabled) { background: var(--acc-hover); border-color: var(--acc-hover); color: #fff; }
+button.main1:active:not(:disabled) { background: var(--acc-edge); }
+/* Tabs and sliders show a choice, not an action: a white pill with crimson words */
+.tabs > .tabpill, .sg::before, .sgf::before { background: var(--card); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 45%, transparent), 0 1px 2px rgba(0,0,0,.08); }
+.tab.on, .tab.on:hover, .sg button.on, .sg button.on:hover { color: var(--acc) !important; }
+.sgf > span:first-child, .sgf > span:first-child:hover, .sgi:checked + .sgf > span:last-child, .sgw:has(> select > option:nth-child(2):checked) > .sgf > span:last-child, .uv-radio .uv-radio-opt input:checked + .uv-radio-name, [data-theme="dark"] .uv-radio .uv-radio-opt input:checked + .uv-radio-name { color: var(--acc); }
+.rcmchat .me { background: var(--acc-bg); color: var(--ink); border: 1px solid var(--acc-border); }
 /* Dark theme keeps its own colours */
 [data-theme="dark"] { --soft: #202227; --meta: #9DA3AD; --acc-fill: #E24A62; }
 [data-theme="dark"] tbody tr:hover td { background: #22191C; }
@@ -2267,7 +2281,7 @@ tr.bucket-sum td { border-bottom: 0; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.46 · Last updated 23 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.47 · Last updated 23 Dec 2026</footer>
 <div id="toastBox" class="toast" role="status" aria-live="polite"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -7946,7 +7960,7 @@ function tpModal(items, ctx, c) {
     ${v.lines.map(l => { const dr = l.amt < 0; return `<tr><td>${dr ? 'Dr' : 'Cr'}</td><td>${escA(l.name)}</td><td>${dr ? fmt(-l.amt) : ''}</td><td>${dr ? '' : fmt(l.amt)}</td></tr>`; }).join('')}
     </tbody><tfoot><tr><td colspan="2">Total</td><td>${fmt(v.total + v.lines.filter(l => l.amt < 0).reduce((a, l) => a - l.amt, 0))}</td><td>${fmt(v.lines.filter(l => l.amt >= 0).reduce((a, l) => a + l.amt, 0))}</td></tr></tfoot></table></div>`;
   const m = document.createElement('div');
-  m.id = 'tpModal'; m.className = 'tpmodal no-print'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'tpTitle');
+  m.id = 'tpModal'; m.className = 'tpmodal onedlg no-print'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'tpTitle');
   m.innerHTML = `<div class="tpbox">
     <h3 id="tpTitle">Push ${items.length} voucher${items.length > 1 ? 's' : ''} to Tally</h3>
     <p>Company: <b>${escA(c.name)}</b> (Tally on port ${escA(c.port)}), GSTIN ${escA(ctx.gstin)}.</p>
@@ -8584,7 +8598,7 @@ function coachOpen(i) {
   COACH.a = saved && typeof saved === 'object' ? JSON.parse(JSON.stringify(saved)) : { nature: coachNatureGuess(COACH.name) };
   coachFromTally(COACH.a, rs);
   let d = $('coachDlg');
-  if (!d) { d = document.createElement('dialog'); d.id = 'coachDlg'; d.className = 'coach'; d.setAttribute('aria-label', 'Ledger coach'); document.body.appendChild(d); }
+  if (!d) { d = document.createElement('dialog'); d.id = 'coachDlg'; d.className = 'coach onedlg'; d.setAttribute('aria-label', 'Ledger coach'); document.body.appendChild(d); }
   coachRender();
   if (!d.open) d.showModal();
 }
@@ -9337,6 +9351,7 @@ function autoStepsRender() {
   if (typeof yrSync === 'function') yrSync();
   if (!$('asteps')) return;
   autoPeriodSync();
+  redrawSoon(mainPick);
   const R = AUTO.results || [];
   const pOk = autoPeriodOk();
   const done = [pOk, AUTO.companies.length > 0, AUTO.companies.some(c => c.sel), R.some(r => r.state), true, false]; // the old step 5 (second check) now runs by itself inside step 4
@@ -9360,6 +9375,16 @@ function autoBooksFirst() {
 /* ---------- The month's path, shown on every tab: Auto (or dropped files) > Review > Single period > Capital goods > Post in Tally ----------
    Staff follow it in order; a step not needed this month is struck out with the reason, and Next always goes to the right place. */
 const FLOW = { mode: (() => { try { return localStorage.getItem('itc_mode') === 'manual' ? 'manual' : 'auto'; } catch (e) { return 'auto'; } })(), seen: {}, posted: false, key: '' };
+// One crimson button at a time: the step bar's button; when that has nothing to press, this screen's own next button
+function mainPick() {
+  const nb = $('fnext_btn'), tab = flowCurrentTab(), now = document.querySelector('#asteps .as.now');
+  let b = null;
+  if (tab === 3) b = $('yr_go');
+  else if (nb && !nb.disabled) b = nb;
+  else if (tab === 6 && now) b = { as0: $('auto_per_ok'), as1: $('auto_find'), as3: $('auto_go'), as5: document.querySelector('#auto_results button[onclick^="autoOpen("]') }[now.id] || null;
+  document.querySelectorAll('.main1').forEach(x => { if (x !== b) x.classList.remove('main1'); });
+  if (b && !b.classList.contains('main1')) b.classList.add('main1');
+}
 function flowSetMode(m) {
   FLOW.mode = m === 'manual' ? 'manual' : 'auto';
   try { localStorage.setItem('itc_mode', FLOW.mode); } catch (e) {}
@@ -9418,6 +9443,7 @@ function flowRender() {
   ['fm_auto', 'fm_manual'].forEach(id => $(id) && sgOn($(id), id === 'fm_' + FLOW.mode));
   const st = flowSteps(), tab = flowCurrentTab();
   const nowI = st.findIndex(x => x.need && !x.done);
+  redrawSoon(mainPick);
   const lis = st.map((x, i) => {
     const cls = !x.need ? (importedRows.length ? 'skip' : 'wait') : x.done ? 'done' : i === nowI ? 'now' : '';
     const here = x.tab === tab ? ' here' : '';
