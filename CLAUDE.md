@@ -22,7 +22,7 @@ These apply to every change, whichever Claude model or plan is used.
 - `index.html`: the public tool (one file, Chrome or Edge).
 - `ITC_Desk_office.html`: the office copy, the same tool **plus** the ICAI notes and wink-nlp. The two files differ, so a fix to the tool usually has to be made in **both**. ICAI text stays ICAI's copyright; never put it in `index.html`.
 - Version: `VERSION.txt`, the footer line "ITC Desk v1.0.x · Last updated <date>" in both HTML files, and the version line at the top of `README.md`. Bump all of them together.
-- `ITC-Desk-Manual.pdf` is the user manual; the .bat files start the local helpers on Windows.
+- `ITC-Desk-Manual.pdf` is the user manual; the Tally link is inside Desk (office-desk repo); no .bat launcher any more, by the owner's order of 24 Dec 2026, so never add one. `ITC assistant.bat` (optional offline AI) is the only .bat left.
 - `tests/` are Python + Playwright scripts that open `index.html` in Chromium (`python3 tests/<name>_test.py`). Run the ones that touch what you changed, and `fuzz_invariants.py`.
 
 ## Rules for this tool

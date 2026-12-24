@@ -37,7 +37,7 @@ async def run(p, cfg):
             pushes.append(r.request.post_data or '')
             return await r.fulfill(status=200, body=cfg.get('reply', [OKR])[min(len(pushes), len(cfg.get('reply', [OKR]))) - 1])
         await r.abort()
-    await pg.route('http://127.0.0.1:9800/**', route)
+    await pg.route('http://127.0.0.1:9190/itc-link/**', route)
     await pg.goto('file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))); await pg.wait_for_timeout(600)
     await pg.evaluate(SETUP); await pg.wait_for_timeout(400)
     if cfg.get('gstin'): await pg.evaluate(f"$('meta_gstin').value = '{cfg['gstin']}'; calcAll();")
@@ -85,9 +85,6 @@ async def main():
         ok &= chk('count on the button', a['btn1'] == ['Push 2 to Tally', False] and a['still'] == ['r42', 'blk'])
         ok &= chk('confirm lists both vouchers and the company', 'Sample Traders (2026-27)' in a['modal'] and 'port 9000' in a['modal'] and a['modal'].count('Journal · 30-09-2026') == 2 and 'Tip: Finalise & seal first' in a['modal'] and 'delete it in Tally' in a['modal'])
         ok &= chk('two imports, one voucher each, only new Journal vouchers', len(a['pushes']) == 2 and all(only_journal_create(x) for x in a['pushes']) and all('<SVCURRENTCOMPANY>Sample Traders (2026-27)</SVCURRENTCOMPANY>' in x for x in a['pushes']))
-        sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import link_push_filter_test as LF
-        P = LF.pats(LF.scripts()['ITC Desk.bat'])
-        ok &= chk("the link's /push filter accepts what the page sends", all(LF.why(P, x) == '' for x in a['pushes']))
         ok &= chk('tag in the narration', '[ITC Desk] Voucher 1 Rule 42, Sep 2026, ' + GSTIN in a['pushes'][0] and 'Section 17(5), Sep 2026' in a['pushes'][1])
         ok &= chk('CREATED read, recorded in the working', '2 of 2 created' in a['result'] and len(a['pushedRec']) == 2 and all('Pushed to Tally on' in h for h in a['hdr']))
         ok &= chk('Download Tally XML holds every voucher, each with its tag, so a later push skips it', a['xml'].count('<VOUCHER ') == 2 and a['xml'].count('[ITC Desk] Voucher') == 2)
