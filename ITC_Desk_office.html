@@ -2062,7 +2062,7 @@ tr.bucket-sum td { border-bottom: 0; }
         <ol class="hint" style="font-size:13px;line-height:1.65;margin:0;padding-left:20px">
           <li><b>Tally:</b> F1 &gt; Settings &gt; Connectivity &gt; Client/Server configuration: TallyPrime is acting as <b>Both</b>, Port <b>9000</b>. A second Tally window on this PC needs its own port (9001, 9002…).</li>
           <li><b>Load the companies</b>: F3 (Select Company), mark several with Spacebar. Only loaded companies can be read; with many clients, work in batches of 20 to 30.</li>
-          <li><b>Open ITC Desk from Desk</b> (first time: download Desk.msi and open it). Desk carries the Tally link inside. The link reads from Tally, and writes only the Journal vouchers you choose to push from the Vouchers tab; it refuses any master, change or delete.</li>
+          <li><b>Open ITC Desk from Desk</b> (first time: download Desk Setup and open it). Desk carries the Tally link inside. The link reads from Tally, and writes only the Journal vouchers you choose to push from the Vouchers tab; it refuses any master, change or delete.</li>
           <li>Then follow steps 1 to 5 above.</li>
         </ol>
         <div>
@@ -2281,7 +2281,7 @@ tr.bucket-sum td { border-bottom: 0; }
   </main>
 </div>
 
-<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.49 · Last updated 24 Dec 2026</footer>
+<footer class="sitefoot"><span id="xlsxStatusBadge" title="Everything, including the Excel reader, is inside this file. Nothing is sent over the internet.">Import ready</span> · Concept by Avinash G · ITC Desk v1.0.50 · Last updated 27 Dec 2026</footer>
 <div id="toastBox" class="toast" role="status" aria-live="polite"></div>
 <script>
 /*! pdfmake 0.3.16 (MIT) https://github.com/bpampuch/pdfmake, with Roboto (Apache-2.0). Used only to write the Save as PDF working paper. */
@@ -9292,7 +9292,7 @@ function autoConnRender(linkOk) {
       <div id="link_setup" class="linksetup">
         <b>Desk is not open on this computer.</b> Desk connects ITC Desk to TallyPrime. It is one program for all four desks, installed once on each computer:
         <ol>
-          <li><a class="sm p" href="https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.msi" target="_blank" rel="noopener"><b>Download Desk.msi</b></a> and open it. If Windows says <i>"Windows protected your PC"</i>, click <b>More info &gt; Run anyway</b>.</li>
+          <li><a class="sm p" href="https://github.com/g-avinash21/office-desk/releases/latest/download/Desk-Setup.exe" target="_blank" rel="noopener"><b>Download Desk Setup</b></a> and open it. If Windows says <i>"Windows protected your PC"</i>, click <b>More info &gt; Run anyway</b>.</li>
           <li>Open <b>Desk</b> from its Desktop icon and choose ITC Desk. The old .bat files go to the Recycle Bin by themselves.</li>
           <li>Choose the month and click <b>Find Tally</b>.</li>
         </ol>
@@ -11608,8 +11608,8 @@ function autoDiagnostic() {
   notify('Diagnostic saved. It contains what Tally answered, including client data: share it only with someone you trust.');
 }
 function autoDownloadLink() {
-  window.open('https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.msi', '_blank', 'noopener');
-  notify('Open the downloaded Desk.msi once, then open Desk from its Desktop icon.');
+  window.open('https://github.com/g-avinash21/office-desk/releases/latest/download/Desk-Setup.exe', '_blank', 'noopener');
+  notify('Open the downloaded Desk-Setup.exe once, then open Desk from its Desktop icon.');
 }
 
 /* ---------- INIT ---------- */

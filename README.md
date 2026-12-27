@@ -1,6 +1,6 @@
 # ITC Desk
 
-**Version 1.0.49 · Last updated 24 December 2026**
+**Version 1.0.50 · Last updated 27 December 2026**
 
 An offline working tool for GST input tax credit reversal under **Rules 42, 43 and 37 of the CGST Rules, 2017**. It reads TallyPrime exports, or GSTR-2B from the GST portal for clients on other software, puts each purchase ledger in a Rule 42 bucket with a reason, and works out the reversal for GSTR-3B Table 4(B)(1).
 
@@ -14,7 +14,7 @@ It is one HTML file. Open it in Chrome or Edge: nothing to install, and no data 
 - **Evidence from the vouchers, read on its own (v1.0.14)**: every time Tally is read, monthly or full year, for any client (trader, service business, manufacturer; item invoices or accounting invoices), ITC Desk links each freight, loading or hamali bill to the purchase it carried (same bill, purchase bill number, vehicle number in the narration, or same supplier within days) and places it with those goods: sold only with GST (T4), only without GST (T2), or both (stays C2). Bills it cannot link stay common credit. Narrations that point to personal use, gifts, building works, vehicles or food, and GST charged by a supplier Tally shows as unregistered or under composition, become questions, never changes.
 - **ITC_Desk_office.html**: the office copy, same as index.html plus the ICAI notes (wording from ICAI's GST study material and handbooks, shown in simple English beside each ledger) and wink-nlp, which reads that text offline. ICAI's text remains ICAI's copyright and is included only as reference for the notes.
 - **v1.0.15, from studying real books of eight clients**: a purchase at a GST rate the business also sells at ("Gst Purchase @ 5%" and "Gst Sales @ 5%") is treated as stock (T4), not as an expense; freight bills are also linked by the supplier named in the narration ("ravi bill no-14"); the freight check is indexed, so a month of 10,000 purchases and 3,000 freight bills takes under a tenth of a second.
-- **v1.0.49**: **No .bat files.** The Tally link is inside [Desk](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.msi), one program for all four desks. ITC Desk no longer makes or asks for a launcher, and the old .bat files are taken off this page. Desk puts old copies on the PC into the Recycle Bin.
+- **v1.0.49**: **No .bat files.** The Tally link is inside [Desk](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk-Setup.exe), one program for all four desks. ITC Desk no longer makes or asks for a launcher, and the old .bat files are taken off this page. Desk puts old copies on the PC into the Recycle Bin.
 - **v1.0.48**: **Reading Tally correctly: nine points found on real books.** Every request now sends both dates in the typed form Tally follows; a GSTR-3B that is blank or the same as another month's is "not read" and never used; Tally's period is put back after a report. Bills without GST are looked at one by one: exempt, zero-rated, and taxable with GST missed are kept apart. Notes entered under the wrong voucher type are counted by their ledger and listed. GST set-off entries and payments are never credit. Inter-State reverse charge is IGST. Misspelt ledger names, GST TDS, State cess and cess above 100% are read correctly.
 - **v1.0.47**: **Only one crimson button at a time.** It is always the button to press next: the step bar's button, or on Auto the button of the present step. Every other button is plain, and tabs and sliding choices are a white pill with crimson words. No calculation, export or wording changed.
 - **v1.0.46**: **Step bar as pills again, with figures.** Each step shows the client name, the reversal in rupees, the number of assets or what is left to do. The sliding controls are pill-shaped too. No calculation or export changed.
@@ -99,7 +99,7 @@ The **Auto** tab reads straight from TallyPrime and works out every loaded compa
 
 1. In each TallyPrime window: F1 > Settings > Connectivity > Client/Server configuration: TallyPrime is acting as **Both**, Port **9000** (a second window 9001, and so on).
 2. Load the companies (F3, Spacebar to select several). Only loaded companies can be read.
-3. Install [Desk](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk.msi) once, open it from its Desktop icon and choose ITC Desk. It listens only on this computer. It reads from Tally, and writes only the new Journal vouchers you choose to push.
+3. Install [Desk](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk-Setup.exe) once, open it from its Desktop icon and choose ITC Desk. It listens only on this computer. It reads from Tally, and writes only the new Journal vouchers you choose to push.
    The first time, it offers to start the link whenever Windows starts, so Auto mode always finds it.
 4. ITC Desk opens on the Auto tab. Follow its numbered steps: 1 choose the month (asked every time, never assumed), 2 Find Tally, 3 tick the companies, 4 Work out selected, 5 Check with Tally's GSTR-3B before filing, 6 review each company. A progress bar shows each company and each step. Open each result to review it like a normal import.
 
