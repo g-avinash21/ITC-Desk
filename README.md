@@ -1,6 +1,6 @@
 # ITC Desk
 
-**Version 1.0.50 · Last updated 27 December 2026**
+**Version 1.0.51 · Last updated 31 December 2026**
 
 An offline working tool for GST input tax credit reversal under **Rules 42, 43 and 37 of the CGST Rules, 2017**. It reads TallyPrime exports, or GSTR-2B from the GST portal for clients on other software, puts each purchase ledger in a Rule 42 bucket with a reason, and works out the reversal for GSTR-3B Table 4(B)(1).
 
@@ -14,6 +14,7 @@ It is one HTML file. Open it in Chrome or Edge: nothing to install, and no data 
 - **Evidence from the vouchers, read on its own (v1.0.14)**: every time Tally is read, monthly or full year, for any client (trader, service business, manufacturer; item invoices or accounting invoices), ITC Desk links each freight, loading or hamali bill to the purchase it carried (same bill, purchase bill number, vehicle number in the narration, or same supplier within days) and places it with those goods: sold only with GST (T4), only without GST (T2), or both (stays C2). Bills it cannot link stay common credit. Narrations that point to personal use, gifts, building works, vehicles or food, and GST charged by a supplier Tally shows as unregistered or under composition, become questions, never changes.
 - **ITC_Desk_office.html**: the office copy, same as index.html plus the ICAI notes (wording from ICAI's GST study material and handbooks, shown in simple English beside each ledger) and wink-nlp, which reads that text offline. ICAI's text remains ICAI's copyright and is included only as reference for the notes.
 - **v1.0.15, from studying real books of eight clients**: a purchase at a GST rate the business also sells at ("Gst Purchase @ 5%" and "Gst Sales @ 5%") is treated as stock (T4), not as an expense; freight bills are also linked by the supplier named in the narration ("ravi bill no-14"); the freight check is indexed, so a month of 10,000 purchases and 3,000 freight bills takes under a tenth of a second.
+- **v1.0.51**: **Handbook inside the app.** The Handbook button in the top bar opens every screen, button and figure explained, with why it exists, pictures (made-up data), a worked example, a search box and Save handbook as PDF. Back to the work returns to the same place with nothing lost. **Faults found while writing it are corrected:** a change on Review no longer empties turnover or typed figures of other months on Full year; Add row, Add asset and Add bill start empty; Load example asks first when it would replace your own work; Save batch opens again with Load backup; the short reason shows amounts in full; a bucket chosen by hand shows as Chosen on screen, in Excel and in the PDF; Clear on Full year clears the marks too; 40% is tried on mixed sales bills.
 - **v1.0.49**: **No .bat files.** The Tally link is inside [Desk](https://github.com/g-avinash21/office-desk/releases/latest/download/Desk-Setup.exe), one program for all four desks. ITC Desk no longer makes or asks for a launcher, and the old .bat files are taken off this page. Desk puts old copies on the PC into the Recycle Bin.
 - **v1.0.48**: **Reading Tally correctly: nine points found on real books.** Every request now sends both dates in the typed form Tally follows; a GSTR-3B that is blank or the same as another month's is "not read" and never used; Tally's period is put back after a report. Bills without GST are looked at one by one: exempt, zero-rated, and taxable with GST missed are kept apart. Notes entered under the wrong voucher type are counted by their ledger and listed. GST set-off entries and payments are never credit. Inter-State reverse charge is IGST. Misspelt ledger names, GST TDS, State cess and cess above 100% are read correctly.
 - **v1.0.47**: **Only one crimson button at a time.** It is always the button to press next: the step bar's button, or on Auto the button of the present step. Every other button is plain, and tabs and sliding choices are a white pill with crimson words. No calculation, export or wording changed.
@@ -75,7 +76,7 @@ It is one HTML file. Open it in Chrome or Edge: nothing to install, and no data 
 - **Every voucher accounted for**: before reading a month, ITC Desk asks Tally how many vouchers each date has, reads them in batches of at most 1,500 (the method of [tally-database-loader](https://github.com/dhananjay1405/tally-database-loader)), and checks date by date that every voucher Tally counts was received. A shortfall is named by date in the month's notes. If Tally does not answer the count, the month is read four days at a time as before.
 - **Check Tally**: on the Auto tab, runs each request ITC Desk makes, one at a time, on the loaded companies, checks after each that Tally still answers, and saves a report (names of companies, ledgers, parties and items replaced by labels) to send for a fix.
 - **Whole year without freezing Tally**: every voucher request carries its own dates (SVFROMDATE/SVTODATE), so Tally reads only those days and the year chosen in ITC Desk applies whatever period is open in Tally. The ledger list is read once for the year; capital goods and the 180-day search run once (with March), month by month, the 180-day search starting from the oldest unpaid bill. If Tally runs out of time, nothing more is sent until it answers again, and the slow days are read one at a time (never the whole month at once). If the read stops part-way, the next read carries on from the month that failed instead of starting again from April. For a whole year, Tally's own GSTR-3B report (the heaviest report in Tally) is not asked for: turnover comes from the sales vouchers item by item, and the books check runs once, with March. While waiting for Tally, the progress ring names the last request Tally was sent.
-- **Offline private mode badge**: at the top right, a badge shows "Offline private mode: on" while everything stays on this PC (the Tally link, which reads from Tally and writes only the Journal vouchers you choose to push, and the assistant that suggests buckets). If the assistant's address is changed to another computer, the badge turns red and nothing is sent there until you allow that address once.
+- **Offline private mode badge**: at the top right, a badge shows "Offline private mode: on" while everything stays on this PC (the Tally link, which reads from Tally and writes only the Journal vouchers you choose to push).
 - **Data kept safe**: the browser is asked not to clear ITC Desk's saved data, and sealing a month saves a backup file at once.
 - **Self-test**: press F12 and type `ITCDeskTests.run()` in the console. 28 fixed cases from ICAI illustrations and the rules (Rule 42, Rule 43, Rule 37, Regular and Bank mode); the page's own figures are put back afterwards.
 
@@ -117,19 +118,6 @@ What Auto does for each company, and how it checks itself:
 - The month is checked against the dates Tally holds for each company (books from, last entry), not its name, so a company named "2025-2026" that carries on into 2026-27 is read for the month you chose; Stop works at once, and vouchers are read a few days at a time so Tally stays responsive.
 
 **Download diagnostic** saves every request made to Tally with its timing, to help fix a company that fails.
-
-## Optional assistant (offline AI)
-
-Double-click `ITC assistant.bat` on Windows. The first run installs llama.cpp through winget and downloads a model from Hugging Face; later runs work offline. Choose by your computer:
-
-| Key | Model | Size | For |
-|---|---|---|---|
-| S | Qwen3 4B Instruct | 2.5 GB | Recent i5 or better |
-| M | LFM2.5 1.2B Instruct | 0.7 GB | Any 8 GB PC |
-| L | Qwen2.5 1.5B Instruct | 1 GB | Light |
-| T | LFM2 350M | 0.2 GB | Old PCs; fastest, weakest |
-
-Keep its window open, then open "Assistant on this computer" in ITC Desk and click Test.
 
 ## Limits
 

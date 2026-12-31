@@ -102,9 +102,13 @@ async def main():
             check(f"{t} I: Tally's period is put back after a report", r[0] == '1-Oct-2025,31-Oct-2025' == r[2] and r[1][-1] == 'Group Summary' and r[3] == '', r)
             r = await ev("async () => { const k = linkFetch; linkFetch = async (p, x) => /Group Summary/.test(x) ? { ok: true, status: 200, buf: new TextEncoder().encode('<ENVELOPE/>') } : k(p, x); await autoGstr3b(C, month('August 2025')); linkFetch = k; const w = AUTO.periodLeft; AUTO.periodLeft = null; return w; }")
             check(f'{t} I: if it does not go back, it says so', r and '1-Oct-2025 to 31-Oct-2025' in r and 'Alt+F2' in r, r)
-            # the Tally link's own filter lets every new request through
+            # The Tally link's own filter lets every new request through. The link is no longer inside this page (since v1.0.49 it is in
+            # Desk: office-desk, desk/link.go, readOK), so its read rules are repeated here; change both together.
+            need, anyr, exp = re.compile(r'^\s*(<\?xml[^>]*\?>\s*)?<ENVELOPE>', re.I), re.compile(r'<\s*TALLYREQUEST', re.I), re.compile(r'<TALLYREQUEST>\s*Export(\s+Data)?\s*</TALLYREQUEST>', re.I)
             forb = re.compile(r'<!|<\s*(TALLYMESSAGE|IMPORTDATA|REQUESTDATA|FUNCTION|ACTIONS?)\b|\bACTION\s*=|<TYPE>\s*(Action|Function|TDLAction)', re.I)
-            xs = await ev("T.log.map(x => x.xml)"); check(f'{t}: the Tally link accepts every request', xs and not any(forb.search(x) for x in xs) and 'TYPE>\\\\s*(Action|Function|TDLAction)' in src)
+            link = lambda x: bool(need.match(x)) and len(anyr.findall(x)) == 1 and len(exp.findall(x)) == 1 and not forb.search(x)
+            xs = await ev("T.log.map(x => x.xml)"); no = [x[:200] for x in xs if not link(x)]; check(f'{t}: the Tally link accepts every request', len(xs) > 0 and not no, no[:2])
+            check(f'{t}: that check would catch a request the link refuses', not link(xs[0].replace('Export', 'Import Data')) and not link(xs[0] + '<!DOCTYPE x>'))
             check(f'{t}: no page errors', not errs, errs); await pg.close()
         await b.close()
     raise SystemExit(1 if bad else 0)
